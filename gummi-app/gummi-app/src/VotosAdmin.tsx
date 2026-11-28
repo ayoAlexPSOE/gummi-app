@@ -96,7 +96,7 @@ export default function VotosAdmin({ perfiles }: { perfiles: any[] }) {
               <button className="va-cab" onClick={() => setAbierto(open ? null : f.id)}>
                 <Avatar p={perfil(f.id)} size={28} />
                 <span className="f1 min0 va-nom">{nombre(f.id)}</span>
-                <span className="mut fs12">{f.vs.length} {modo === 'recibidos' ? 'votos' : 'dados'}</span>
+                <span className="mut fs12">{f.vs.length} {modo === 'recibidos' ? (f.vs.length === 1 ? 'voto' : 'votos') : (f.vs.length === 1 ? 'dado' : 'dados')}</span>
                 <b className="va-media">{f.media.toFixed(1)}</b>
                 <span className="va-flecha">{open ? '▴' : '▾'}</span>
               </button>
