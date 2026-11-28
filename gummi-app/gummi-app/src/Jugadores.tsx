@@ -54,8 +54,10 @@ export default function Jugadores({ yo }: { yo: any }) {
       }
       return
     }
-    const n = Number(t)
-    if (!(n >= 0 && n <= 99)) return aviso('La media debe estar entre 0 y 99')
+    // Se escribe del 0 al 10 (como los votos) y se guarda sobre 99
+    const v = Number(t)
+    if (!(v >= 0 && v <= 10)) return aviso('La nota va del 0 al 10')
+    const n = Math.min(99, Math.round(v * 100) / 10)
     if (manuales[jid] && Number(manuales[jid].nota) === n) return
     const { error } = await supabase.from('notas_manuales').upsert(
       { jugador_id: jid, nota: n, updated_at: new Date().toISOString() },
@@ -95,7 +97,7 @@ export default function Jugadores({ yo }: { yo: any }) {
     <>
       <OnceIdeal perfiles={lista} onFicha={(id) => setFicha(id)} />
       <h2>Plantilla ({lista.length})</h2>
-      {admin && <p className="mut">Las medias (0-99) solo las ves tú y el generador de equipos. A los externos y a quien aún no tenga votos les pones la media a mano.</p>}
+      {admin && <p className="mut">Las medias (0-99) solo las ves tú y el generador de equipos. A los externos y a quien aún no tenga votos les pones tu nota a mano (del 0 al 10, en ⋯).</p>}
       {lista.map((j) => {
         const n = notas[j.id]
         const manual = manuales[j.id]
@@ -123,15 +125,15 @@ export default function Jugadores({ yo }: { yo: any }) {
                   {n?.ajuste != null && Number(n.ajuste) !== 0 &&
                     ` · salió de ${Math.round(Number(n.nota_votos))} ${Number(n.ajuste) > 0 ? '+' : ''}${Number(n.ajuste).toFixed(1)}`}
                 </div>
-                <div className="mut fs12 mt6">Tu nota (0-99) pesa la mitad de su media de partida; la otra mitad, la votación inicial.</div>
+                <div className="mut fs12 mt6">Tu nota (0-10) pesa la mitad de su media de partida; la otra mitad, la votación inicial.</div>
                 <div className="row mt6">
                   {(
                     <input
                       key={j.id + ':' + (manual?.nota ?? '')}
                       style={{ width: 110 }}
                       inputMode="decimal"
-                      placeholder="Tu nota 0-99"
-                      defaultValue={manual ? String(Number(manual.nota)) : ''}
+                      placeholder="Tu nota 0-10"
+                      defaultValue={manual ? String(Math.round(Number(manual.nota)) / 10) : ''}
                       onBlur={(e) => guardarManual(j.id, e.target.value)}
                     />
                   )}
