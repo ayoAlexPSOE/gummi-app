@@ -13,12 +13,12 @@ export const abrevPos = (p?: string | null) => POSICIONES.find((x) => x[0] === p
 
 // Colores de camiseta: los que casi todo el mundo tiene en casa.
 // hex = color de la camiseta; ui = color para pintarlo sobre el fondo oscuro de la app.
-export type Color = { id: string; nombre: string; plural: string; hex: string; ui: string; emoji: string }
+export type Color = { id: string; nombre: string; plural: string; femenino: string; hex: string; ui: string; emoji: string }
 export const COLORES: Color[] = [
-  { id: 'blanco', nombre: 'Blanco', plural: 'Blancos', hex: '#f4f6fb', ui: '#f4f6fb', emoji: '⚪' },
-  { id: 'negro', nombre: 'Negro', plural: 'Negros', hex: '#16181f', ui: '#9aa3b8', emoji: '⚫' },
-  { id: 'rojo', nombre: 'Rojo', plural: 'Rojos', hex: '#e53946', ui: '#ff5a66', emoji: '🔴' },
-  { id: 'azul', nombre: 'Azul', plural: 'Azules', hex: '#2f6bff', ui: '#5b8cff', emoji: '🔵' },
+  { id: 'blanco', nombre: 'Blanco', plural: 'Blancos', femenino: 'blanca', hex: '#f4f6fb', ui: '#f4f6fb', emoji: '⚪' },
+  { id: 'negro', nombre: 'Negro', plural: 'Negros', femenino: 'negra', hex: '#16181f', ui: '#9aa3b8', emoji: '⚫' },
+  { id: 'rojo', nombre: 'Rojo', plural: 'Rojos', femenino: 'roja', hex: '#e53946', ui: '#ff5a66', emoji: '🔴' },
+  { id: 'azul', nombre: 'Azul', plural: 'Azules', femenino: 'azul', hex: '#2f6bff', ui: '#5b8cff', emoji: '🔵' },
 ]
 export const color = (id?: string | null) => COLORES.find((c) => c.id === id) || null
 

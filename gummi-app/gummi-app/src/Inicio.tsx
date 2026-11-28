@@ -137,7 +137,7 @@ export default function Inicio({ yo, onPartido, onVotar }: { yo: any; onPartido:
                 {(() => {
                   const c = color(miEq.equipo === 'A' ? prox.color_a : prox.color_b)
                   return c
-                    ? <><span className="camiseta grande" style={{ ['--m' as any]: c.hex }} /><span>Equipos listos: juegas con los <b>{c.plural.toLowerCase()}</b>. ¡Lleva camiseta {c.nombre.toLowerCase()}!</span></>
+                    ? <><span className="camiseta grande" style={{ ['--m' as any]: c.hex }} /><span>Equipos listos: juegas con los <b>{c.plural.toLowerCase()}</b>. ¡Lleva camiseta {c.femenino}!</span></>
                     : <span>⚽ Equipos listos: juegas en el <b>equipo {miEq.equipo}</b></span>
                 })()}
               </div>
