@@ -127,8 +127,8 @@ export default function Inicio({ yo, onPartido, onVotar }: { yo: any; onPartido:
               <div className="mut my10">En juego ahora</div>
             ) : (
               <div className="cuenta">
-                <div className="tile"><b>{c.d}</b><span className="mut">días</span></div>
-                <div className="tile"><b>{c.h}</b><span className="mut">horas</span></div>
+                <div className="tile"><b>{c.d}</b><span className="mut">{c.d === 1 ? 'día' : 'días'}</span></div>
+                <div className="tile"><b>{c.h}</b><span className="mut">{c.h === 1 ? 'hora' : 'horas'}</span></div>
                 <div className="tile"><b>{c.m}</b><span className="mut">min</span></div>
               </div>
             )}

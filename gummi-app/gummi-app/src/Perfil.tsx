@@ -28,8 +28,8 @@ export async function reducir(file: File): Promise<Blob> {
 
 export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo: any; onGuardado: () => void; onAdmin?: () => void; onVistaJugador?: () => void }) {
   const extras = yo.foto_url !== undefined // false si aún no se ha ejecutado 11_perfil.sql
-  const [nombre, setNombre] = useState(yo.nombre || '')
-  const [apodo, setApodo] = useState(yo.apodo || '')
+  // Un solo nombre: el que ven todos (se guarda en nombre y apodo; el usuario de login no se toca)
+  const [nombre, setNombre] = useState(yo.apodo || yo.nombre || '')
   const [pos, setPos] = useState<string>(yo.posicion || '')
   const [sec, setSec] = useState<string[]>(yo.posiciones_secundarias || [])
   const [dorsal, setDorsal] = useState(yo.dorsal != null ? String(yo.dorsal) : '')
@@ -68,7 +68,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
     const d = dorsal.trim()
     if (d !== '' && !(Number(d) >= 0 && Number(d) <= 99 && Number.isInteger(Number(d)))) return avisar('El dorsal va de 0 a 99')
     setBusy(true)
-    const cambios: any = { nombre: nombre.trim(), apodo: apodo.trim() || null, posicion: pos || null }
+    const cambios: any = { nombre: nombre.trim(), apodo: nombre.trim(), posicion: pos || null }
     if (extras) {
       cambios.posiciones_secundarias = sec.filter((s) => s !== pos)
       cambios.dorsal = d === '' ? null : Number(d)
@@ -136,8 +136,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
         <Avatar p={yo} size={96} />
         <div className="f1 min0">
           <div className="perfil-nombre">{yo.apodo || yo.nombre}</div>
-          {yo.apodo && yo.apodo !== yo.nombre && <div className="mut">{yo.nombre}</div>}
-          <div className="row mt6">
+                    <div className="row mt6">
             {yo.posicion && <span className={'tag pos-' + yo.posicion}>{nombrePos(yo.posicion)}</span>}
             {(yo.posiciones_secundarias || []).map((s: string) => <span key={s} className={'tag o70 pos-' + s}>{nombrePos(s)}</span>)}
             {yo.rol === 'admin' && (
@@ -154,7 +153,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
           {stats && stats.partidos > 0 && <div>⚽ {(stats.goles / stats.partidos).toFixed(2)} goles/partido</div>}
           {stats && stats.partidos > 0 && <div>🏆 {Math.round((100 * stats.victorias) / stats.partidos)}% victorias</div>}
           {yo.pierna && <div>🦶 Pierna {yo.pierna}</div>}
-          {logros.length > 0 && <div>🏅 {logros.length} logros</div>}
+          {logros.length > 0 && <div>🏅 {logros.length} {logros.length === 1 ? 'logro' : 'logros'}</div>}
         </div>
       </div>
 
@@ -205,10 +204,8 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
       <h2>Mis datos</h2>
       <div className="card">
         <form onSubmit={(e) => { e.preventDefault(); guardar() }}>
-          <label className="mut">Nombre</label>
-          <input value={nombre} onChange={(e) => setNombre(e.target.value)} />
-          <label className="mut">Apodo (es el que verán los demás)</label>
-          <input value={apodo} onChange={(e) => setApodo(e.target.value)} placeholder="Opcional" />
+          <label className="mut">Tu nombre en la app (el que ven los demás)</label>
+          <input value={nombre} maxLength={24} onChange={(e) => setNombre(e.target.value)} />
 
           <label className="mut">Posición principal (la usa el generador de equipos)</label>
           <div className="pos-grid">
