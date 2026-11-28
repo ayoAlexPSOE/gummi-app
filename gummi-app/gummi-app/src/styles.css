@@ -682,3 +682,21 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 /* Admin viendo la app como un jugador */
 .vista-jugador { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px max(16px, env(safe-area-inset-left)) 0; padding:8px 10px 8px 14px; border-radius:12px; font-size:13px; background:#ffb02e1f; border:1px solid #ffb02e66; color:#ffd58a; }
 .vista-jugador button { flex:none; min-height:34px; }
+
+/* Admin: votos de todos */
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.va { margin-top:10px; }
+.va select { width:100%; }
+.va-mvp { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; }
+.va-lista { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+.va-fila { border-radius:12px; background:#ffffff0a; border:1px solid #ffffff14; overflow:hidden; }
+.va-fila.open { border-color:#5b8cff66; }
+.va-cab { all:unset; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:10px; padding:8px 12px; cursor:pointer; min-height:44px; }
+.va-nom { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+.va-media { font-size:18px; min-width:36px; text-align:right; font-variant-numeric:tabular-nums; }
+.va-flecha { opacity:.6; width:12px; }
+.va-votos { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; padding:4px 12px 10px 50px; }
+.va-voto { display:flex; justify-content:space-between; gap:8px; font-size:14px; padding:4px 0; border-bottom:1px solid #ffffff0d; }
+.va-voto span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.va-voto b { font-variant-numeric:tabular-nums; }
+.nota-alta { color:#4ade80; } .nota-media { color:#fbbf24; } .nota-baja { color:#f87171; }

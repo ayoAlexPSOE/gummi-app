@@ -5,6 +5,7 @@ import { invalidar, perfilesActivos } from './datos'
 import { Cargando } from './movil'
 import { POSICIONES } from './equipos'
 import { ESTADOS, horario } from './util'
+import VotosAdmin from './VotosAdmin'
 import HorarioPicker, { Horario, horarioVacio, aTimestamps } from './HorarioPicker'
 
 export default function Admin({ yo, onBack, onPartido, onTab }: {
@@ -18,8 +19,6 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
   const [partidos, setPartidos] = useState<any[]>([])
   const [temporada, setTemporada] = useState<any>(null)
   const [cuentas, setCuentas] = useState(0)
-  const [votos, setVotos] = useState<any[]>([])
-  const [mvps, setMvps] = useState<any[]>([])
   const [hor, setHor] = useState<Horario>(horarioVacio())
   const [lugar, setLugar] = useState('')
   const [nombre, setNombre] = useState('')
@@ -42,16 +41,6 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
     setCuentas(cu.error ? 0 : (cu.data || []).length)
     const rp = await supabase.rpc('resumen_push')
     setPush(rp.error ? { falta: true } : (rp.data || [])[0] || null)
-    if (cf.data?.admin_ve_votos) {
-      const [a, b] = await Promise.all([
-        supabase.from('votos').select('*').order('created_at', { ascending: false }).limit(1000),
-        supabase.from('votos_mvp').select('*').order('created_at', { ascending: false }).limit(1000),
-      ])
-      setVotos(a.data || [])
-      setMvps(b.data || [])
-    } else {
-      setVotos([]); setMvps([])
-    }
   }
   useEffect(() => { cargar() }, [])
 
@@ -206,28 +195,7 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
       {cfg.admin_ve_votos && (
         <details className="card">
           <summary>Ver votos de todos (solo tú)</summary>
-          {perfiles.filter((j) => votos.some((v) => v.votado_id === j.id)).map((j) => (
-            <div key={j.id} className="my10">
-              <b>{j.apodo || j.nombre}</b>
-              <div className="mut">
-                {votos
-                  .filter((v) => v.votado_id === j.id)
-                  .map((v) => {
-                    const pt = partidos.find((p) => p.id === v.partido_id)
-                    const donde = v.partido_id === null ? 'ini' : pt ? new Date(pt.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'numeric' }) : 'partido'
-                    return `${nom(v.votante_id)} ${Number(v.nota)} (${donde})`
-                  })
-                  .join(' · ')}
-              </div>
-            </div>
-          ))}
-          {mvps.length > 0 && (
-            <div className="mt14">
-              <b>🏆 Votos de MVP</b>
-              <div className="mut">{mvps.map((m) => `${nom(m.votante_id)} → ${nom(m.votado_id)}`).join(' · ')}</div>
-            </div>
-          )}
-          {votos.length === 0 && mvps.length === 0 && <p className="mut">Todavía no hay votos.</p>}
+          <VotosAdmin perfiles={perfiles} />
         </details>
       )}
 
