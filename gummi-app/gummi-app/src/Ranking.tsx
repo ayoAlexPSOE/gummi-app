@@ -74,7 +74,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
   const [filas, setFilas] = useState<any[] | null>(null)
   const [cat, setCat] = useState('goles')
   const [ficha, setFicha] = useState<string | null>(null)
-  const [fallo, setFallo] = useState(false)
+  const [fallo, setFallo] = useState<string | false>(false)
   const [temporadas, setTemporadas] = useState<any[]>([])
   const [sel, setSel] = useState('') // id de temporada o 'todas'
   useAtras(ficha !== null, () => setFicha(null))
@@ -97,7 +97,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
         ranking(sel === 'todas' ? null : Number(sel)),
       ])
       if (rk.error) {
-        setFallo(true)
+        setFallo(rk.error.message || 'error desconocido')
         return
       }
       setFallo(false)
@@ -133,7 +133,8 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
       <>
         {selectorVista}
         <h2>Ranking</h2>
-        <p className="mut">No se pudo cargar el ranking. Comprueba que se han ejecutado en Supabase los scripts 04_ranking.sql y 05_temporadas.sql.</p>
+        <p className="mut">No se pudo cargar el ranking.</p>
+        <p className="mut" style={{ fontSize: 12 }}>Detalle: {fallo}</p>
       </>
     )
   }
