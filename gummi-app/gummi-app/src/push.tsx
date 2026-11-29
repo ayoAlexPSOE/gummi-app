@@ -44,15 +44,54 @@ async function guardar(sub: PushSubscription) {
   if (error) throw new Error(/guardar_suscripcion/.test(error.message) ? 'Falta ejecutar en Supabase el script 15_avisos_push.sql' : error.message)
 }
 
-export async function activarPush() {
-  const perm = await Notification.requestPermission()
-  if (perm !== 'granted') throw new Error('No has dado permiso para los avisos')
-  const reg = (await registrarSW()) || (await navigator.serviceWorker.ready)
-  await navigator.serviceWorker.ready
-  let sub = await reg.pushManager.getSubscription()
-  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveBytes(CLAVE_PUBLICA) })
-  await guardar(sub)
+// Si un paso se queda colgado (pasa en algunos Android), se corta y se explica en vez de no hacer nada
+const conTiempo = <T,>(p: Promise<T>, ms: number, txt: string) =>
+  Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error(txt)), ms))])
+
+// Navegadores de Android que no pueden recibir avisos push (o lo hacen mal)
+const navegadorRaro = () => /MiuiBrowser|XiaoMi|HuaweiBrowser|HeyTapBrowser|OppoBrowser|VivoBrowser|UCBrowser|wv\)|FBAN|FBAV|Instagram|WhatsApp/i.test(navigator.userAgent)
+const CONSEJO_ANDROID = 'Abre la web en Google Chrome, instálala desde ahí (menú ⋮ › Instalar app) y actívalos desde ese icono.'
+
+function pedirPermiso(): Promise<NotificationPermission> {
+  // Algunos Android antiguos usan la forma con callback en vez de promesa
+  return new Promise((ok) => {
+    const r = Notification.requestPermission((p) => ok(p))
+    if (r && typeof (r as any).then === 'function') (r as Promise<NotificationPermission>).then(ok)
+  })
 }
+
+export async function activarPush() {
+  const android = /android/i.test(navigator.userAgent)
+  const perm = await conTiempo(pedirPermiso(), 60000, 'El móvil no ha contestado al pedir permiso. Prueba otra vez.')
+  if (perm !== 'granted') {
+    throw new Error(perm === 'denied'
+      ? 'Los avisos están bloqueados. Actívalos en Ajustes › Aplicaciones › Chrome (o Gummi) › Notificaciones.'
+      : 'No has dado permiso para los avisos. Vuelve a darle y pulsa «Permitir».')
+  }
+  const reg = await registrarSW()
+  if (!reg) throw new Error('No se pudo preparar la app para los avisos.' + (android ? ' ' + CONSEJO_ANDROID : ' Recarga y prueba otra vez.'))
+  await conTiempo(navigator.serviceWorker.ready, 15000, 'La app tarda en prepararse. Ciérrala del todo, vuelve a abrirla y prueba otra vez.')
+  const opciones = { userVisibleOnly: true, applicationServerKey: claveBytes(CLAVE_PUBLICA) }
+  let sub = await reg.pushManager.getSubscription()
+  try {
+    if (!sub) sub = await conTiempo(reg.pushManager.subscribe(opciones), 20000, 'tiempo agotado')
+  } catch (e: any) {
+    // Suscripción vieja con otra clave: se quita y se vuelve a intentar una vez
+    if (e?.name === 'InvalidStateError') {
+      const vieja = await reg.pushManager.getSubscription()
+      await vieja?.unsubscribe()
+      sub = await conTiempo(reg.pushManager.subscribe(opciones), 20000, 'tiempo agotado')
+    } else {
+      const det = e?.message ? ` (${e.message})` : ''
+      throw new Error((android
+        ? 'Este navegador no puede recibir avisos. ' + CONSEJO_ANDROID
+        : 'No se pudieron activar los avisos en este dispositivo.') + det)
+    }
+  }
+  await guardar(sub!)
+}
+
+export const avisoNavegador = () => /android/i.test(navigator.userAgent) && navegadorRaro() ? 'Parece que no estás usando Google Chrome: es posible que los avisos no funcionen. ' + CONSEJO_ANDROID : ''
 
 export async function desactivarPush() {
   const reg = await navigator.serviceWorker.getRegistration('./')
@@ -139,7 +178,8 @@ export function TarjetaAvisos({ compacta = false, onCerrar }: { compacta?: boole
         </span>
         {compacta && onCerrar && <button className="sec mini ico" onClick={onCerrar} aria-label="Ahora no">✕</button>}
       </div>
-      {estado === 'inactivo' && <button className="w100 mt10" disabled={busy} onClick={activar}>🔔 Activar avisos</button>}
+      {estado === 'inactivo' && avisoNavegador() && <div className="mut mt8">{avisoNavegador()}</div>}
+      {estado === 'inactivo' && <button className="w100 mt10" disabled={busy} onClick={activar}>{busy ? 'Activando…' : '🔔 Activar avisos'}</button>}
       {estado === 'activo' && (
         <div className="row mt10 nowrap">
           <button className="sec f1" disabled={busy} onClick={probar}>Enviar prueba</button>
