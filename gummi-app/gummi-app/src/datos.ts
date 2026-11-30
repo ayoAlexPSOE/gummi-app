@@ -39,3 +39,12 @@ export const ranking = (temporada?: number | null) =>
     const r = temporada ? await supabase.rpc('ranking_jugadores', { p_temporada: temporada }) : await supabase.rpc('ranking_jugadores')
     return { data: r.data || [], error: r.error }
   })
+
+// Medias de todos (id del jugador -> media 0-99). Solo devuelve datos al admin.
+export const medias = () =>
+  guardado<Record<string, number>>('medias', async () => {
+    const r = await supabase.rpc('notas_jugadores')
+    const m: Record<string, number> = {}
+    for (const x of r.data || []) if (x.nota != null) m[x.jugador_id] = Number(x.nota)
+    return { data: m, error: null }
+  })

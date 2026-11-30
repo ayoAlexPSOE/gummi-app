@@ -734,3 +734,8 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .carta-linea { position:absolute; left:18%; right:18%; top:75%; height:1px; background:var(--ln); }
 .carta-pie { position:absolute; left:0; right:0; top:79%; text-align:center; font-size:clamp(9px, 2.6vw, 11px); font-weight:800; letter-spacing:.18em; opacity:.75; }
 .mb10 { margin-bottom:10px; }
+.carta-mini { --w:38px; flex:none; width:var(--w); cursor:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; filter:drop-shadow(0 2px 4px #0007); }
+.carta-mini .carta-media { font-size:calc(var(--w) * .42); line-height:1; }
+.carta-mini .carta-pos { font-size:calc(var(--w) * .2); margin-top:0; }
+.perfil-carta { display:flex; justify-content:center; margin:4px 0 16px; }
+.podio-foto .carta-mini { margin:0 auto; }

@@ -4,6 +4,9 @@ import { perfilesActivos, ranking } from './datos'
 import Ficha from './Ficha'
 import Logros from './Logros'
 import Avatar from './Avatar'
+import Carta from './Carta'
+import { BETA } from './version'
+import { medias as cargarMedias } from './datos'
 import { Cargando, useAtras } from './movil'
 
 type Cat = {
@@ -75,6 +78,9 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
   const [cat, setCat] = useState('goles')
   const [ficha, setFicha] = useState<string | null>(null)
   const [fallo, setFallo] = useState<string | false>(false)
+  // Beta: cartas pequeñas con la media (solo el admin tiene medias)
+  const [med, setMed] = useState<Record<string, number> | null>(null)
+  useEffect(() => { if (BETA && yo.rol === 'admin') cargarMedias().then((r) => setMed(r.data)) }, [])
   const [temporadas, setTemporadas] = useState<any[]>([])
   const [sel, setSel] = useState('') // id de temporada o 'todas'
   useAtras(ficha !== null, () => setFicha(null))
@@ -237,7 +243,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
               <div key={x.r.id} className={'podio-p p' + (i + 1) + (x.r.id === yo.id ? ' yo' : '')} onClick={() => setFicha(x.r.id)}>
                 <div className="podio-foto">
                   <span className="podio-medalla">{MEDALLAS[puestos[i] - 1] || puestos[i]}</span>
-                  <Avatar p={x.r} size={i === 0 ? 60 : 48} />
+                  {med ? <Carta mini p={x.r} nota={med[x.r.id]} ancho={i === 0 ? 58 : 46} /> : <Avatar p={x.r} size={i === 0 ? 60 : 48} />}
                 </div>
                 <div className="podio-n">{x.r.apodo || x.r.nombre}</div>
                 <div className="podio-v">{x.v}<span> {actual.unidad}</span></div>
@@ -252,7 +258,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
           <span className="rank-pos">
             {puestos[i] <= 3 ? MEDALLAS[puestos[i] - 1] : puestos[i]}
           </span>
-          <Avatar p={x.r} size={36} />
+          {med ? <Carta mini p={x.r} nota={med[x.r.id]} ancho={34} /> : <Avatar p={x.r} size={36} />}
           <span className="f1 min0">
             <b>{x.r.apodo || x.r.nombre}</b>
             {x.r.es_externo && <span className="tag" style={{ marginLeft: 6 }}>externo</span>}

@@ -4,6 +4,9 @@ import { aviso, confirmar } from './dialogos'
 import { invalidar, ranking } from './datos'
 import Numero from './Numero'
 import Avatar from './Avatar'
+import Carta from './Carta'
+import { BETA } from './version'
+import { medias as cargarMedias } from './datos'
 import Ficha from './Ficha'
 import { useAtras, vibra } from './movil'
 import { POSICIONES, nombrePos } from './equipos'
@@ -27,6 +30,9 @@ export async function reducir(file: File): Promise<Blob> {
 }
 
 export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo: any; onGuardado: () => void; onAdmin?: () => void; onVistaJugador?: () => void }) {
+  // Beta: tu carta (la media solo la tiene el admin por ahora)
+  const [miMedia, setMiMedia] = useState<number | null | undefined>(undefined)
+  useEffect(() => { if (BETA) cargarMedias().then((r) => setMiMedia(r.data[yo.id] ?? null)) }, [yo.id])
   const extras = yo.foto_url !== undefined // false si aún no se ha ejecutado 11_perfil.sql
   // Un solo nombre: el que ven todos (se guarda en nombre y apodo; el usuario de login no se toca)
   const [nombre, setNombre] = useState(yo.apodo || yo.nombre || '')
@@ -156,6 +162,10 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
           {logros.length > 0 && <div>🏅 {logros.length} {logros.length === 1 ? 'logro' : 'logros'}</div>}
         </div>
       </div>
+
+      {BETA && miMedia !== undefined && (
+        <div className="perfil-carta"><Carta p={yo} nota={miMedia} ancho={190} /></div>
+      )}
 
       {extras && (
         <div className="row" style={{ margin: '4px 0 10px' }}>
