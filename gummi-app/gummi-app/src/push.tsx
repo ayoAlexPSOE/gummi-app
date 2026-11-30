@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { vibra } from './movil'
+import { BETA } from './version'
 
 // Clave pública VAPID (es pública: puede estar en el código). La privada solo la tiene Supabase.
 const CLAVE_PUBLICA = 'BIOgxJVy1yUAdzv3pNeVE7fo_Ob20sts4FlQZJ46B2eGCc-ZOhRUO1dHWvVh3_kmvTFKTrobmGfLhjCSs9XZS8A'
@@ -10,7 +11,8 @@ export type EstadoPush = 'cargando' | 'no-soportado' | 'ios-instalar' | 'denegad
 
 export const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 export const instalada = () => window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true
-const soporta = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+// En la beta no hay avisos al móvil (para no duplicarlos con la app de verdad)
+const soporta = () => !BETA && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 
 function claveBytes(b64: string) {
   const pad = '='.repeat((4 - (b64.length % 4)) % 4)
@@ -23,7 +25,7 @@ const nombreDispositivo = () => {
 }
 
 export async function registrarSW() {
-  if (!('serviceWorker' in navigator)) return null
+  if (BETA || !('serviceWorker' in navigator)) return null
   try { return await navigator.serviceWorker.register('./sw.js', { scope: './' }) } catch { return null }
 }
 

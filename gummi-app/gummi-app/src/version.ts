@@ -3,3 +3,6 @@
 declare const __VERSION__: string
 export const VERSION = __VERSION__
 export const FIRMA = `by alexc · v${VERSION}`
+
+// Versión de pruebas (se publica en …/gummi-app/beta/ desde la rama beta). Solo entra el admin.
+export const BETA = import.meta.env.VITE_BETA === '1'

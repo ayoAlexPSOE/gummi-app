@@ -14,6 +14,7 @@ import Admin from './Admin'
 import Avatar from './Avatar'
 import { Cargando, useAtras } from './movil'
 import { GuiaInstalar, refrescarSuscripcion } from './push'
+import { BETA } from './version'
 import { FIRMA } from './version'
 import logo from './logo.webp'
 import logoCab from './logo-cab.webp'
@@ -224,8 +225,18 @@ export default function App() {
     )
   }
 
+  if (BETA && yoReal && yoReal.rol !== 'admin') {
+    return (
+      <div className="vacio" style={{ marginTop: '30vh' }}>
+        <span>🧪</span><b>Versión de pruebas</b>
+        <div className="mut">Esto es solo para el admin. La app de la peña está en <a href="../">este enlace</a>.</div>
+      </div>
+    )
+  }
+
   return (
     <div className="app">
+      {BETA && <div className="beta-banda">🧪 BETA · versión de pruebas</div>}
       <header>
         <b className="brand" onClick={() => irTab('inicio')}><img className="brand-logo" src={logoCab} alt="Gummi" /></b>
         <span className="quien clic" onClick={() => irTab('perfil')}>

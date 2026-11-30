@@ -700,3 +700,6 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .va-voto span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .va-voto b { font-variant-numeric:tabular-nums; }
 .nota-alta { color:#4ade80; } .nota-media { color:#fbbf24; } .nota-baja { color:#f87171; }
+
+/* Banda de la versión de pruebas */
+.beta-banda { position:relative; z-index:60; text-align:center; font-size:12px; font-weight:700; letter-spacing:.04em; padding:4px 8px; padding-top:max(4px, env(safe-area-inset-top)); background:#ffb02e; color:#1a1200; }

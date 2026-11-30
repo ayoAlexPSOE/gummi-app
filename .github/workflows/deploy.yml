@@ -1,10 +1,15 @@
 # Publica la web en GitHub Pages cada vez que subes cambios a la rama main.
+# Si existe la rama "beta", también la publica en …/gummi-app/beta/ (versión de pruebas, solo admin).
+# Un cambio en la rama beta lanza el flujo "Beta", y al acabar este vuelve a publicar las dos.
 # El proyecto está dentro de la carpeta gummi-app/gummi-app del repositorio.
 name: Deploy a GitHub Pages
 
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: [Beta]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -24,11 +29,29 @@ jobs:
         working-directory: gummi-app/gummi-app
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - run: npm install
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      # Versión de pruebas (rama beta), si existe
+      - name: Beta
+        run: |
+          if git ls-remote --exit-code --heads origin beta >/dev/null; then
+            git fetch origin beta
+            git worktree add /tmp/beta origin/beta
+            cd /tmp/beta/gummi-app/gummi-app
+            npm install
+            VITE_BETA=1 npm run build
+            mkdir -p "$GITHUB_WORKSPACE/gummi-app/gummi-app/dist/beta"
+            cp -r dist/. "$GITHUB_WORKSPACE/gummi-app/gummi-app/dist/beta/"
+          fi
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
