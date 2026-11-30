@@ -123,7 +123,7 @@ export default function Jugadores({ yo }: { yo: any }) {
       )}
       {verCartas && (
         <div className="cartas">
-          {[...lista]
+          {lista.filter((j) => !j.es_entrenador)
             .sort((a, b) => (Number(notas[b.id]?.nota) || -1) - (Number(notas[a.id]?.nota) || -1))
             .map((j) => <Carta key={j.id} p={j} nota={notas[j.id]?.nota} skin={cartaElegida(j.id)} onClick={() => setFicha(j.id)} />)}
         </div>
