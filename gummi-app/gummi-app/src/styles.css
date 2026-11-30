@@ -742,14 +742,15 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 
 /* ---------- Cartas con fondo de imagen ---------- */
 .carta.con-fondo { clip-path:none; background-color:transparent; background-size:100% 100%; background-repeat:no-repeat; aspect-ratio:420/588; }
-.carta.con-fondo .carta-media { font-size:21cqw; }
-.carta.con-fondo .carta-pos { font-size:7.5cqw; }
+.carta.con-fondo .carta-media { font-size:20cqw; }
+.carta.con-fondo .carta-pos { font-size:8cqw; }
 .carta.con-fondo .carta-brillo { display:none; }
-.carta.con-fondo .carta-izq { left:15%; top:17%; }
-.carta.con-fondo .carta-foto { top:13%; right:11%; width:52%; height:45%; }
-.carta.con-fondo .carta-nombre { top:62%; font-size:9cqw; }
-.carta.con-fondo .carta-linea { top:74%; left:22%; right:22%; }
-.carta.con-fondo .carta-pie { top:77%; }
+/* Columna izquierda (media y posición) y foto a la derecha, sin pisarse */
+.carta.con-fondo .carta-izq { left:11%; top:16%; width:25%; }
+.carta.con-fondo .carta-foto { left:40%; right:9%; top:12%; height:47%; width:auto; }
+.carta.con-fondo .carta-nombre { top:61%; left:10%; right:10%; font-size:11.5cqw; }
+.carta.con-fondo .carta-linea { top:73%; left:24%; right:24%; }
+.carta.con-fondo .carta-pie { top:76%; }
 /* Color del texto: claro sobre fondos oscuros, oscuro sobre los claros */
 .carta.con-fondo { --tx:#fff; --ln:#ffffff66; }
 .carta.con-fondo:not(.fondo-claro) .carta-izq, .carta.con-fondo:not(.fondo-claro) .carta-nombre { text-shadow:0 1px 4px #000b; }
@@ -777,3 +778,11 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .mc-barra { height:4px; border-radius:4px; background:#ffffff1a; margin:5px 8px 0; overflow:hidden; }
 .mc-barra i { display:block; height:100%; background:linear-gradient(90deg, #3ddcff, #a77bff); }
 .mc-num { font-size:10px; opacity:.6; margin-top:2px; }
+
+/* Tipografía de las cartas (estilo FIFA) */
+.carta { font-family:'Barlow Condensed', Inter, sans-serif; }
+.carta-media { font-weight:800; letter-spacing:-.01em; }
+.carta-pos, .carta-pie { font-weight:700; }
+.carta-nombre { font-weight:800; letter-spacing:.03em; }
+.carta-foto img { border-radius:0; -webkit-mask-image:radial-gradient(ellipse 62% 70% at 50% 42%, #000 58%, transparent 100%); mask-image:radial-gradient(ellipse 62% 70% at 50% 42%, #000 58%, transparent 100%); }
+.carta-silueta { width:78%; height:auto; align-self:flex-end; fill:currentColor; opacity:.28; }

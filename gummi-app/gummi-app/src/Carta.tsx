@@ -13,7 +13,6 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
   const def = defCarta(skin)
   const tipo = def ? def.id : basePorMedia(n)
   const nombre = (p.apodo || p.nombre || '?') as string
-  const ini = nombre.slice(0, 2).toUpperCase()
   if (mini) {
     // Versión pequeña para listas: solo la forma, el color y la media
     return (
@@ -32,11 +31,13 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
         <span className="carta-pos">{abrevPos(p.posicion) || '—'}</span>
       </span>
       <span className="carta-foto">
-        {p.foto_url ? <img src={p.foto_url} alt="" loading="lazy" /> : <span className="carta-ini">{ini}</span>}
+        {p.foto_url ? <img src={p.foto_url} alt="" loading="lazy" /> : (
+          <svg className="carta-silueta" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="34" r="19" /><path d="M14 100c0-24 16-38 36-38s36 14 36 38z" /></svg>
+        )}
       </span>
       <span className="carta-nombre">{nombre}</span>
       <span className="carta-linea" />
-      <span className="carta-pie">{def ? (def.emoji ? def.emoji + ' ' : '') + def.nombre.toUpperCase() : tipo === 'toty' ? 'TOTY' : tipo === 'sin' ? 'SIN MEDIA' : tipo.toUpperCase()}</span>
+      <span className="carta-pie">{(() => { const d = defCarta(tipo); return d ? (d.emoji ? d.emoji + ' ' : '') + d.nombre.toUpperCase() : 'SIN MEDIA' })()}</span>
     </button>
   )
 }
