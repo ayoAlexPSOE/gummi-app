@@ -750,18 +750,15 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .carta.con-fondo .carta-nombre { top:62%; font-size:9cqw; }
 .carta.con-fondo .carta-linea { top:74%; left:22%; right:22%; }
 .carta.con-fondo .carta-pie { top:77%; }
-/* Color del texto según el fondo */
+/* Color del texto: claro sobre fondos oscuros, oscuro sobre los claros */
+.carta.con-fondo { --tx:#fff; --ln:#ffffff66; }
+.carta.con-fondo:not(.fondo-claro) .carta-izq, .carta.con-fondo:not(.fondo-claro) .carta-nombre { text-shadow:0 1px 4px #000b; }
 .carta-bronce.con-fondo { --tx:#3b2210; --ln:#3b221055; }
-.carta-plata.con-fondo  { --tx:#1f2731; --ln:#1f273155; }
-.carta-oro.con-fondo    { --tx:#3a2a05; --ln:#3a2a0555; }
-.carta-elite.con-fondo  { --tx:#f2d488; --ln:#f2d48866; }
-.carta-toty.con-fondo   { --tx:#f6e2a4; --ln:#f6e2a466; }
-.carta-icono.con-fondo  { --tx:#fff4d6; --ln:#fff4d666; }
-.carta-hattrick.con-fondo, .carta-mvp.con-fondo, .carta-goleador.con-fondo, .carta-asistente.con-fondo,
-.carta-veterano.con-fondo, .carta-navidad.con-fondo, .carta-halloween.con-fondo, .carta-invierno.con-fondo { --tx:#fff; --ln:#ffffff66; }
-.carta-verano.con-fondo { --tx:#fff; --ln:#ffffff77; }
-.carta.con-fondo:not(.carta-bronce):not(.carta-plata):not(.carta-oro) .carta-izq,
-.carta.con-fondo:not(.carta-bronce):not(.carta-plata):not(.carta-oro) .carta-nombre { text-shadow:0 1px 4px #000a; }
+.carta-plata.con-fondo, .carta-colores.con-fondo { --tx:#1f2731; --ln:#1f273155; }
+.carta-oro.con-fondo, .carta-rayo.con-fondo { --tx:#3a2a05; --ln:#3a2a0555; }
+.carta-espiritu.con-fondo { --tx:#7a0d14; --ln:#7a0d1455; }
+.carta-elite.con-fondo { --tx:#f2d488; --ln:#f2d48866; }
+.carta-toty.con-fondo { --tx:#f6e2a4; --ln:#f6e2a466; }
 .carta-mini.con-fondo .carta-pos { display:none; }
 .carta-mini.con-fondo .carta-media { font-size:36cqw; margin-top:-8%; }
 
