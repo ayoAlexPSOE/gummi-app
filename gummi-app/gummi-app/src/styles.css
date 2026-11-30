@@ -703,3 +703,34 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 
 /* Banda de la versión de pruebas */
 .beta-banda { position:relative; z-index:60; text-align:center; font-size:12px; font-weight:700; letter-spacing:.04em; padding:4px 8px; padding-top:max(4px, env(safe-area-inset-top)); background:#ffb02e; color:#1a1200; }
+
+/* ---------- Cartas estilo FIFA (beta) ---------- */
+.cartas { display:grid; grid-template-columns:repeat(2, 1fr); gap:14px; margin-bottom:18px; }
+@media (min-width:560px) { .cartas { grid-template-columns:repeat(3, 1fr); } }
+@media (min-width:1000px) { .cartas { grid-template-columns:repeat(4, 1fr); } }
+.carta {
+  all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:block; width:100%; aspect-ratio:5/7;
+  --c1:#c8925a; --c2:#7a4a22; --tx:#2b1708; --ln:#2b170855;
+  background:linear-gradient(160deg, var(--c1) 0%, var(--c2) 100%);
+  clip-path:polygon(50% 0, 88% 3%, 100% 12%, 100% 86%, 50% 100%, 0 86%, 0 12%, 12% 3%);
+  color:var(--tx); overflow:hidden; transition:transform .15s ease;
+  filter:drop-shadow(0 6px 14px #0008);
+}
+.carta:active { transform:scale(.97); }
+.carta-bronce { --c1:#e0a66b; --c2:#7d4b22; --tx:#2b1708; --ln:#2b170855; }
+.carta-plata  { --c1:#f1f4f8; --c2:#8c97a4; --tx:#1c232c; --ln:#1c232c44; }
+.carta-oro    { --c1:#fbe7a1; --c2:#c4952f; --tx:#2d2206; --ln:#2d220655; }
+.carta-toty   { --c1:#2f6bff; --c2:#06123f; --tx:#ffd86b; --ln:#ffd86b66; }
+.carta-sin    { --c1:#5b6478; --c2:#262c3a; --tx:#d7dbe4; --ln:#d7dbe444; }
+.carta-brillo { position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, #ffffff40 45%, transparent 60%); pointer-events:none; }
+.carta-toty .carta-brillo { background:radial-gradient(circle at 30% 20%, #ffffff30, transparent 45%), linear-gradient(115deg, transparent 30%, #ffd86b30 45%, transparent 60%); }
+.carta-izq { position:absolute; left:11%; top:11%; display:flex; flex-direction:column; align-items:center; z-index:2; }
+.carta-media { font-size:clamp(28px, 10vw, 46px); line-height:.9; font-weight:900; letter-spacing:-.02em; }
+.carta-pos { font-size:clamp(11px, 3.4vw, 15px); font-weight:800; margin-top:2px; letter-spacing:.04em; }
+.carta-foto { position:absolute; right:6%; top:9%; width:62%; height:52%; display:flex; align-items:flex-end; justify-content:center; z-index:1; }
+.carta-foto img { width:100%; height:100%; object-fit:cover; object-position:center top; border-radius:8px; -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
+.carta-ini { font-size:clamp(30px, 11vw, 52px); font-weight:900; opacity:.35; align-self:center; }
+.carta-nombre { position:absolute; left:6%; right:6%; top:64%; text-align:center; font-weight:900; font-size:clamp(13px, 4vw, 18px); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.02em; z-index:2; }
+.carta-linea { position:absolute; left:18%; right:18%; top:75%; height:1px; background:var(--ln); }
+.carta-pie { position:absolute; left:0; right:0; top:79%; text-align:center; font-size:clamp(9px, 2.6vw, 11px); font-weight:800; letter-spacing:.18em; opacity:.75; }
+.mb10 { margin-bottom:10px; }

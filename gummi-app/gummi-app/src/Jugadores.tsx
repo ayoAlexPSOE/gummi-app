@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Media from './Media'
+import Carta from './Carta'
+import { BETA } from './version'
 import { aviso, confirmar } from './dialogos'
 import { invalidar, perfilesActivos } from './datos'
 import Ficha from './Ficha'
@@ -23,6 +25,7 @@ export default function Jugadores({ yo }: { yo: any }) {
   const [vincId, setVincId] = useState<string | null>(null)
   const [vincCuenta, setVincCuenta] = useState('')
   const [abierto, setAbierto] = useState<string | null>(null)
+  const [verCartas, setVerCartas] = useState(BETA)
   useAtras(ficha !== null, () => setFicha(null))
 
   const cargar = async () => {
@@ -98,7 +101,20 @@ export default function Jugadores({ yo }: { yo: any }) {
       <OnceIdeal perfiles={lista} onFicha={(id) => setFicha(id)} />
       <h2>Plantilla ({lista.length})</h2>
       {admin && <p className="mut">Las medias (0-99) solo las ves tú y el generador de equipos. A los externos y a quien aún no tenga votos les pones tu nota a mano (del 0 al 10, en ⋯).</p>}
-      {lista.map((j) => {
+      {BETA && (
+        <div className="grid2 mb10">
+          <button className={'sec mini' + (verCartas ? ' on2' : '')} onClick={() => setVerCartas(true)}>🃏 Cartas</button>
+          <button className={'sec mini' + (!verCartas ? ' on2' : '')} onClick={() => setVerCartas(false)}>☰ Lista</button>
+        </div>
+      )}
+      {verCartas && (
+        <div className="cartas">
+          {[...lista]
+            .sort((a, b) => (Number(notas[b.id]?.nota) || -1) - (Number(notas[a.id]?.nota) || -1))
+            .map((j) => <Carta key={j.id} p={j} nota={notas[j.id]?.nota} onClick={() => setFicha(j.id)} />)}
+        </div>
+      )}
+      {!verCartas && lista.map((j) => {
         const n = notas[j.id]
         const manual = manuales[j.id]
         const desplegado = abierto === j.id

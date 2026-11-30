@@ -1,0 +1,26 @@
+// Carta estilo FIFA del jugador: media grande, posición, foto y nombre.
+// El color de la carta depende de la media (bronce, plata, oro y TOTY).
+import { nivel } from './Media'
+import { abrevPos } from './equipos'
+
+export default function Carta({ p, nota, onClick }: { p: any; nota: number | null | undefined; onClick?: () => void }) {
+  const n = nota == null ? null : Math.round(Number(nota))
+  const tipo = n == null ? 'sin' : nivel(n)
+  const nombre = (p.apodo || p.nombre || '?') as string
+  const ini = nombre.slice(0, 2).toUpperCase()
+  return (
+    <button type="button" className={'carta carta-' + tipo} onClick={onClick} aria-label={`${nombre}${n != null ? ', media ' + n : ''}`}>
+      <span className="carta-brillo" />
+      <span className="carta-izq">
+        <b className="carta-media">{n ?? '–'}</b>
+        <span className="carta-pos">{abrevPos(p.posicion) || '—'}</span>
+      </span>
+      <span className="carta-foto">
+        {p.foto_url ? <img src={p.foto_url} alt="" loading="lazy" /> : <span className="carta-ini">{ini}</span>}
+      </span>
+      <span className="carta-nombre">{nombre}</span>
+      <span className="carta-linea" />
+      <span className="carta-pie">{tipo === 'toty' ? 'TOTY' : tipo === 'sin' ? 'SIN MEDIA' : tipo.toUpperCase()}</span>
+    </button>
+  )
+}
