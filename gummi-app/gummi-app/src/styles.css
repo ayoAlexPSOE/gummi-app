@@ -740,19 +740,30 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .perfil-cab .carta { flex:none; width:112px; animation:pop .6s var(--muelle) both; }
 .podio-foto .carta-mini { margin:0 auto; }
 
-/* ---------- Skins de carta (colección) ---------- */
-.carta-elite { --c1:#fff3c4; --c2:#a8781c; --tx:#2d2206; --ln:#2d220655; }
-.carta-elite::after { content:""; position:absolute; inset:5%; border:2px solid #fff7d6aa; clip-path:inherit; pointer-events:none; }
-.carta-icono { --c1:#ffffff; --c2:#d8c79a; --tx:#3a2c08; --ln:#3a2c0855; background:radial-gradient(circle at 70% 25%, #fff 0, transparent 40%), linear-gradient(160deg, #fffdf6, #cdb682); }
-.carta-hattrick { --c1:#2a2a2a; --c2:#000; --tx:#ff4d4d; --ln:#ff4d4d66; background:repeating-linear-gradient(135deg, #ffffff08 0 8px, transparent 8px 16px), linear-gradient(160deg, #3a0d0d, #050505); }
-.carta-mvp { --tx:#ffd86b; --ln:#ffd86b66; background:radial-gradient(circle at 50% 30%, #a77bff55, transparent 60%), linear-gradient(160deg, #5b2bbf, #1b0b40); }
-.carta-goleador { --tx:#fff2d6; --ln:#fff2d666; background:radial-gradient(circle at 50% 110%, #ffd000aa, transparent 55%), linear-gradient(160deg, #ff7a18, #a30d0d); }
-.carta-asistente { --tx:#e9fff8; --ln:#e9fff866; background:linear-gradient(160deg, #10d6b0, #075e7a); }
-.carta-veterano { --tx:#f3dc8a; --ln:#f3dc8a66; background:linear-gradient(160deg, #3a5a2c, #142410); }
-.carta-navidad { --tx:#fff; --ln:#ffffff66; background:radial-gradient(circle, #ffffff55 1px, transparent 1.5px) 0 0/14px 14px, linear-gradient(160deg, #d4283a, #0e5a2b); }
-.carta-halloween { --tx:#ffb347; --ln:#ffb34766; background:radial-gradient(circle at 70% 20%, #ff8a0055, transparent 45%), linear-gradient(160deg, #3b1a54, #0b0410); }
-.carta-invierno { --tx:#0d2f52; --ln:#0d2f5255; background:radial-gradient(circle, #ffffffaa 1px, transparent 1.6px) 0 0/12px 12px, linear-gradient(160deg, #eaf6ff, #7fb8e8); }
-.carta-verano { --tx:#073b4c; --ln:#073b4c55; background:radial-gradient(circle at 80% 15%, #fff3a0, transparent 35%), linear-gradient(170deg, #ffd23f 0 45%, #1fc8db 45% 100%); }
+/* ---------- Cartas con fondo de imagen ---------- */
+.carta.con-fondo { clip-path:none; background-color:transparent; background-size:100% 100%; background-repeat:no-repeat; aspect-ratio:420/588; }
+.carta.con-fondo .carta-media { font-size:21cqw; }
+.carta.con-fondo .carta-pos { font-size:7.5cqw; }
+.carta.con-fondo .carta-brillo { display:none; }
+.carta.con-fondo .carta-izq { left:15%; top:17%; }
+.carta.con-fondo .carta-foto { top:13%; right:11%; width:52%; height:45%; }
+.carta.con-fondo .carta-nombre { top:62%; font-size:9cqw; }
+.carta.con-fondo .carta-linea { top:74%; left:22%; right:22%; }
+.carta.con-fondo .carta-pie { top:77%; }
+/* Color del texto según el fondo */
+.carta-bronce.con-fondo { --tx:#3b2210; --ln:#3b221055; }
+.carta-plata.con-fondo  { --tx:#1f2731; --ln:#1f273155; }
+.carta-oro.con-fondo    { --tx:#3a2a05; --ln:#3a2a0555; }
+.carta-elite.con-fondo  { --tx:#f2d488; --ln:#f2d48866; }
+.carta-toty.con-fondo   { --tx:#f6e2a4; --ln:#f6e2a466; }
+.carta-icono.con-fondo  { --tx:#fff4d6; --ln:#fff4d666; }
+.carta-hattrick.con-fondo, .carta-mvp.con-fondo, .carta-goleador.con-fondo, .carta-asistente.con-fondo,
+.carta-veterano.con-fondo, .carta-navidad.con-fondo, .carta-halloween.con-fondo, .carta-invierno.con-fondo { --tx:#fff; --ln:#ffffff66; }
+.carta-verano.con-fondo { --tx:#fff; --ln:#ffffff77; }
+.carta.con-fondo:not(.carta-bronce):not(.carta-plata):not(.carta-oro) .carta-izq,
+.carta.con-fondo:not(.carta-bronce):not(.carta-plata):not(.carta-oro) .carta-nombre { text-shadow:0 1px 4px #000a; }
+.carta-mini.con-fondo .carta-pos { display:none; }
+.carta-mini.con-fondo .carta-media { font-size:36cqw; margin-top:-8%; }
 
 /* Colección en el perfil */
 .mc-titulo { font-weight:800; font-size:13px; letter-spacing:.06em; text-transform:uppercase; opacity:.8; margin:14px 0 8px; }
@@ -760,7 +771,7 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 @media (min-width:560px) { .mc-grid { grid-template-columns:repeat(4, 1fr); } }
 .mc-item { position:relative; text-align:center; }
 .mc-item .carta { width:100%; }
-.mc-item.bloqueada .carta { filter:grayscale(.8) brightness(.55) drop-shadow(0 4px 8px #0008); cursor:default; }
+.mc-item.bloqueada .carta { filter:grayscale(.7) brightness(.6) drop-shadow(0 4px 8px #0008); cursor:default; }
 .mc-item.puesta .carta { filter:drop-shadow(0 0 10px #3ddcffcc) drop-shadow(0 4px 10px #0008); }
 .mc-candado { position:absolute; left:50%; top:28%; transform:translate(-50%, -50%); font-size:26px; pointer-events:none; }
 .mc-nombre { font-weight:800; font-size:13px; margin-top:6px; }
