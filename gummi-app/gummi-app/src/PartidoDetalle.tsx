@@ -85,7 +85,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const [notas, setNotas] = useState<Record<string, any>>({})
   const [borrador, setBorrador] = useState<Record<string, Eq> | null>(null)
   const [editando, setEditando] = useState(false)
-  const [cont, setCont] = useState<Record<string, { g: number; a: number }>>({})
+  const [cont, setCont] = useState<Record<string, { g: number; a: number; p: number }>>({})
   const [ga, setGa] = useState('')
   const [gb, setGb] = useState('')
   const [manual, setManual] = useState(false)
@@ -121,8 +121,8 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     }
     setEventos(ev.data || [])
 
-    const c: Record<string, { g: number; a: number }> = {}
-    for (const x of pa.data || []) c[x.jugador_id] = { g: 0, a: 0 }
+    const c: Record<string, { g: number; a: number; p: number }> = {}
+    for (const x of pa.data || []) c[x.jugador_id] = { g: 0, a: 0, p: x.paradas || 0 }
     for (const e of ev.data || []) {
       if (c[e.jugador_id]) c[e.jugador_id][e.tipo === 'gol' ? 'g' : 'a']++
     }
@@ -290,8 +290,13 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   )
 
   // ---------- resultado, goles y asistencias ----------
-  const ajustar = (jid: string, campo: 'g' | 'a', delta: number) => {
-    const actual = cont[jid] || { g: 0, a: 0 }
+  // Portero: el que juega de portero ese partido (o lo tiene como posición en su perfil)
+  const esPorteroEn = (jid: string) => {
+    const x = part.find((y) => y.jugador_id === jid)
+    return (x?.posicion || perfilDe(jid)?.posicion) === 'portero'
+  }
+  const ajustar = (jid: string, campo: 'g' | 'a' | 'p', delta: number) => {
+    const actual = cont[jid] || { g: 0, a: 0, p: 0 }
     setCont({ ...cont, [jid]: { ...actual, [campo]: Math.max(0, actual[campo] + delta) } })
   }
 
@@ -316,6 +321,14 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
       .update({ goles_a: Number(ga) || 0, goles_b: Number(gb) || 0, estado: 'jugado' })
       .eq('id', id)
     if (upd.error) { setBusy(false); return aviso(upd.error.message, 'error') }
+    // Paradas de los porteros
+    for (const x of part) {
+      if (!esPorteroEn(x.jugador_id)) continue
+      const n = cont[x.jugador_id]?.p || 0
+      if ((x.paradas || 0) === n) continue
+      const r = await supabase.from('participaciones').update({ paradas: n }).eq('partido_id', id).eq('jugador_id', x.jugador_id)
+      if (r.error) { aviso('No se pudieron guardar las paradas. ¿Has ejecutado el script 26 en Supabase?\n\n' + r.error.message, 'error'); break }
+    }
     setEditando(false)
     invalidar('ranking')
     try { await supabase.rpc('mantenimiento', { p_forzar: true }) } catch { /* sin SQL de avisos todavía */ }
@@ -461,11 +474,12 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
         return (
           <div key={jid} className={'eq-jug' + (editable ? ' movible' : '') + (jid === yo.id ? ' yo' : '')} onClick={editable ? () => mover(jid) : undefined}>
             <Avatar p={perfilDe(jid)} size={26} />
-            <span className="eq-nombre">{nombre(jid)}</span>
+            <span className="eq-nombre">{esPorteroEn(jid) && <span title="Portero">🧤 </span>}{nombre(jid)}</span>
             <span className="mut eq-dato">
               {admin && !jugado && (notas[jid]?.nota != null ? Math.round(Number(notas[jid].nota)) : '–')}
               {g > 0 && `⚽${g > 1 ? g : ''}`}
               {a > 0 && ` 🅰️${a > 1 ? a : ''}`}
+              {jugado && esPorteroEn(jid) && (part.find((y) => y.jugador_id === jid)?.paradas || 0) > 0 && ` 🧤${part.find((y) => y.jugador_id === jid)!.paradas}`}
             </span>
           </div>
         )
@@ -715,10 +729,11 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
               <div key={eq}>
                 <div className="mut editor-eq">{nombreEquipo(eq, colorDe(eq))}</div>
                 {part.filter((x) => x.equipo === eq).map((x) => {
-                  const c = cont[x.jugador_id] || { g: 0, a: 0 }
+                  const c = cont[x.jugador_id] || { g: 0, a: 0, p: 0 }
+                  const por = esPorteroEn(x.jugador_id)
                   return (
                     <div key={x.jugador_id} className="fila editor-fila">
-                      <span className="conv-nombre"><Avatar p={perfilDe(x.jugador_id)} size={24} /><span>{nombre(x.jugador_id)}</span>
+                      <span className="conv-nombre"><Avatar p={perfilDe(x.jugador_id)} size={24} /><span>{por && '🧤 '}{nombre(x.jugador_id)}</span>
                         <button className="sec mini ico editor-quitar" disabled={busy} onClick={() => quitarDelEquipo(x.jugador_id)} aria-label={`Quitar a ${nombre(x.jugador_id)}`}>✕</button>
                       </span>
                       <span className="contador">
@@ -731,6 +746,13 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
                         <span className={c.a ? 'on' : ''}>🅰️{c.a}</span>
                         <button className="sec" onClick={() => { vibra(8); ajustar(x.jugador_id, 'a', 1) }} aria-label="Sumar asistencia">+</button>
                       </span>
+                      {por && (
+                        <span className="contador contador-paradas">
+                          <button className="sec" onClick={() => ajustar(x.jugador_id, 'p', -1)} disabled={!c.p} aria-label="Quitar parada">−</button>
+                          <span className={c.p ? 'on' : ''}>🧤{c.p}</span>
+                          <button className="sec" onClick={() => { vibra(8); ajustar(x.jugador_id, 'p', 1) }} aria-label="Sumar parada">+</button>
+                        </span>
+                      )}
                     </div>
                   )
                 })}

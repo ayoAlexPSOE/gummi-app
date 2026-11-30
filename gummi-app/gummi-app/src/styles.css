@@ -798,3 +798,6 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .mini-foto { position:absolute; left:20%; width:60%; top:13%; height:47%; object-fit:cover; object-position:center top; z-index:1;
   -webkit-mask-image:radial-gradient(closest-side at 50% 50%, #000 60%, transparent 100%); mask-image:radial-gradient(closest-side at 50% 50%, #000 60%, transparent 100%); }
 .mini-foto.recorte { left:14%; width:72%; object-fit:contain; object-position:center bottom; -webkit-mask-image:linear-gradient(to bottom, #000 80%, transparent); mask-image:linear-gradient(to bottom, #000 80%, transparent); }
+/* Portero */
+.tag.tag-portero { font-size:11px; padding:2px 7px; background:#2fd1a51f; border-color:#2fd1a566; color:#6ff0c8; white-space:nowrap; }
+.contador-paradas .on { color:#6ff0c8; }

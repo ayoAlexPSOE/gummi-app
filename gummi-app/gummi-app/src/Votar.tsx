@@ -177,7 +177,7 @@ export default function Votar({ yo }: { yo: any }) {
             <div className="mut">Puedes votar hasta el {fmt(p.votacion_hasta)}. Toca solo a quien quieras puntuar.</div>
             {cands.map((j: any) => (
               <div className="fila voto" key={j.id}>
-                <span className="voto-nombre"><Avatar p={j} size={24} />{j.apodo || j.nombre}{valor(p.id, j.id) !== '' && <b className="voto-val">{valor(p.id, j.id)}</b>}</span>
+                <span className="voto-nombre"><Avatar p={j} size={24} />{j.apodo || j.nombre}{j.posicion === 'portero' && <span className="tag tag-portero">🧤 Portero</span>}{valor(p.id, j.id) !== '' && <b className="voto-val">{valor(p.id, j.id)}</b>}</span>
                 <Selector valor={valor(p.id, j.id)} onChange={(v) => setEd({ ...ed, [clave(p.id, j.id)]: v })} />
               </div>
             ))}
@@ -188,7 +188,7 @@ export default function Votar({ yo }: { yo: any }) {
                   const sel = valorMvp(p.id) === j.id
                   return (
                     <button type="button" key={j.id} className={'sec' + (sel ? ' on2' : '')} onClick={() => { vibra(); setMvpEd({ ...mvpEd, [p.id]: sel ? '' : j.id }) }}>
-                      <Avatar p={j} size={30} /><span>{j.apodo || j.nombre}</span>
+                      <Avatar p={j} size={30} /><span>{j.posicion === 'portero' ? '🧤 ' : ''}{j.apodo || j.nombre}</span>
                     </button>
                   )
                 })}
@@ -221,7 +221,7 @@ export default function Votar({ yo }: { yo: any }) {
           </div>
           {candidatosIni.map((j) => (
             <div className="fila voto" key={j.id}>
-              <span className="voto-nombre"><Avatar p={j} size={24} />{j.apodo || j.nombre}{valor(null, j.id) !== '' && <b className="voto-val">{valor(null, j.id)}</b>}</span>
+              <span className="voto-nombre"><Avatar p={j} size={24} />{j.apodo || j.nombre}{j.posicion === 'portero' && <span className="tag tag-portero">🧤 Portero</span>}{valor(null, j.id) !== '' && <b className="voto-val">{valor(null, j.id)}</b>}</span>
               <Selector valor={valor(null, j.id)} onChange={(v) => setEd({ ...ed, [clave(null, j.id)]: v })} />
             </div>
           ))}
