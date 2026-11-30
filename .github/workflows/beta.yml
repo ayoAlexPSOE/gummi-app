@@ -1,0 +1,13 @@
+# Rama beta: este flujo solo avisa de que hay cambios. Al terminar, "Deploy a GitHub Pages"
+# (que vive en main) vuelve a publicar la web normal y la beta en …/gummi-app/beta/.
+name: Beta
+
+on:
+  push:
+    branches: [beta]
+
+jobs:
+  aviso:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Cambios en la beta; se publicará en /beta/"
