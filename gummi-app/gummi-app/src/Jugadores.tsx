@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Media from './Media'
 import Carta from './Carta'
+import { cartaElegida } from './cartas'
 import { BETA } from './version'
 import { aviso, confirmar } from './dialogos'
 import { invalidar, perfilesActivos } from './datos'
@@ -111,7 +112,7 @@ export default function Jugadores({ yo }: { yo: any }) {
         <div className="cartas">
           {[...lista]
             .sort((a, b) => (Number(notas[b.id]?.nota) || -1) - (Number(notas[a.id]?.nota) || -1))
-            .map((j) => <Carta key={j.id} p={j} nota={notas[j.id]?.nota} onClick={() => setFicha(j.id)} />)}
+            .map((j) => <Carta key={j.id} p={j} nota={notas[j.id]?.nota} skin={cartaElegida(j.id)} onClick={() => setFicha(j.id)} />)}
         </div>
       )}
       {!verCartas && lista.map((j) => {

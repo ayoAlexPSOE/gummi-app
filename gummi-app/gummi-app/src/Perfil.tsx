@@ -5,6 +5,8 @@ import { invalidar, ranking } from './datos'
 import Numero from './Numero'
 import Avatar from './Avatar'
 import Carta from './Carta'
+import MisCartas from './MisCartas'
+import { DatosCartas, datosCartas, cartaElegida, elegirCarta, basePorMedia, carta as defCarta, conseguida } from './cartas'
 import { BETA } from './version'
 import { medias as cargarMedias } from './datos'
 import Ficha from './Ficha'
@@ -33,6 +35,8 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
   // Beta: tu carta (la media solo la tiene el admin por ahora)
   const [miMedia, setMiMedia] = useState<number | null | undefined>(undefined)
   useEffect(() => { if (BETA) cargarMedias().then((r) => setMiMedia(r.data[yo.id] ?? null)) }, [yo.id])
+  const [dc, setDc] = useState<DatosCartas | null>(null)
+  const [miCarta, setMiCarta] = useState<string | null>(() => (BETA ? cartaElegida(yo.id) : null))
   const extras = yo.foto_url !== undefined // false si aún no se ha ejecutado 11_perfil.sql
   // Un solo nombre: el que ven todos (se guarda en nombre y apodo; el usuario de login no se toca)
   const [nombre, setNombre] = useState(yo.apodo || yo.nombre || '')
@@ -42,6 +46,10 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
   const [pierna, setPierna] = useState<string>(yo.pierna || '')
   const [busy, setBusy] = useState(false)
   const [stats, setStats] = useState<any>(null)
+  useEffect(() => { if (BETA && stats && miMedia !== undefined) datosCartas(yo.id, stats, miMedia).then(setDc) }, [stats, miMedia, yo.id])
+  // La carta que llevas: la elegida si sigue conseguida; si no, la base que te toca por media
+  const elegidaOk = miCarta && dc && defCarta(miCarta) && conseguida(defCarta(miCarta)!, dc) ? miCarta : null
+  const cartaPuesta = elegidaOk || (basePorMedia(miMedia) === 'sin' ? null : basePorMedia(miMedia))
   const [logros, setLogros] = useState<any[]>([])
   const [ficha, setFicha] = useState(false)
   const [pass1, setPass1] = useState('')
@@ -139,7 +147,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
     <>
 
       <div className="perfil-cab">
-        {BETA && miMedia !== undefined ? <Carta p={yo} nota={miMedia} /> : <Avatar p={yo} size={96} />}
+        {BETA && miMedia !== undefined ? <Carta p={yo} nota={miMedia} skin={cartaPuesta} /> : <Avatar p={yo} size={96} />}
         <div className="f1 min0">
           <div className="perfil-nombre">{yo.apodo || yo.nombre}</div>
                     <div className="row mt6">
@@ -203,6 +211,13 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
         </div>
       )}
       <button className="sec w100 mt6" onClick={() => setFicha(true)}>Ver mi ficha completa ›</button>
+
+      {BETA && miMedia !== undefined && (
+        <>
+          <h2>Mis cartas</h2>
+          <MisCartas yo={yo} nota={miMedia} datos={dc} elegida={cartaPuesta || ''} onElegir={(id) => { elegirCarta(yo.id, id); setMiCarta(id) }} />
+        </>
+      )}
 
       <h2>Avisos</h2>
       <TarjetaAvisos />

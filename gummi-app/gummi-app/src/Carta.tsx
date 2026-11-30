@@ -2,10 +2,13 @@
 // El color de la carta depende de la media (bronce, plata, oro y TOTY).
 import { nivel } from './Media'
 import { abrevPos } from './equipos'
+import { carta as defCarta } from './cartas'
 
-export default function Carta({ p, nota, onClick, mini, ancho }: { p: any; nota: number | null | undefined; onClick?: () => void; mini?: boolean; ancho?: number }) {
+export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any; nota: number | null | undefined; onClick?: () => void; mini?: boolean; ancho?: number; skin?: string | null }) {
   const n = nota == null ? null : Math.round(Number(nota))
-  const tipo = n == null ? 'sin' : nivel(n)
+  // skin = carta elegida (bronce, oro, navidad…); si no hay, la que toca por media
+  const def = defCarta(skin)
+  const tipo = def ? def.id : n == null ? 'sin' : nivel(n)
   const nombre = (p.apodo || p.nombre || '?') as string
   const ini = nombre.slice(0, 2).toUpperCase()
   if (mini) {
@@ -30,7 +33,7 @@ export default function Carta({ p, nota, onClick, mini, ancho }: { p: any; nota:
       </span>
       <span className="carta-nombre">{nombre}</span>
       <span className="carta-linea" />
-      <span className="carta-pie">{tipo === 'toty' ? 'TOTY' : tipo === 'sin' ? 'SIN MEDIA' : tipo.toUpperCase()}</span>
+      <span className="carta-pie">{def ? (def.emoji ? def.emoji + ' ' : '') + def.nombre.toUpperCase() : tipo === 'toty' ? 'TOTY' : tipo === 'sin' ? 'SIN MEDIA' : tipo.toUpperCase()}</span>
     </button>
   )
 }
