@@ -79,6 +79,10 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const admin = yo.rol === 'admin'
   const [p, setP] = useState<any>(null)
   const [perfiles, setPerfiles] = useState<any[]>([])
+  // Jugadores (sin entrenadores) para convocatoria, equipos y goles
+  const jugadoresP = perfiles.filter((j) => !j.es_entrenador)
+  // Entrenadores metidos en este partido (pueden votar aunque no jueguen)
+  const [entrenadores, setEntrenadores] = useState<string[]>([])
   const [conv, setConv] = useState<any[]>([])
   const [part, setPart] = useState<any[]>([])
   const [eventos, setEventos] = useState<any[]>([])
@@ -106,6 +110,8 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
       supabase.from('participaciones').select('*').eq('partido_id', id),
       supabase.from('eventos').select('*').eq('partido_id', id),
     ])
+    supabase.from('entrenadores_partido').select('entrenador_id').eq('partido_id', id)
+      .then((r) => setEntrenadores(r.error ? [] : (r.data || []).map((x: any) => x.entrenador_id)))
     setP(pp.data)
     setPerfiles(pr.data || [])
     setConv(cv.data || [])
@@ -289,6 +295,19 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     </div>
   )
 
+  // ---------- entrenadores ----------
+  const meterEntrenador = async (eid: string) => {
+    if (!eid) return
+    const { error } = await supabase.from('entrenadores_partido').insert({ partido_id: id, entrenador_id: eid })
+    if (error) return aviso(error.message, 'error')
+    setEntrenadores((x) => [...x, eid])
+  }
+  const quitarEntrenador = async (eid: string) => {
+    const { error } = await supabase.from('entrenadores_partido').delete().eq('partido_id', id).eq('entrenador_id', eid)
+    if (error) return aviso(error.message, 'error')
+    setEntrenadores((x) => x.filter((y) => y !== eid))
+  }
+
   // ---------- resultado, goles y asistencias ----------
   // Portero: el que juega de portero ese partido (o lo tiene como posición en su perfil)
   const esPorteroEn = (jid: string) => {
@@ -452,7 +471,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
       return `${cab}\n${eqTxt('A')}\n${eqTxt('B')}`
     }
     const van = confirmados.map((j) => j.apodo || j.nombre)
-    const dudan = perfiles.filter((j) => respDe(j.id) === 'duda').map((j) => j.apodo || j.nombre)
+    const dudan = jugadoresP.filter((j) => respDe(j.id) === 'duda').map((j) => j.apodo || j.nombre)
     const res = reservas.map((jid) => nombre(jid))
     return `${cab}\n✅ Van (${van.length}/${plazas}): ${van.join(', ') || 'nadie todavía'}${res.length ? `\n🕓 Reservas: ${res.join(', ')}` : ''}${dudan.length ? `\n🤔 Dudan: ${dudan.join(', ')}` : ''}\n¿Te apuntas?`
   }
@@ -492,7 +511,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     Object.keys(borrador || {}).filter((k) => (borrador as any)[k] === eq)
 
   const proximo = !jugado && new Date(p.fecha_fin || p.fecha).getTime() > Date.now()
-  const sinResponder = perfiles.filter((j) => !respDe(j.id) && !j.es_externo)
+  const sinResponder = jugadoresP.filter((j) => !respDe(j.id) && !j.es_externo)
   const miResp = respDe(yo.id)
 
   return (
@@ -522,7 +541,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
       )}
 
       {/* ---- Mi respuesta (jugadores) ---- */}
-      {!admin && p.estado === 'convocatoria' && (
+      {!admin && !yo.es_entrenador && p.estado === 'convocatoria' && (
         <>
         <div className="respuesta mt14">
           {[['voy', 'Voy', '✅'], ['duda', 'Duda', '🤔'], ['no_voy', 'No voy', '❌']].map(([v, t, ic]) => (
@@ -666,7 +685,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
           {!admin && (
             <div className="card">
               {[['voy', '✅ Van'], ['reserva', '🕓 Reservas (por orden)'], ['duda', '🤔 Dudan'], ['no_voy', '❌ No van']].map(([r, t]) => {
-                const lista = r === 'voy' ? confirmados : r === 'reserva' ? (reservas.map((jid) => perfilDe(jid)).filter(Boolean) as any[]) : perfiles.filter((j) => respDe(j.id) === r)
+                const lista = r === 'voy' ? confirmados : r === 'reserva' ? (reservas.map((jid) => perfilDe(jid)).filter(Boolean) as any[]) : jugadoresP.filter((j) => respDe(j.id) === r)
                 if (!lista.length) return null
                 return (
                   <div key={r} className="conv-grupo">
@@ -757,7 +776,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
                   )
                 })}
                 {(() => {
-                  const fuera = perfiles.filter((j) => !part.some((x) => x.jugador_id === j.id))
+                  const fuera = jugadoresP.filter((j) => !part.some((x) => x.jugador_id === j.id))
                   if (!fuera.length) return null
                   const van = fuera.filter((j) => respDe(j.id) === 'voy')
                   const resto = fuera.filter((j) => respDe(j.id) !== 'voy')
@@ -793,6 +812,30 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
 
       {admin && p.estado === 'jugado' && !editando && part.length > 0 && (
         <button className="sec w100 mt14" onClick={() => setEditando(true)}>✏️ Editar resultado y goles</button>
+      )}
+
+      {/* ---- Entrenadores invitados (votan sin jugar ni ocupar plaza) ---- */}
+      {(entrenadores.length > 0 || (admin && perfiles.some((j) => j.es_entrenador))) && (
+        <div className="card mt14">
+          <b>📋 Entrenador{entrenadores.length === 1 ? '' : 'es'} del partido</b>
+          <div className="mut fs12">No juega{entrenadores.length === 1 ? '' : 'n'} ni ocupa{entrenadores.length === 1 ? '' : 'n'} plaza, pero puede{entrenadores.length === 1 ? '' : 'n'} votar a los que jueguen.</div>
+          {entrenadores.map((eid) => (
+            <div key={eid} className="fila mt6">
+              <span className="conv-nombre"><Avatar p={perfilDe(eid)} size={24} /><span>{nombre(eid)}</span></span>
+              {admin && <button className="sec mini ico" disabled={busy} onClick={() => quitarEntrenador(eid)} aria-label={`Quitar a ${nombre(eid)}`}>✕</button>}
+            </div>
+          ))}
+          {admin && (() => {
+            const libres = perfiles.filter((j) => j.es_entrenador && !entrenadores.includes(j.id))
+            if (!libres.length) return null
+            return (
+              <select className="mt8" value="" disabled={busy} onChange={(e) => meterEntrenador(e.target.value)} aria-label="Meter entrenador">
+                <option value="">＋ Meter entrenador en este partido…</option>
+                {libres.map((j) => <option key={j.id} value={j.id}>{j.apodo || j.nombre}</option>)}
+              </select>
+            )
+          })()}
+        </div>
       )}
 
       {jugado && <Comentarios partidoId={id} yo={yo} perfiles={perfiles} />}

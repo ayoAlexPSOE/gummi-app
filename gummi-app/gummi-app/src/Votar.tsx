@@ -40,6 +40,7 @@ export default function Votar({ yo }: { yo: any }) {
   const [mvpEd, setMvpEd] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [editando, setEditando] = useState<Record<string, boolean>>({})
+  const [comoEntrenador, setComoEntrenador] = useState<number[]>([])
 
   const cargar = async () => {
     const [cf, pr, vo, mv, pt] = await Promise.all([
@@ -49,6 +50,9 @@ export default function Votar({ yo }: { yo: any }) {
       supabase.from('votos_mvp').select('*').eq('votante_id', yo.id),
       supabase.from('partidos').select('*').eq('estado', 'jugado').order('fecha', { ascending: false }).limit(10),
     ])
+    // Partidos en los que el admin me ha metido como entrenador
+    const en = yo.es_entrenador ? await supabase.from('entrenadores_partido').select('partido_id').eq('entrenador_id', yo.id) : { data: [] as any[], error: null }
+    setComoEntrenador(en.error ? [] : (en.data || []).map((x: any) => x.partido_id))
     const ids = (pt.data || []).map((p: any) => p.id)
     const pa: any = ids.length
       ? await supabase.from('participaciones').select('*').in('partido_id', ids)
@@ -124,7 +128,8 @@ export default function Votar({ yo }: { yo: any }) {
   }
 
   // ---------- votación inicial ----------
-  const candidatosIni = perfiles.filter((j) => !j.es_externo && j.id !== yo.id)
+  // Votación inicial: solo jugadores (los entrenadores ni votan ni se votan)
+  const candidatosIni = yo.es_entrenador ? [] : perfiles.filter((j) => !j.es_externo && !j.es_entrenador && j.id !== yo.id)
   const votadosIni = candidatosIni.filter((j) => buscar(null, j.id)).length
 
   // ---------- votaciones de partidos abiertos en los que he jugado ----------
@@ -133,7 +138,7 @@ export default function Votar({ yo }: { yo: any }) {
     (p) =>
       p.votacion_hasta &&
       new Date(p.votacion_hasta).getTime() > ahora &&
-      part.some((x) => x.partido_id === p.id && x.jugador_id === yo.id)
+      (part.some((x) => x.partido_id === p.id && x.jugador_id === yo.id) || comoEntrenador.includes(p.id))
   )
 
   const candidatosPartido = (pid: number) =>
@@ -146,8 +151,8 @@ export default function Votar({ yo }: { yo: any }) {
     <>
       <h2>Votar</h2>
 
-      {abiertos.length === 0 && !cfg.votacion_inicial_abierta && (
-        <div className="vacio"><span>🗳️</span><b>Nada que votar ahora</b><div className="mut">Después de cada partido tendrás 24 h para puntuar a tus compañeros y elegir al MVP.</div></div>
+      {abiertos.length === 0 && (!cfg.votacion_inicial_abierta || yo.es_entrenador) && (
+        <div className="vacio"><span>🗳️</span><b>Nada que votar ahora</b><div className="mut">{yo.es_entrenador ? 'Eres entrenador: podrás votar en los partidos en los que el admin te meta, durante 24 h después de cada uno.' : 'Después de cada partido tendrás 24 h para puntuar a tus compañeros y elegir al MVP.'}</div></div>
       )}
 
 
@@ -199,7 +204,7 @@ export default function Votar({ yo }: { yo: any }) {
         )
       })}
 
-      {cfg.votacion_inicial_abierta && votadosIni > 0 && !editando['ini'] && (
+      {cfg.votacion_inicial_abierta && !yo.es_entrenador && votadosIni > 0 && !editando['ini'] && (
         <div className="card hecho">
           <div className="row">
             <span className="fs26">{votadosIni >= candidatosIni.length ? '✅' : '📝'}</span>
@@ -213,7 +218,7 @@ export default function Votar({ yo }: { yo: any }) {
           </div>
         </div>
       )}
-      {cfg.votacion_inicial_abierta && (votadosIni === 0 || editando['ini']) && (
+      {cfg.votacion_inicial_abierta && !yo.es_entrenador && (votadosIni === 0 || editando['ini']) && (
         <div className="card">
           <b>Votación inicial</b>
           <div className="mut">

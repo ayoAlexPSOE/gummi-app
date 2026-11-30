@@ -99,7 +99,7 @@ export default function Partidos({ yo, abrirInicial, onUsado }: { yo: any; abrir
           )}
         </div>
         {votando && <div className="mut mt4">🗳️ Votación abierta</div>}
-        {p.estado === 'convocatoria' && (
+        {p.estado === 'convocatoria' && !yo.es_entrenador && (
           <div className="grid3 mt10" onClick={(e) => e.stopPropagation()}>
             {OPCIONES.map(([v, t, ic]) => (
               <button key={v} className={'sec mini' + (mias?.respuesta === v ? ' on2' : '')} onClick={() => responder(p.id, v)}>{ic} {t}</button>

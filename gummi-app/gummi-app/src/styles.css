@@ -801,3 +801,4 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 /* Portero */
 .tag.tag-portero { font-size:11px; padding:2px 7px; background:#2fd1a51f; border-color:#2fd1a566; color:#6ff0c8; white-space:nowrap; }
 .contador-paradas .on { color:#6ff0c8; }
+.tag.tag-entrenador { font-size:11px; padding:2px 7px; background:#ffb02e1f; border-color:#ffb02e66; color:#ffd58a; white-space:nowrap; }
