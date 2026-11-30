@@ -1,6 +1,8 @@
 // Carta estilo FIFA del jugador: media grande, posición, foto y nombre.
 // El color de la carta depende de la media (bronce, plata, oro y TOTY).
+import { useEffect, useState } from 'react'
 import { abrevPos } from './equipos'
+import { recortar } from './recorte'
 import { carta as defCarta, basePorMedia } from './cartas'
 
 // Todas las cartas del catálogo tienen fondo de imagen (public/cartas/<id>.webp)
@@ -22,6 +24,14 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
   const def = defCarta(skin)
   const tipo = def ? def.id : basePorMedia(n)
   const nombre = (p.apodo || p.nombre || '?') as string
+  // Foto sin fondo (se calcula una vez y se guarda); mientras tanto, la foto normal difuminada
+  const [rec, setRec] = useState<string | null>(null)
+  useEffect(() => {
+    let vivo = true
+    setRec(null)
+    if (!mini && p.foto_url) recortar(p.foto_url).then((r) => { if (vivo) setRec(r) })
+    return () => { vivo = false }
+  }, [p.foto_url, mini])
   if (mini) {
     // Versión pequeña para listas: solo la forma, el color y la media
     return (
@@ -40,7 +50,7 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
         <span className="carta-pos">{abrevPos(p.posicion) || '—'}</span>
       </span>
       <span className="carta-foto">
-        {p.foto_url ? <img src={p.foto_url} alt="" loading="lazy" /> : (
+        {p.foto_url ? (rec ? <img className="recorte" src={rec} alt="" /> : <img src={p.foto_url} alt="" loading="lazy" />) : (
           <svg className="carta-silueta" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="34" r="19" /><path d="M14 100c0-24 16-38 36-38s36 14 36 38z" /></svg>
         )}
       </span>

@@ -786,3 +786,6 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .carta-nombre { font-weight:800; letter-spacing:.03em; }
 .carta-foto img { border-radius:0; -webkit-mask-image:radial-gradient(closest-side at 50% 48%, #000 62%, transparent 100%); mask-image:radial-gradient(closest-side at 50% 48%, #000 62%, transparent 100%); }
 .carta-silueta { width:78%; height:auto; align-self:flex-end; fill:currentColor; opacity:.28; }
+/* Foto recortada (sin fondo): más grande, apoyada abajo y fundida por la parte inferior */
+.carta.con-fondo .carta-foto:has(img.recorte) { left:34%; right:4%; top:8%; height:52%; }
+.carta-foto img.recorte { object-fit:contain; object-position:center bottom; filter:drop-shadow(0 2px 6px #0009); -webkit-mask-image:linear-gradient(to bottom, #000 78%, transparent); mask-image:linear-gradient(to bottom, #000 78%, transparent); }
