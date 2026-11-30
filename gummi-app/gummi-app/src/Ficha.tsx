@@ -73,6 +73,14 @@ export default function Ficha({ id, yo, onBack }: { id: string; yo: any; onBack:
         })
         .sort((a, b) => new Date(b.p.fecha).getTime() - new Date(a.p.fecha).getTime())
 
+      // Portero: paradas y porterías a cero (solo partidos en los que jugó de portero)
+      const comoPortero = pa.filter((x: any) => x.jugador_id === id && partidoPorId.has(x.partido_id) && (x.posicion || perfil?.posicion) === 'portero')
+      const portero = {
+        es: perfil?.posicion === 'portero' || comoPortero.length > 0,
+        paradas: comoPortero.reduce((s: number, x: any) => s + (x.paradas || 0), 0),
+        ceros: comoPortero.filter((x: any) => { const p = partidoPorId.get(x.partido_id); return (x.equipo === 'A' ? p.goles_b : p.goles_a) === 0 }).length,
+      }
+
       // Racha actual
       let racha = 0
       for (const h of historial) {
@@ -112,7 +120,7 @@ export default function Ficha({ id, yo, onBack }: { id: string; yo: any; onBack:
       }
 
       setD({
-        perfil, stats, historial, racha, nota, logros,
+        perfil, stats, historial, racha, nota, logros, portero,
         mejorComp: mejorComp ? { nombre: nombre(mejorComp[0]), ...mejorComp[1] } : null,
         peorRival:
           peorRival && peorRival[1].v / peorRival[1].n < 0.5
@@ -123,7 +131,7 @@ export default function Ficha({ id, yo, onBack }: { id: string; yo: any; onBack:
   }, [id])
 
   if (!d) return <Cargando texto="Cargando ficha…" />
-  const { perfil, stats, historial, racha, nota, mejorComp, peorRival, logros } = d
+  const { perfil, stats, historial, racha, nota, mejorComp, peorRival, logros, portero } = d
   if (!perfil) {
     return (
       <>
@@ -183,6 +191,8 @@ export default function Ficha({ id, yo, onBack }: { id: string; yo: any; onBack:
         <Tile valor={stats.goles} titulo="Goles" />
         <Tile valor={stats.asistencias} titulo="Asistencias" />
         <Tile valor={gpp} titulo="Goles/partido" />
+        {portero?.es && <Tile valor={portero.paradas} titulo="🧤 Paradas" />}
+        {portero?.es && <Tile valor={portero.ceros} titulo="Porterías a cero" />}
       </div>
       <p className="mut">
         {stats.victorias} victorias · {stats.empates} empates · {stats.derrotas} derrotas

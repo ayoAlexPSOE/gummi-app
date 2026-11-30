@@ -27,7 +27,8 @@ with c(script, que, ok) as (values
   ('21_textos_avisos',   'textos de avisos',            (select prosrc from pg_proc where oid = to_regprocedure('public.avisos_partido_estado()')) like '%Lleva camiseta%'),
   ('22_votar_externos',  'votar a externos',            (select prosrc from pg_proc where oid = to_regprocedure('public.voto_valido(uuid,uuid,bigint)')) like '%también externos%'),
   ('23_nota_admin',      'nota del admin 50%',          (select prosrc from pg_proc where oid = to_regprocedure('public.notas_jugadores()')) like '%mixta%'),
-  ('25_votacion_24h',    'votación de 24 h',            (select prosrc from pg_proc where oid = to_regprocedure('public.fijar_votacion_hasta()')) like '%24 hours%')
+  ('25_votacion_24h',    'votación de 24 h',            (select prosrc from pg_proc where oid = to_regprocedure('public.fijar_votacion_hasta()')) like '%24 hours%'),
+  ('26_porteros',        'paradas y logros de portero', exists (select 1 from information_schema.columns where table_schema='public' and table_name='participaciones' and column_name='paradas'))
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;
