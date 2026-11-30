@@ -176,7 +176,7 @@ export default function Inicio({ yo, onPartido, onVotar }: { yo: any; onPartido:
                     <b>{horario(p)}</b>
                     <span className="mut">{[p.lugar, `${titulares.length} ${titulares.length === 1 ? 'va' : 'van'}`].filter(Boolean).join(' · ')}</span>
                   </span>
-                  {p.estado === 'convocatoria' && (
+                  {p.estado === 'convocatoria' && !yo.es_entrenador && (
                     <span className="seg" onClick={(e) => e.stopPropagation()}>
                       {OPCIONES.map(([v, t, ic]) => (
                         <button key={v} className={mia?.respuesta === v ? 'on' : ''} onClick={() => responder(p.id, v)} aria-pressed={mia?.respuesta === v} aria-label={t}>{ic}</button>
@@ -198,7 +198,7 @@ export default function Inicio({ yo, onPartido, onVotar }: { yo: any; onPartido:
           <div className="mut">Quedan {(() => { const c = cuenta(new Date(pendientes[0].votacion_hasta).getTime()); return c.d * 24 + c.h })()} h en el más urgente · Toca para votar</div>
         </div>
       )}
-      {d.cfg?.votacion_inicial_abierta && (
+      {d.cfg?.votacion_inicial_abierta && !yo.es_entrenador && (
         <div className="card alerta" onClick={onVotar}>
           <b>📋 Votación inicial abierta</b>
           <div className="mut">Puntúa a tus compañeros · Toca para votar</div>

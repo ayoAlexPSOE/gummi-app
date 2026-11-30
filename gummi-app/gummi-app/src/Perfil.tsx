@@ -142,6 +142,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
             {yo.rol === 'admin' && (
               <button type="button" className="tag admin-tag" onClick={onAdmin}>🔧 admin ›</button>
             )}
+            {yo.es_entrenador && <span className="tag tag-entrenador">📋 Entrenador</span>}
             {onVistaJugador && (
               <button type="button" className="tag admin-tag" onClick={onVistaJugador}>👁️ ver como jugador</button>
             )}

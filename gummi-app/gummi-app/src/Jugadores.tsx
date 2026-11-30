@@ -25,9 +25,22 @@ export default function Jugadores({ yo }: { yo: any }) {
   const [abierto, setAbierto] = useState<string | null>(null)
   useAtras(ficha !== null, () => setFicha(null))
 
+  // Entrenador: tiene cuenta pero no juega ni vota, salvo en los partidos en los que le metas
+  const cambiarEntrenador = async (j: any) => {
+    const si = !j.es_entrenador
+    if (!(await confirmar(si
+      ? `¿Hacer entrenador a ${j.apodo || j.nombre}? No jugará ni votará; solo podrá votar en los partidos en los que le metas como entrenador.`
+      : `¿Quitar a ${j.apodo || j.nombre} de entrenador? Volverá a ser jugador.`, { si: si ? 'Hacer entrenador' : 'Quitar' }))) return
+    const { error } = await supabase.rpc('marcar_entrenador', { p_perfil: j.id, p_si: si })
+    if (error) return aviso(error.message.includes('marcar_entrenador') ? 'Falta ejecutar el script 27 en Supabase.' : error.message, 'error')
+    invalidar('perfiles')
+    cargar()
+  }
+
   const cargar = async () => {
     const { data } = await perfilesActivos()
-    setLista(data || [])
+    // Los entrenadores van al final
+    setLista([...(data || [])].sort((a, b) => Number(!!a.es_entrenador) - Number(!!b.es_entrenador)))
     if (admin) {
       const n = await supabase.rpc('notas_jugadores')
       if (!n.error) {
@@ -111,7 +124,8 @@ export default function Jugadores({ yo }: { yo: any }) {
               {j.posicion && <span className={'tag pos-' + j.posicion}>{abrevPos(j.posicion)}</span>}
               {j.es_externo && <span className="tag">externo</span>}
               {j.rol === 'admin' && <span className="tag">adm</span>}
-              {admin && <Media nota={n?.nota} />}
+              {j.es_entrenador && <span className="tag tag-entrenador">📋 Entrenador</span>}
+              {admin && !j.es_entrenador && <Media nota={n?.nota} />}
               {admin && (
                 <button className="sec mini ico" onClick={() => setAbierto(desplegado ? null : j.id)} aria-label="Opciones">⋯</button>
               )}
@@ -138,6 +152,11 @@ export default function Jugadores({ yo }: { yo: any }) {
                     />
                   )}
                   {editId !== j.id && <button className="sec mini" onClick={() => empezarEdicion(j)}>Editar perfil</button>}
+                  {!j.es_externo && j.id !== yo.id && (
+                    <button className="sec mini" onClick={() => cambiarEntrenador(j)}>
+                      {j.es_entrenador ? 'Quitar de entrenador' : '📋 Hacer entrenador'}
+                    </button>
+                  )}
                   {j.es_externo && cuentas.length > 0 && (
                     <button className="sec mini" onClick={() => { setVincId(vincId === j.id ? null : j.id); setVincCuenta('') }}>
                       Vincular con cuenta
