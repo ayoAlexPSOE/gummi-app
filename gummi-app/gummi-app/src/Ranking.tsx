@@ -48,6 +48,10 @@ const CATEGORIAS: Cat[] = [
 const MEDALLAS = ['🥇', '🥈', '🥉']
 
 // Premios de temporada: se calculan con las estadísticas de esa temporada.
+// "1 gol", "1 victoria"… en singular cuando el valor es 1
+const SINGULAR: Record<string, string> = { goles: 'gol', victorias: 'victoria', partidos: 'partido', asistencias: 'asistencia' }
+const uni = (u: string, v: any) => (Number(v) === 1 && SINGULAR[u]) || u
+
 type Premio = { id: string; icono: string; titulo: string; unidad: string; valor: (r: any) => number | null }
 const PREMIOS: Premio[] = [
   { id: 'bota', icono: '⚽', titulo: 'Bota de oro', unidad: 'goles', valor: (r) => r.goles },
@@ -187,7 +191,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
               ) : <span className="mut">Desierto</span>}
               {pr.id === 'ganador' && pr.ganadores.length > 0 && <span className="mut premio-nota">Mínimo {pr.minPJ} partidos jugados</span>}
             </span>
-            {pr.v !== null && <span className="premio-v"><b>{pr.v}{pr.id === 'ganador' ? '%' : ''}</b><span className="mut">{pr.id === 'ganador' ? 'victorias' : pr.unidad}</span></span>}
+            {pr.v !== null && <span className="premio-v"><b>{pr.v}{pr.id === 'ganador' ? '%' : ''}</b><span className="mut">{pr.id === 'ganador' ? 'victorias' : uni(pr.unidad, pr.v)}</span></span>}
           </div>
         ))}
       </>
@@ -240,7 +244,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
                   <Avatar p={x.r} size={i === 0 ? 60 : 48} />
                 </div>
                 <div className="podio-n">{x.r.apodo || x.r.nombre}</div>
-                <div className="podio-v">{x.v}<span> {actual.unidad}</span></div>
+                <div className="podio-v">{x.v}<span> {uni(actual.unidad, x.v)}</span></div>
                 <div className="podio-base">{puestos[i]}</div>
               </div>
             )
@@ -260,7 +264,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
           </span>
           <span className="rank-val">
             {x.v}
-            <span className="mut"> {actual.unidad}</span>
+            <span className="mut"> {uni(actual.unidad, x.v)}</span>
           </span>
         </div>
       ))}
