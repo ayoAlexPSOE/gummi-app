@@ -790,10 +790,11 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .carta.con-fondo .carta-foto:has(img.recorte) { left:34%; right:4%; top:8%; height:52%; }
 .carta-foto img.recorte { object-fit:contain; object-position:center bottom; filter:drop-shadow(0 2px 6px #0009); -webkit-mask-image:linear-gradient(to bottom, #000 78%, transparent); mask-image:linear-gradient(to bottom, #000 78%, transparent); }
 
-/* Carta pequeña con foto: la media arriba a la izquierda y la cara abajo */
+/* Carta pequeña con foto: la cara arriba y la media abajo, centradas y dentro de la carta */
 .carta-mini.con-foto { display:block; }
-.carta-mini.con-foto .carta-media { position:absolute; left:14%; top:11%; font-size:27cqw; margin:0; z-index:2; }
+.carta-mini.con-foto .carta-media { position:absolute; left:0; right:0; top:60%; text-align:center; font-size:28cqw; line-height:1; margin:0; z-index:2; text-shadow:0 1px 3px #000c; }
+.carta-mini.con-foto.fondo-claro .carta-media { text-shadow:none; }
 .carta-mini.con-foto .carta-pos { display:none; }
-.mini-foto { position:absolute; left:22%; right:8%; bottom:20%; height:58%; width:70%; object-fit:cover; object-position:center top; z-index:1;
+.mini-foto { position:absolute; left:20%; width:60%; top:13%; height:47%; object-fit:cover; object-position:center top; z-index:1;
   -webkit-mask-image:radial-gradient(closest-side at 50% 50%, #000 60%, transparent 100%); mask-image:radial-gradient(closest-side at 50% 50%, #000 60%, transparent 100%); }
-.mini-foto.recorte { object-fit:contain; object-position:center bottom; -webkit-mask-image:linear-gradient(to bottom, #000 75%, transparent); mask-image:linear-gradient(to bottom, #000 75%, transparent); }
+.mini-foto.recorte { left:14%; width:72%; object-fit:contain; object-position:center bottom; -webkit-mask-image:linear-gradient(to bottom, #000 80%, transparent); mask-image:linear-gradient(to bottom, #000 80%, transparent); }
