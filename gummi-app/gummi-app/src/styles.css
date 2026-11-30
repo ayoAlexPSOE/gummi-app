@@ -713,7 +713,7 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
   --c1:#c8925a; --c2:#7a4a22; --tx:#2b1708; --ln:#2b170855;
   background:linear-gradient(160deg, var(--c1) 0%, var(--c2) 100%);
   clip-path:polygon(50% 0, 88% 3%, 100% 12%, 100% 86%, 50% 100%, 0 86%, 0 12%, 12% 3%);
-  color:var(--tx); overflow:hidden; transition:transform .15s ease;
+  color:var(--tx); overflow:hidden; transition:transform .15s ease; container-type:inline-size;
   filter:drop-shadow(0 6px 14px #0008);
 }
 .carta:active { transform:scale(.97); }
@@ -725,17 +725,17 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .carta-brillo { position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, #ffffff40 45%, transparent 60%); pointer-events:none; }
 .carta-toty .carta-brillo { background:radial-gradient(circle at 30% 20%, #ffffff30, transparent 45%), linear-gradient(115deg, transparent 30%, #ffd86b30 45%, transparent 60%); }
 .carta-izq { position:absolute; left:11%; top:11%; display:flex; flex-direction:column; align-items:center; z-index:2; }
-.carta-media { font-size:clamp(28px, 10vw, 46px); line-height:.9; font-weight:900; letter-spacing:-.02em; }
-.carta-pos { font-size:clamp(11px, 3.4vw, 15px); font-weight:800; margin-top:2px; letter-spacing:.04em; }
+.carta-media { font-size:26cqw; line-height:.9; font-weight:900; letter-spacing:-.02em; }
+.carta-pos { font-size:8.5cqw; font-weight:800; margin-top:2px; letter-spacing:.04em; }
 .carta-foto { position:absolute; right:6%; top:9%; width:62%; height:52%; display:flex; align-items:flex-end; justify-content:center; z-index:1; }
 .carta-foto img { width:100%; height:100%; object-fit:cover; object-position:center top; border-radius:8px; -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
-.carta-ini { font-size:clamp(30px, 11vw, 52px); font-weight:900; opacity:.35; align-self:center; }
-.carta-nombre { position:absolute; left:6%; right:6%; top:64%; text-align:center; font-weight:900; font-size:clamp(13px, 4vw, 18px); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.02em; z-index:2; }
+.carta-ini { font-size:30cqw; font-weight:900; opacity:.35; align-self:center; }
+.carta-nombre { position:absolute; left:6%; right:6%; top:64%; text-align:center; font-weight:900; font-size:10cqw; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:.02em; z-index:2; }
 .carta-linea { position:absolute; left:18%; right:18%; top:75%; height:1px; background:var(--ln); }
-.carta-pie { position:absolute; left:0; right:0; top:79%; text-align:center; font-size:clamp(9px, 2.6vw, 11px); font-weight:800; letter-spacing:.18em; opacity:.75; }
+.carta-pie { position:absolute; left:0; right:0; top:79%; text-align:center; font-size:6cqw; font-weight:800; letter-spacing:.18em; opacity:.75; }
 .mb10 { margin-bottom:10px; }
 .carta-mini { --w:38px; flex:none; width:var(--w); cursor:inherit; display:flex; flex-direction:column; align-items:center; justify-content:center; filter:drop-shadow(0 2px 4px #0007); }
-.carta-mini .carta-media { font-size:calc(var(--w) * .42); line-height:1; }
-.carta-mini .carta-pos { font-size:calc(var(--w) * .2); margin-top:0; }
-.perfil-carta { display:flex; justify-content:center; margin:4px 0 16px; }
+.carta-mini .carta-media { font-size:42cqw; line-height:1; }
+.carta-mini .carta-pos { font-size:20cqw; margin-top:0; }
+.perfil-cab .carta { flex:none; width:112px; animation:pop .6s var(--muelle) both; }
 .podio-foto .carta-mini { margin:0 auto; }

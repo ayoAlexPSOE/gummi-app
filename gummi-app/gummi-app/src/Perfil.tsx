@@ -139,7 +139,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
     <>
 
       <div className="perfil-cab">
-        <Avatar p={yo} size={96} />
+        {BETA && miMedia !== undefined ? <Carta p={yo} nota={miMedia} /> : <Avatar p={yo} size={96} />}
         <div className="f1 min0">
           <div className="perfil-nombre">{yo.apodo || yo.nombre}</div>
                     <div className="row mt6">
@@ -162,10 +162,6 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
           {logros.length > 0 && <div>🏅 {logros.length} {logros.length === 1 ? 'logro' : 'logros'}</div>}
         </div>
       </div>
-
-      {BETA && miMedia !== undefined && (
-        <div className="perfil-carta"><Carta p={yo} nota={miMedia} ancho={190} /></div>
-      )}
 
       {extras && (
         <div className="row" style={{ margin: '4px 0 10px' }}>
