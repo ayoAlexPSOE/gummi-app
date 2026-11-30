@@ -7,6 +7,15 @@ import { carta as defCarta, basePorMedia } from './cartas'
 const fondo = (t: string) => (defCarta(t) ? { backgroundImage: `url(${import.meta.env.BASE_URL}cartas/${t}.webp)` } : {})
 const clases = (t: string) => { const d = defCarta(t); return d ? ' con-fondo' + (d.claro ? ' fondo-claro' : '') : '' }
 
+// Nombres largos: letra más pequeña y más junta para que quepan enteros
+const tamNombre = (n: string) => {
+  const l = n.length
+  if (l <= 10) return undefined
+  if (l <= 13) return { fontSize: '9.5cqw', letterSpacing: '0' }
+  // Muy largos: en dos líneas, un poco más arriba
+  return { fontSize: '8.2cqw', letterSpacing: '0', whiteSpace: 'normal' as const, lineHeight: 1, top: '57%', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const }
+}
+
 export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any; nota: number | null | undefined; onClick?: () => void; mini?: boolean; ancho?: number; skin?: string | null }) {
   const n = nota == null ? null : Math.round(Number(nota))
   // skin = carta elegida (bronce, oro, navidad…); si no hay, la que toca por media
@@ -35,7 +44,7 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
           <svg className="carta-silueta" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="34" r="19" /><path d="M14 100c0-24 16-38 36-38s36 14 36 38z" /></svg>
         )}
       </span>
-      <span className="carta-nombre">{nombre}</span>
+      <span className="carta-nombre" style={tamNombre(nombre)}>{nombre}</span>
       <span className="carta-linea" />
       <span className="carta-pie">{(() => { const d = defCarta(tipo); return d ? (d.emoji ? d.emoji + ' ' : '') + d.nombre.toUpperCase() : 'SIN MEDIA' })()}</span>
     </button>
