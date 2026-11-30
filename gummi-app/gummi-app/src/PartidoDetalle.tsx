@@ -297,7 +297,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
 
   const guardarResultado = async () => {
     if (p.estado !== 'jugado' &&
-        !(await confirmar('¿Cerrar el partido? Se abrirá la votación durante 48 horas.', { si: 'Cerrar partido' }))) return
+        !(await confirmar('¿Cerrar el partido? Se abrirá la votación durante 24 horas.', { si: 'Cerrar partido' }))) return
     setBusy(true)
     const filas: any[] = []
     for (const x of part) {
@@ -370,7 +370,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     onBack()
   }
 
-  // ---------- cerrar la votación antes de las 48 h (admin) ----------
+  // ---------- cerrar la votación antes de las 24 h (admin) ----------
   const cerrarVotacion = async () => {
     const votaron = new Set((votosP?.votos || []).map((v) => v.votante_id)).size
     if (!(await confirmar(`¿Cerrar ya la votación?${votosP ? ` Han votado ${votaron} de ${part.length}.` : ''} Se calcula el MVP y se avisa a todos.`, { si: 'Cerrar votación' }))) return
@@ -432,7 +432,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
         if (e.tipo === 'gol') m[e.jugador_id] = (m[e.jugador_id] || 0) + 1
         return m
       }, {})).map(([j, n]: any) => `${nombre(j)}${n > 1 ? ' ×' + n : ''}`).join(', ')
-      return `${cab}\n🏁 ${nombreEquipo('A', p.color_a)} ${p.goles_a} – ${p.goles_b} ${nombreEquipo('B', p.color_b)}${goleadores ? '\n⚽ ' + goleadores : ''}${p.votacion_hasta && new Date(p.votacion_hasta).getTime() > Date.now() ? '\n🗳️ ¡Votación abierta 48 h!' : ''}`
+      return `${cab}\n🏁 ${nombreEquipo('A', p.color_a)} ${p.goles_a} – ${p.goles_b} ${nombreEquipo('B', p.color_b)}${goleadores ? '\n⚽ ' + goleadores : ''}${p.votacion_hasta && new Date(p.votacion_hasta).getTime() > Date.now() ? '\n🗳️ ¡Votación abierta 24 h!' : ''}`
     }
     if (part.length > 0) {
       const eqTxt = (eq: Eq) => `${color(colorDe(eq))?.emoji || (eq === 'A' ? '🅰️' : '🅱️')} ${nombreEquipo(eq, colorDe(eq))}: ${lista(idsGuardados(eq))}`

@@ -147,7 +147,7 @@ export default function Votar({ yo }: { yo: any }) {
       <h2>Votar</h2>
 
       {abiertos.length === 0 && !cfg.votacion_inicial_abierta && (
-        <div className="vacio"><span>🗳️</span><b>Nada que votar ahora</b><div className="mut">Después de cada partido tendrás 48 h para puntuar a tus compañeros y elegir al MVP.</div></div>
+        <div className="vacio"><span>🗳️</span><b>Nada que votar ahora</b><div className="mut">Después de cada partido tendrás 24 h para puntuar a tus compañeros y elegir al MVP.</div></div>
       )}
 
 

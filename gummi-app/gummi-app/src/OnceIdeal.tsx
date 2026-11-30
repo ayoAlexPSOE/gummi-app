@@ -38,7 +38,7 @@ export default function OnceIdeal({ perfiles, onFicha }: { perfiles: any[]; onFi
       <div className="once">
         <b className="once-t">⭐ Once ideal</b>
         <p className="mut" style={{ margin: '6px 0 0' }}>
-          Aparecerá cuando termine la votación (48 h después de cerrar) de un partido en el que se haya votado.
+          Aparecerá cuando termine la votación (24 h después de cerrar) de un partido en el que se haya votado.
         </p>
       </div>
     )
