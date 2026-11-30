@@ -789,3 +789,11 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 /* Foto recortada (sin fondo): más grande, apoyada abajo y fundida por la parte inferior */
 .carta.con-fondo .carta-foto:has(img.recorte) { left:34%; right:4%; top:8%; height:52%; }
 .carta-foto img.recorte { object-fit:contain; object-position:center bottom; filter:drop-shadow(0 2px 6px #0009); -webkit-mask-image:linear-gradient(to bottom, #000 78%, transparent); mask-image:linear-gradient(to bottom, #000 78%, transparent); }
+
+/* Carta pequeña con foto: la media arriba a la izquierda y la cara abajo */
+.carta-mini.con-foto { display:block; }
+.carta-mini.con-foto .carta-media { position:absolute; left:14%; top:11%; font-size:27cqw; margin:0; z-index:2; }
+.carta-mini.con-foto .carta-pos { display:none; }
+.mini-foto { position:absolute; left:22%; right:8%; bottom:20%; height:58%; width:70%; object-fit:cover; object-position:center top; z-index:1;
+  -webkit-mask-image:radial-gradient(closest-side at 50% 50%, #000 60%, transparent 100%); mask-image:radial-gradient(closest-side at 50% 50%, #000 60%, transparent 100%); }
+.mini-foto.recorte { object-fit:contain; object-position:center bottom; -webkit-mask-image:linear-gradient(to bottom, #000 75%, transparent); mask-image:linear-gradient(to bottom, #000 75%, transparent); }

@@ -29,14 +29,15 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
   useEffect(() => {
     let vivo = true
     setRec(null)
-    if (!mini && p.foto_url) recortar(p.foto_url).then((r) => { if (vivo) setRec(r) })
+    if (p.foto_url) recortar(p.foto_url).then((r) => { if (vivo) setRec(r) })
     return () => { vivo = false }
   }, [p.foto_url, mini])
   if (mini) {
     // Versión pequeña para listas: solo la forma, el color y la media
     return (
-      <span className={'carta carta-mini carta-' + tipo + clases(tipo)} style={{ ...fondo(tipo), ...(ancho ? { width: ancho } : {}) }} aria-label={n != null ? 'Media ' + n : 'Sin media'}>
+      <span className={'carta carta-mini carta-' + tipo + clases(tipo) + (p.foto_url ? ' con-foto' : '')} style={{ ...fondo(tipo), ...(ancho ? { width: ancho } : {}) }} aria-label={n != null ? 'Media ' + n : 'Sin media'}>
         <span className="carta-brillo" />
+        {p.foto_url && <img className={'mini-foto' + (rec ? ' recorte' : '')} src={rec || p.foto_url} alt="" loading="lazy" />}
         <b className="carta-media">{n ?? '–'}</b>
         <span className="carta-pos">{abrevPos(p.posicion) || ''}</span>
       </span>
