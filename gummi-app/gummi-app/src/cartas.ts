@@ -18,6 +18,7 @@ export type DatosCartas = {
   jugoHalloween: boolean
   jugoInvierno: boolean
   jugoVerano: boolean
+  cartas?: number // cartas conseguidas (sin contar la de Coleccionista)
 }
 
 export type DefCarta = {
@@ -73,6 +74,7 @@ export const CARTAS: DefCarta[] = [
   { id: 'halloween', nombre: 'Halloween', grupo: 'especial', emoji: '🎃', como: 'Juega un partido entre el 25 de octubre y el 5 de noviembre', progreso: (d) => si(d.jugoHalloween) },
   { id: 'invierno', nombre: 'Invierno', grupo: 'especial', emoji: '❄️', como: 'Juega un partido en enero o febrero', progreso: (d) => si(d.jugoInvierno) },
   { id: 'verano', nombre: 'Verano', grupo: 'especial', emoji: '☀️', como: 'Juega un partido en julio o agosto', progreso: (d) => si(d.jugoVerano) },
+  { id: 'coleccionista', nombre: 'Coleccionista', grupo: 'especial', emoji: '💎', como: 'Consigue 20 cartas de la colección', progreso: (d) => hasta(20, d.cartas ?? 0) },
 ]
 
 export const carta = (id?: string | null) => CARTAS.find((c) => c.id === id)
@@ -124,7 +126,7 @@ export async function datosCartas(jugador: string, stats: any, media: number | n
   const porDic = new Map<number, number>()
   for (const f of fechas) if (mes(f) === 12) porDic.set(f.getFullYear(), (porDic.get(f.getFullYear()) || 0) + 1)
 
-  return {
+  const d: DatosCartas = {
     media,
     partidos: stats?.partidos || 0,
     goles: stats?.goles || 0,
@@ -141,4 +143,6 @@ export async function datosCartas(jugador: string, stats: any, media: number | n
     jugoInvierno: fechas.some((f) => mes(f) === 1 || mes(f) === 2),
     jugoVerano: fechas.some((f) => mes(f) === 7 || mes(f) === 8),
   }
+  d.cartas = CARTAS.filter((c) => c.id !== 'coleccionista' && conseguida(c, d)).length
+  return d
 }
