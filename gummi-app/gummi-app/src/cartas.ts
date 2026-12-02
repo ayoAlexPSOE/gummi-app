@@ -13,6 +13,9 @@ export type DatosCartas = {
   maxRacha: number
   colores: number
   golEnDiciembre: boolean
+  golHalloween: boolean
+  mvpHalloween: boolean
+  jugadorDelMes: boolean
   partidosDiciembre: number
   jugoAnoNuevo: boolean
   jugoHalloween: boolean
@@ -75,6 +78,9 @@ export const CARTAS: DefCarta[] = [
   { id: 'espiritu', nombre: 'Espíritu navideño', grupo: 'especial', emoji: '🎅', claro: true, como: 'Juega 3 partidos en un mismo diciembre', progreso: (d) => hasta(3, d.partidosDiciembre) },
   { id: 'anonuevo', nombre: 'Año nuevo', grupo: 'especial', emoji: '🥂', como: 'Juega un partido del 1 al 7 de enero', progreso: (d) => si(d.jugoAnoNuevo) },
   { id: 'halloween', nombre: 'Halloween', grupo: 'especial', emoji: '🎃', como: 'Juega un partido entre el 25 de octubre y el 5 de noviembre', progreso: (d) => si(d.jugoHalloween) },
+  { id: 'lunasangre', nombre: 'Luna de sangre', grupo: 'especial', emoji: '🌕', como: 'Marca un gol en un partido de Halloween (25 oct – 5 nov)', progreso: (d) => si(d.golHalloween) },
+  { id: 'casaencantada', nombre: 'Casa encantada', grupo: 'especial', emoji: '🏚️', como: 'Sé MVP de un partido de Halloween (25 oct – 5 nov)', progreso: (d) => si(d.mvpHalloween) },
+  { id: 'jugadormes', nombre: 'Jugador del mes', grupo: 'especial', emoji: '📅', como: 'Sé MVP de todos los partidos de un mes (mínimo 2)', progreso: (d) => si(d.jugadorDelMes) },
   { id: 'invierno', nombre: 'Invierno', grupo: 'especial', emoji: '❄️', como: 'Juega un partido en enero o febrero', progreso: (d) => si(d.jugoInvierno) },
   { id: 'verano', nombre: 'Verano', grupo: 'especial', emoji: '☀️', como: 'Juega un partido en julio o agosto', progreso: (d) => si(d.jugoVerano) },
   { id: 'coleccionista', nombre: 'Judio', grupo: 'especial', emoji: '🕎', como: 'Consigue 20 cartas de la colección, solo para absolutos judios sionistas', progreso: (d) => hasta(20, d.cartas ?? 0) },
@@ -97,6 +103,19 @@ export const cartaElegida = (id: string): string | null => { try { return localS
 export const elegirCarta = (id: string, c: string) => { try { localStorage.setItem(CLAVE + id, c) } catch { /* sin almacenamiento */ } }
 
 // Todo lo necesario para saber qué cartas tiene un jugador
+// Ganador(es) del MVP de un partido cerrado (se guarda en memoria: no cambia)
+const mvpCache = new Map<number, Promise<string[]>>()
+function mvpDe(partido: number): Promise<string[]> {
+  if (!mvpCache.has(partido)) {
+    mvpCache.set(partido, Promise.resolve(supabase.rpc('mvp_resultado', { p_partido: partido })).then((r: any) => {
+      const filas: any[] = r.data || []
+      const max = Math.max(0, ...filas.map((f) => f.num_votos))
+      return max > 0 ? filas.filter((f) => f.num_votos === max).map((f) => f.jugador_id) : []
+    }))
+  }
+  return mvpCache.get(partido)!
+}
+
 export async function datosCartas(jugador: string, stats: any, media: number | null): Promise<DatosCartas> {
   const [pa, ev] = await Promise.all([
     supabase.from('participaciones').select('partido_id,equipo').eq('jugador_id', jugador),
@@ -129,6 +148,17 @@ export async function datosCartas(jugador: string, stats: any, media: number | n
   const porDic = new Map<number, number>()
   for (const f of fechas) if (mes(f) === 12) porDic.set(f.getFullYear(), (porDic.get(f.getFullYear()) || 0) + 1)
 
+  // MVP de cada partido ya cerrado (el o los más votados), para Halloween y Jugador del mes
+  const cerrados = await supabase.from('partidos').select('id,fecha,votacion_hasta').in('estado', ['jugado', 'cerrado'])
+    .not('votacion_hasta', 'is', null).lt('votacion_hasta', new Date().toISOString()).order('fecha', { ascending: false }).limit(150)
+  const lc = cerrados.data || []
+  const ganadores = await Promise.all(lc.map((x: any) => mvpDe(x.id)))
+  const soyMvp = new Set<number>(lc.filter((_: any, k: number) => ganadores[k].includes(jugador)).map((x: any) => x.id))
+  const enHalloween = (f: Date) => (mes(f) === 10 && f.getDate() >= 25) || (mes(f) === 11 && f.getDate() <= 5)
+  const porMes = new Map<string, number[]>()
+  for (const x of lc) { const f = new Date(x.fecha); const k = f.getFullYear() + '-' + mes(f); porMes.set(k, [...(porMes.get(k) || []), x.id]) }
+  const jugadorDelMes = [...porMes.values()].some((ids) => ids.length >= 2 && ids.every((id) => soyMvp.has(id)))
+
   const d: DatosCartas = {
     media,
     partidos: stats?.partidos || 0,
@@ -142,7 +172,10 @@ export async function datosCartas(jugador: string, stats: any, media: number | n
     golEnDiciembre: [...golesPorPartido.keys()].some((id) => { const p = partidos.get(id); return !!p && mes(p.f) === 12 }),
     partidosDiciembre: Math.max(0, ...porDic.values()),
     jugoAnoNuevo: fechas.some((f) => mes(f) === 1 && f.getDate() <= 7),
-    jugoHalloween: fechas.some((f) => (mes(f) === 10 && f.getDate() >= 25) || (mes(f) === 11 && f.getDate() <= 5)),
+    jugoHalloween: fechas.some(enHalloween),
+    golHalloween: [...golesPorPartido.keys()].some((id) => { const p = partidos.get(id); return !!p && enHalloween(p.f) }),
+    mvpHalloween: lc.some((x: any) => soyMvp.has(x.id) && enHalloween(new Date(x.fecha))),
+    jugadorDelMes,
     jugoInvierno: fechas.some((f) => mes(f) === 1 || mes(f) === 2),
     jugoVerano: fechas.some((f) => mes(f) === 7 || mes(f) === 8),
   }
