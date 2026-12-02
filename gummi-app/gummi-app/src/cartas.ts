@@ -64,6 +64,7 @@ export const CARTAS: DefCarta[] = [
 
   { id: 'doblete', nombre: 'Doblete', grupo: 'especial', emoji: '✌️', como: 'Marca 2 goles en un mismo partido', progreso: (d) => si(d.maxGolesPartido >= 2) },
   { id: 'hattrick', nombre: 'Hat-trick', grupo: 'especial', emoji: '⚽', como: 'Marca 3 goles en un mismo partido', progreso: (d) => si(d.maxGolesPartido >= 3) },
+  { id: 'poker', nombre: 'Póker', grupo: 'especial', emoji: '🃏', claro: true, como: 'Marca 4 goles en un mismo partido', progreso: (d) => si(d.maxGolesPartido >= 4) },
   { id: 'racha', nombre: 'Imparable', grupo: 'especial', emoji: '☢️', como: 'Gana 5 partidos seguidos', progreso: (d) => hasta(5, d.maxRacha), etiqueta: (n) => `Tu mejor racha: ${n} victoria${n === 1 ? '' : 's'} seguida${n === 1 ? '' : 's'}` },
   { id: 'mvp', nombre: 'MVP', grupo: 'especial', emoji: '🏆', como: 'Sé MVP de un partido', progreso: (d) => hasta(1, d.mvps) },
   { id: 'goleador', nombre: 'Goleador', grupo: 'especial', emoji: '🔥', como: 'Marca 50 goles en la peña', progreso: (d) => hasta(50, d.goles) },
