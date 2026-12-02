@@ -62,8 +62,8 @@ export const CARTAS: DefCarta[] = [
   { id: 'bronce', nombre: 'Bronce', grupo: 'base', claro: true, como: 'La tiene todo el mundo', progreso: () => [1, 1] },
   ...ESCALERA.map(([id, nombre, min, emoji, claro]): DefCarta => ({ id, nombre, grupo: 'base', emoji: emoji || undefined, claro, como: `Llega a media ${min}`, progreso: media(min) })),
 
-  { id: 'doblete', nombre: 'Doblete', grupo: 'especial', emoji: '✌️', como: 'Marca 2 goles en un mismo partido', progreso: (d) => hasta(2, d.maxGolesPartido), etiqueta: (n) => `Tu mejor partido: ${n} gol${n === 1 ? '' : 'es'}` },
-  { id: 'hattrick', nombre: 'Hat-trick', grupo: 'especial', emoji: '⚽', como: 'Marca 3 goles en un mismo partido', progreso: (d) => hasta(3, d.maxGolesPartido), etiqueta: (n) => `Tu mejor partido: ${n} gol${n === 1 ? '' : 'es'}` },
+  { id: 'doblete', nombre: 'Doblete', grupo: 'especial', emoji: '✌️', como: 'Marca 2 goles en un mismo partido', progreso: (d) => si(d.maxGolesPartido >= 2) },
+  { id: 'hattrick', nombre: 'Hat-trick', grupo: 'especial', emoji: '⚽', como: 'Marca 3 goles en un mismo partido', progreso: (d) => si(d.maxGolesPartido >= 3) },
   { id: 'racha', nombre: 'Imparable', grupo: 'especial', emoji: '☢️', como: 'Gana 5 partidos seguidos', progreso: (d) => hasta(5, d.maxRacha), etiqueta: (n) => `Tu mejor racha: ${n} victoria${n === 1 ? '' : 's'} seguida${n === 1 ? '' : 's'}` },
   { id: 'mvp', nombre: 'MVP', grupo: 'especial', emoji: '🏆', como: 'Sé MVP de un partido', progreso: (d) => hasta(1, d.mvps) },
   { id: 'goleador', nombre: 'Goleador', grupo: 'especial', emoji: '🔥', como: 'Marca 50 goles en la peña', progreso: (d) => hasta(50, d.goles) },
