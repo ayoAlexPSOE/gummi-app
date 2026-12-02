@@ -49,6 +49,8 @@ async function procesar(url: string): Promise<string | null> {
 }
 
 export function recortar(url: string): Promise<string | null> {
+  // Foto ya sin fondo (PNG subido con transparencia): se usa tal cual
+  if (/\/avatar\.png(\?|$)/.test(url)) return Promise.resolve(url)
   const m = memoria.get(url)
   if (m) return m
   let guardado: string | null = null

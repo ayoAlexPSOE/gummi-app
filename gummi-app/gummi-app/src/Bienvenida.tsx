@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { supabase } from './supabase'
 import Avatar from './Avatar'
-import { reducir } from './Perfil'
+import { prepararFoto } from './Perfil'
 import { POSICIONES } from './equipos'
 import { TarjetaAvisos } from './push'
 import { aviso } from './dialogos'
@@ -40,9 +40,9 @@ export default function Bienvenida({ yo, onListo }: { yo: any; onListo: () => vo
     if (!f) return
     setBusy(true)
     try {
-      const blob = await reducir(f)
-      const ruta = `${yo.id}/avatar.jpg`
-      const up = await supabase.storage.from('avatares').upload(ruta, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' })
+      const { blob, ext, tipo } = await prepararFoto(f)
+      const ruta = `${yo.id}/avatar.${ext}`
+      const up = await supabase.storage.from('avatares').upload(ruta, blob, { upsert: true, contentType: tipo, cacheControl: '3600' })
       if (up.error) throw up.error
       const url = supabase.storage.from('avatares').getPublicUrl(ruta).data.publicUrl + '?v=' + Date.now()
       const { error } = await supabase.from('perfiles').update({ foto_url: url }).eq('id', yo.id)

@@ -31,6 +31,28 @@ export async function reducir(file: File): Promise<Blob> {
   )
 }
 
+// Foto con fondo transparente (por ejemplo "Copiar sujeto" del iPhone guardado como PNG):
+// se guarda tal cual en PNG (hasta 640 px) para usarla recortada en la carta sin pasar por la IA.
+// Si no tiene transparencia, se guarda como siempre (JPEG cuadrado).
+export async function prepararFoto(file: File): Promise<{ blob: Blob; ext: 'png' | 'jpg'; tipo: string }> {
+  if (file.type === 'image/png' || file.type === 'image/webp') {
+    const bmp = await createImageBitmap(file)
+    const esc = Math.min(1, 640 / Math.max(bmp.width, bmp.height))
+    const c = document.createElement('canvas')
+    c.width = Math.round(bmp.width * esc); c.height = Math.round(bmp.height * esc)
+    const ctx = c.getContext('2d') as CanvasRenderingContext2D
+    ctx.drawImage(bmp, 0, 0, c.width, c.height)
+    const d = ctx.getImageData(0, 0, c.width, c.height).data
+    let transp = 0
+    for (let i = 3; i < d.length; i += 16) if (d[i] < 200) transp++
+    if (transp / (d.length / 16) > 0.05) {
+      const blob = await new Promise<Blob>((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error('No se pudo procesar la imagen'))), 'image/png'))
+      return { blob, ext: 'png', tipo: 'image/png' }
+    }
+  }
+  return { blob: await reducir(file), ext: 'jpg', tipo: 'image/jpeg' }
+}
+
 export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo: any; onGuardado: () => void; onAdmin?: () => void; onVistaJugador?: () => void }) {
   // Beta: tu carta (la media solo la tiene el admin por ahora)
   const [miMedia, setMiMedia] = useState<number | null | undefined>(undefined)
@@ -102,9 +124,9 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
     if (!f) return
     setBusy(true)
     try {
-      const blob = await reducir(f)
-      const ruta = `${yo.id}/avatar.jpg`
-      const up = await supabase.storage.from('avatares').upload(ruta, blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' })
+      const { blob, ext, tipo } = await prepararFoto(f)
+      const ruta = `${yo.id}/avatar.${ext}`
+      const up = await supabase.storage.from('avatares').upload(ruta, blob, { upsert: true, contentType: tipo, cacheControl: '3600' })
       if (up.error) throw up.error
       const url = supabase.storage.from('avatares').getPublicUrl(ruta).data.publicUrl + '?v=' + Date.now()
       const { error } = await supabase.from('perfiles').update({ foto_url: url }).eq('id', yo.id)
@@ -120,7 +142,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
   const quitarFoto = async () => {
     if (!(await confirmar('¿Quitar tu foto?', { si: 'Quitar', peligro: true }))) return
     setBusy(true)
-    await supabase.storage.from('avatares').remove([`${yo.id}/avatar.jpg`])
+    await supabase.storage.from('avatares').remove([`${yo.id}/avatar.jpg`, `${yo.id}/avatar.png`])
     const { error } = await supabase.from('perfiles').update({ foto_url: null }).eq('id', yo.id)
     setBusy(false)
     if (error) return avisar(error.message)
@@ -178,6 +200,11 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
           {yo.foto_url && <button className="sec mini" disabled={busy} onClick={quitarFoto}>Quitar</button>}
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={subirFoto} />
         </div>
+      )}
+      {extras && BETA && (
+        <p className="mut fs12" style={{ marginTop: -4 }}>
+          💡 Para salir perfecto en tu carta, sube una foto <b>sin fondo</b>. En iPhone: abre la foto, mantén el dedo sobre ti, <i>Compartir › Guardar imagen</i> y sube esa. En Android, la galería o Google Fotos también te dejan recortar a la persona. Si no, la app lo intenta sola.
+        </p>
       )}
       {!extras && (
         <p className="mut">Para poder poner foto, dorsal y posiciones extra, el admin tiene que ejecutar en Supabase el script 11_perfil.sql.</p>
