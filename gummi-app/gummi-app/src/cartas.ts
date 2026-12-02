@@ -11,6 +11,7 @@ export type DatosCartas = {
   victorias: number
   maxGolesPartido: number
   maxRacha: number
+  maxInvicto: number // partidos seguidos sin perder
   colores: number
   golEnDiciembre: boolean
   golHalloween: boolean
@@ -58,7 +59,7 @@ const ESCALERA: [string, string, number, string?, boolean?][] = [
   ['tormenta', 'Tormenta', 89, '🌩️'],
   ['trofeo', 'Orejona', 91, '🏆'],
   ['toty', 'TOTY', 93, '🌟'],
-  ['icono', 'Icono', 95, '👑'],
+  ['icono', 'Balón de Oro', 95, '🏆'],
 ]
 
 export const CARTAS: DefCarta[] = [
@@ -69,6 +70,7 @@ export const CARTAS: DefCarta[] = [
   { id: 'hattrick', nombre: 'Hat-trick', grupo: 'especial', emoji: '⚽', como: 'Marca 3 goles en un mismo partido', progreso: (d) => si(d.maxGolesPartido >= 3) },
   { id: 'poker', nombre: 'Póker', grupo: 'especial', emoji: '🃏', claro: true, como: 'Marca 4 goles en un mismo partido', progreso: (d) => si(d.maxGolesPartido >= 4) },
   { id: 'racha', nombre: 'Imparable', grupo: 'especial', emoji: '☢️', como: 'Gana 5 partidos seguidos', progreso: (d) => hasta(5, d.maxRacha), etiqueta: (n) => `Tu mejor racha: ${n} victoria${n === 1 ? '' : 's'} seguida${n === 1 ? '' : 's'}` },
+  { id: 'invicto', nombre: 'Invicto', grupo: 'especial', emoji: '💎', como: 'Juega 10 partidos seguidos sin perder', progreso: (d) => hasta(10, d.maxInvicto), etiqueta: (n) => `Tu mejor racha: ${n} sin perder` },
   { id: 'mvp', nombre: 'MVP', grupo: 'especial', emoji: '🏆', como: 'Sé MVP de un partido', progreso: (d) => hasta(1, d.mvps) },
   { id: 'goleador', nombre: 'Goleador', grupo: 'especial', emoji: '🔥', como: 'Marca 50 goles en la peña', progreso: (d) => hasta(50, d.goles) },
   { id: 'asistente', nombre: 'Asistente', grupo: 'especial', emoji: '🎯', como: 'Da 30 asistencias', progreso: (d) => hasta(30, d.asistencias) },
@@ -131,7 +133,7 @@ export async function datosCartas(jugador: string, stats: any, media: number | n
   const mes = (d: Date) => d.getMonth() + 1
 
   // Racha de victorias seguidas (en orden de fecha, solo partidos con resultado)
-  let racha = 0, maxRacha = 0
+  let racha = 0, maxRacha = 0, invicto = 0, maxInvicto = 0
   const colores = new Set<string>()
   const conMiEquipo = mias.map((m: any) => ({ ...partidos.get(m.partido_id), eq: m.equipo })).filter((x: any) => x.id)
   conMiEquipo.sort((a: any, b: any) => a.f - b.f)
@@ -143,6 +145,8 @@ export async function datosCartas(jugador: string, stats: any, media: number | n
     const gc = p.eq === 'A' ? p.goles_b : p.goles_a
     racha = gf > gc ? racha + 1 : 0
     maxRacha = Math.max(maxRacha, racha)
+    invicto = gf >= gc ? invicto + 1 : 0
+    maxInvicto = Math.max(maxInvicto, invicto)
   }
   // Partidos por cada diciembre (año) para "Espíritu navideño"
   const porDic = new Map<number, number>()
@@ -168,6 +172,7 @@ export async function datosCartas(jugador: string, stats: any, media: number | n
     victorias: stats?.victorias || 0,
     maxGolesPartido: Math.max(0, ...golesPorPartido.values()),
     maxRacha,
+    maxInvicto,
     colores: colores.size,
     golEnDiciembre: [...golesPorPartido.keys()].some((id) => { const p = partidos.get(id); return !!p && mes(p.f) === 12 }),
     partidosDiciembre: Math.max(0, ...porDic.values()),
