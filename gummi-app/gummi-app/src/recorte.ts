@@ -3,7 +3,7 @@
 // así que funciona sin servicios externos. Se carga solo la primera vez que hace falta,
 // y cada recorte se guarda en el móvil para no repetirlo.
 const BASE = import.meta.env.BASE_URL + 'mp/'
-const CLAVE = 'gummi-recorte-v1:'
+const CLAVE = 'gummi-recorte-v2:'
 const memoria = new Map<string, Promise<string | null>>()
 let motor: Promise<any> | null = null
 let cola: Promise<unknown> = Promise.resolve()
@@ -40,11 +40,49 @@ async function procesar(url: string): Promise<string | null> {
   base.getContext('2d')!.drawImage(img, 0, 0, w, h)
   const seg = await cargarMotor()
   const r: any = await new Promise((ok) => { seg.onResults(ok); seg.send({ image: base }) })
+  // Máscara (persona sí/no) al tamaño de la foto
+  const mc = document.createElement('canvas'); mc.width = w; mc.height = h
+  const mx = mc.getContext('2d')!
+  mx.drawImage(r.segmentationMask, 0, 0, w, h)
+  const md = mx.getImageData(0, 0, w, h).data
+  const on = new Uint8Array(w * h)
+  for (let i = 0; i < w * h; i++) on[i] = Math.max(md[i * 4], md[i * 4 + 3]) > 127 ? 1 : 0
+
+  // Solo se queda la mancha más grande (la persona): fuera trozos sueltos del fondo,
+  // como luces o esquinas que el modelo confunde con persona
+  const lab = new Int32Array(w * h).fill(-1)
+  let mejor = -1, mejorN = 0, n = 0
+  const pila: number[] = []
+  for (let i = 0; i < w * h; i++) {
+    if (!on[i] || lab[i] >= 0) continue
+    let cnt = 0
+    lab[i] = n; pila.push(i)
+    while (pila.length) {
+      const j = pila.pop()!; cnt++
+      const y = (j / w) | 0, xx = j - y * w
+      if (xx > 0 && on[j - 1] && lab[j - 1] < 0) { lab[j - 1] = n; pila.push(j - 1) }
+      if (xx < w - 1 && on[j + 1] && lab[j + 1] < 0) { lab[j + 1] = n; pila.push(j + 1) }
+      if (y > 0 && on[j - w] && lab[j - w] < 0) { lab[j - w] = n; pila.push(j - w) }
+      if (y < h - 1 && on[j + w] && lab[j + w] < 0) { lab[j + w] = n; pila.push(j + w) }
+    }
+    if (cnt > mejorN) { mejorN = cnt; mejor = n }
+    n++
+  }
+  if (mejorN === 0) return null
+
+  // Foto con transparencia donde no hay persona, y el borde suavizado 1 px
   const c = document.createElement('canvas'); c.width = w; c.height = h
   const x = c.getContext('2d')!
-  x.drawImage(r.segmentationMask, 0, 0, w, h)
-  x.globalCompositeOperation = 'source-in'
   x.drawImage(base, 0, 0)
+  const d = x.getImageData(0, 0, w, h)
+  const dentro = (k: number) => (lab[k] === mejor ? 1 : 0)
+  for (let i = 0; i < w * h; i++) {
+    if (lab[i] !== mejor) { d.data[i * 4 + 3] = 0; continue }
+    const y = (i / w) | 0, xx = i - y * w
+    const v = (xx > 0 ? dentro(i - 1) : 1) + (xx < w - 1 ? dentro(i + 1) : 1) + (y > 0 ? dentro(i - w) : 1) + (y < h - 1 ? dentro(i + w) : 1)
+    d.data[i * 4 + 3] = v === 4 ? 255 : 150
+  }
+  x.putImageData(d, 0, 0)
   return c.toDataURL('image/png')
 }
 
