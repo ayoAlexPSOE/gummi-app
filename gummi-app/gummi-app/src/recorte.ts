@@ -3,7 +3,7 @@
 // así que funciona sin servicios externos. Se carga solo la primera vez que hace falta,
 // y cada recorte se guarda en el móvil para no repetirlo.
 const BASE = import.meta.env.BASE_URL + 'mp/'
-const CLAVE = 'gummi-recorte-v4:'
+const CLAVE = 'gummi-recorte-v5:'
 const memoria = new Map<string, Promise<string | null>>()
 let motor: Promise<any> | null = null
 let cola: Promise<unknown> = Promise.resolve()
@@ -92,28 +92,52 @@ async function procesar(url: string): Promise<string | null> {
   }
   if (mejorN === 0) return null
 
-  // Ajuste fino del borde: se "come" 2 px del contorno (ahí suele quedar el halo blanco
-  // del fondo) y el último píxel queda semitransparente para que no se vea dentado
-  let m = new Uint8Array(w * h)
-  for (let i = 0; i < w * h; i++) m[i] = lab[i] === mejor ? 1 : 0
-  const erosionar = (a: Uint8Array) => {
-    const b = new Uint8Array(w * h)
-    for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) {
+  // Ajuste fino del borde. Se calcula a cuántos píxeles está cada punto del contorno:
+  //   - los 2 primeros píxeles se quitan (ahí queda el halo del fondo),
+  //   - los 3 siguientes van de transparente a opaco (borde suave),
+  //   - y en esa franja, lo que sea casi blanco y sin color (restos de fondo claro) se apaga.
+  const PROF = 6
+  const dist = new Uint8Array(w * h)
+  let capa = new Uint8Array(w * h)
+  for (let i = 0; i < w * h; i++) capa[i] = lab[i] === mejor ? 1 : 0
+  for (let nivel = 1; nivel <= PROF; nivel++) {
+    const sig = new Uint8Array(w * h)
+    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
       const k = y * w + xx
-      b[k] = a[k] & a[k - 1] & a[k + 1] & a[k - w] & a[k + w]
+      if (!capa[k]) continue
+      dist[k] = nivel
+      // El borde de abajo de la foto cuenta como "dentro" (la persona sigue por debajo)
+      const arriba = y > 0 ? capa[k - w] : 0
+      const abajo = y < h - 1 ? capa[k + w] : 1
+      const izq = xx > 0 ? capa[k - 1] : 0
+      const der = xx < w - 1 ? capa[k + 1] : 0
+      sig[k] = arriba & abajo & izq & der
     }
-    // El borde de abajo de la foto se mantiene (la persona sigue por debajo)
-    for (let xx = 0; xx < w; xx++) b[(h - 1) * w + xx] = a[(h - 1) * w + xx] & a[(h - 2) * w + xx]
-    return b
+    capa = sig
   }
-  m = erosionar(erosionar(m))
-  const borde = erosionar(m)
+  for (let i = 0; i < w * h; i++) if (capa[i]) dist[i] = PROF + 1
 
   const c = document.createElement('canvas'); c.width = w; c.height = h
   const x = c.getContext('2d')!
   x.drawImage(base, 0, 0)
   const d = x.getImageData(0, 0, w, h)
-  for (let i = 0; i < w * h; i++) d.data[i * 4 + 3] = !m[i] ? 0 : borde[i] ? 255 : 140
+  // Si la persona llega al borde de la foto (hombros cortados por el encuadre), ese corte
+  // recto se difumina hacia los lados en vez de verse como una línea
+  const lado = Math.max(1, Math.round(w * 0.1))
+  for (let i = 0; i < w * h; i++) {
+    const t = dist[i]
+    if (t <= 2) { d.data[i * 4 + 3] = 0; continue }
+    const xx = i % w
+    const fl = Math.min(1, Math.min(xx, w - 1 - xx) / lado)
+    const fade = fl * fl * (3 - 2 * fl)
+    if (t >= 6) { d.data[i * 4 + 3] = Math.round(255 * fade); continue }
+    let a = (t - 2) / 4 // 0,25 · 0,5 · 0,75
+    a = a * a * (3 - 2 * a)
+    const r = d.data[i * 4], g = d.data[i * 4 + 1], b = d.data[i * 4 + 2]
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b)
+    if (mn > 190 && mx - mn < 40) a *= 0.25 // casi blanco/gris claro: resto de fondo
+    d.data[i * 4 + 3] = Math.round(255 * a * fade)
+  }
   x.putImageData(d, 0, 0)
   return c.toDataURL('image/png')
 }
