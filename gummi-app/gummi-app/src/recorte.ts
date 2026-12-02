@@ -5,6 +5,28 @@
 const BASE = import.meta.env.BASE_URL + 'mp/'
 const CLAVE = 'gummi-recorte-v5:'
 const memoria = new Map<string, Promise<string | null>>()
+
+// Al cambiar la versión del recorte, los guardados viejos sobran: se borran para no llenar
+// el almacenamiento del móvil (si se llena, no se guardan los nuevos y se recortaría cada vez)
+try {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i)
+    if (k && k.startsWith('gummi-recorte-') && !k.startsWith(CLAVE)) localStorage.removeItem(k)
+  }
+} catch { /* sin almacenamiento */ }
+
+function guardar(url: string, dato: string) {
+  try { localStorage.setItem(CLAVE + url, dato) } catch {
+    // Lleno: se hace sitio quitando otros recortes y se intenta otra vez
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i)
+        if (k && k.startsWith('gummi-recorte-')) localStorage.removeItem(k)
+      }
+      localStorage.setItem(CLAVE + url, dato)
+    } catch { /* sigue sin caber: se recortará de nuevo la próxima vez */ }
+  }
+}
 let motor: Promise<any> | null = null
 let cola: Promise<unknown> = Promise.resolve()
 
@@ -34,7 +56,7 @@ async function procesar(url: string): Promise<string | null> {
   img.src = url
   await img.decode()
   // Se trabaja a tamaño pequeño: va rápido y ocupa poco
-  const esc = Math.min(1, 320 / Math.max(img.width, img.height))
+  const esc = Math.min(1, 280 / Math.max(img.width, img.height))
   const w = Math.round(img.width * esc), h = Math.round(img.height * esc)
   const base = document.createElement('canvas'); base.width = w; base.height = h
   base.getContext('2d')!.drawImage(img, 0, 0, w, h)
@@ -149,10 +171,11 @@ export function recortar(url: string): Promise<string | null> {
   if (m) return m
   let guardado: string | null = null
   try { guardado = localStorage.getItem(CLAVE + url) } catch { /* sin almacenamiento */ }
-  if (guardado) { const p = Promise.resolve(guardado); memoria.set(url, p); return p }
+  if (guardado) { const p = Promise.resolve(guardado === 'x' ? null : guardado); memoria.set(url, p); return p }
   // De uno en uno (el modelo no admite varias fotos a la vez)
   const p = (cola = cola.then(() => procesar(url)).catch(() => null)) as Promise<string | null>
-  p.then((d) => { if (d) try { localStorage.setItem(CLAVE + url, d) } catch { /* lleno */ } })
+  // También se apunta cuando no se pudo recortar, para no repetirlo en cada visita
+  p.then((d) => guardar(url, d || 'x'))
   memoria.set(url, p)
   return p
 }
