@@ -23,7 +23,7 @@ export default function MisCartas({ yo, nota, datos, elegida, onElegir }: { yo: 
                 <>
                   <div className="mc-como">{c.como}</div>
                   {b > 1 && <div className="mc-barra"><i style={{ width: (100 * a) / b + '%' }} /></div>}
-                  {b > 1 && <div className="mc-num">{a}/{b}</div>}
+                  {b > 1 && <div className="mc-num">{c.etiqueta ? c.etiqueta(a) : `${a}/${b}`}</div>}
                 </>
               )}
             </div>
