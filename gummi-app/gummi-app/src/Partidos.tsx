@@ -98,6 +98,7 @@ export default function Partidos({ yo, abrirInicial, onUsado }: { yo: any; abrir
             <span className={'tag estado-' + p.estado}>{ESTADOS[p.estado] || p.estado}</span>
           )}
         </div>
+        {p.foto_url && <img className="partido-mini-foto mt8" src={p.foto_url} alt="" loading="lazy" />}
         {votando && <div className="mut mt4">🗳️ Votación abierta</div>}
         {p.estado === 'convocatoria' && !yo.es_entrenador && (
           <div className="grid3 mt10" onClick={(e) => e.stopPropagation()}>

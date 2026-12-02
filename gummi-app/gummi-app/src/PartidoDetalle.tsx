@@ -6,6 +6,7 @@ import { ESTADOS, horario, convocados, respuestaLocal, PLAZAS_DEFECTO } from './
 import HorarioPicker, { Horario, aTimestamps, desdePartido } from './HorarioPicker'
 import Avatar from './Avatar'
 import Comentarios from './Comentarios'
+import FotoPartido from './FotoPartido'
 import { Cargando, anadirCalendario, compartir, vibra } from './movil'
 import { COLORES, color, elegirColores, nombreEquipo, seParecen } from './equipos'
 import { compartirImagen } from './imagen'
@@ -648,6 +649,9 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
           )}
         </details>
       )}
+
+      {/* ---- Foto del equipo ganador ---- */}
+      {jugado && <FotoPartido p={p} admin={admin} onCambio={cargar} />}
 
       {/* ---- Equipos ---- */}
       <div id="equipos" style={{ scrollMarginTop: 70 }} />
