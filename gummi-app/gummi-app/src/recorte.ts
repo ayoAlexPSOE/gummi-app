@@ -3,7 +3,7 @@
 // así que funciona sin servicios externos. Se carga solo la primera vez que hace falta,
 // y cada recorte se guarda en el móvil para no repetirlo.
 const BASE = import.meta.env.BASE_URL + 'mp/'
-const CLAVE = 'gummi-recorte-v3:'
+const CLAVE = 'gummi-recorte-v4:'
 const memoria = new Map<string, Promise<string | null>>()
 let motor: Promise<any> | null = null
 let cola: Promise<unknown> = Promise.resolve()
@@ -92,18 +92,28 @@ async function procesar(url: string): Promise<string | null> {
   }
   if (mejorN === 0) return null
 
-  // Foto con transparencia donde no hay persona, y el borde suavizado 1 px
+  // Ajuste fino del borde: se "come" 2 px del contorno (ahí suele quedar el halo blanco
+  // del fondo) y el último píxel queda semitransparente para que no se vea dentado
+  let m = new Uint8Array(w * h)
+  for (let i = 0; i < w * h; i++) m[i] = lab[i] === mejor ? 1 : 0
+  const erosionar = (a: Uint8Array) => {
+    const b = new Uint8Array(w * h)
+    for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) {
+      const k = y * w + xx
+      b[k] = a[k] & a[k - 1] & a[k + 1] & a[k - w] & a[k + w]
+    }
+    // El borde de abajo de la foto se mantiene (la persona sigue por debajo)
+    for (let xx = 0; xx < w; xx++) b[(h - 1) * w + xx] = a[(h - 1) * w + xx] & a[(h - 2) * w + xx]
+    return b
+  }
+  m = erosionar(erosionar(m))
+  const borde = erosionar(m)
+
   const c = document.createElement('canvas'); c.width = w; c.height = h
   const x = c.getContext('2d')!
   x.drawImage(base, 0, 0)
   const d = x.getImageData(0, 0, w, h)
-  const dentro = (k: number) => (lab[k] === mejor ? 1 : 0)
-  for (let i = 0; i < w * h; i++) {
-    if (lab[i] !== mejor) { d.data[i * 4 + 3] = 0; continue }
-    const y = (i / w) | 0, xx = i - y * w
-    const v = (xx > 0 ? dentro(i - 1) : 1) + (xx < w - 1 ? dentro(i + 1) : 1) + (y > 0 ? dentro(i - w) : 1) + (y < h - 1 ? dentro(i + w) : 1)
-    d.data[i * 4 + 3] = v === 4 ? 255 : 150
-  }
+  for (let i = 0; i < w * h; i++) d.data[i * 4 + 3] = !m[i] ? 0 : borde[i] ? 255 : 140
   x.putImageData(d, 0, 0)
   return c.toDataURL('image/png')
 }
