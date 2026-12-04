@@ -90,7 +90,7 @@ export const CARTAS: DefCarta[] = [
   { id: 'jugadormes', nombre: 'Jugador del mes', grupo: 'especial', como: 'Sé MVP de todos los partidos de un mes (mínimo 2)', progreso: (d) => si(d.jugadorDelMes) },
   { id: 'invierno', nombre: 'Invierno', grupo: 'especial', emoji: '❄️', como: 'Juega un partido en enero o febrero', progreso: (d) => si(d.jugoInvierno) },
   { id: 'verano', nombre: 'Verano', grupo: 'especial', emoji: '☀️', como: 'Juega un partido en julio o agosto', progreso: (d) => si(d.jugoVerano) },
-  { id: 'coleccionista', nombre: 'Judio', grupo: 'especial', emoji: '🕎', como: 'Consigue 20 cartas de la colección, solo para absolutos judios sionistas', progreso: (d) => hasta(20, d.cartas ?? 0) },
+  { id: 'coleccionista', nombre: 'Judio', grupo: 'especial', emoji: '🕎', como: 'Consigue 25 cartas de la colección, solo para absolutos judios sionistas', progreso: (d) => hasta(25, d.cartas ?? 0) },
 ]
 
 export const carta = (id?: string | null) => CARTAS.find((c) => c.id === id)
