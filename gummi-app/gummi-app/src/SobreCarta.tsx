@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import Carta from './Carta'
 import { carta as defCarta } from './cartas'
 import { useAtras, vibra } from './movil'
-import { COLORES_CARTA, rareza } from './cartasColores'
+import { COLORES_CARTA, rareza, temaDe, DECO } from './cartasColores'
 import logo from './logo.webp'
 
 export default function SobreCarta({ yo, nota, id, onPoner, onCerrar }: { yo: any; nota: number | null; id: string; onPoner: () => void; onCerrar: () => void }) {
@@ -13,6 +13,8 @@ export default function SobreCarta({ yo, nota, id, onPoner, onCerrar }: { yo: an
   const def = defCarta(id)
   const nivel = rareza(id)
   const [c1, c2] = COLORES_CARTA[id] || ['#ffd86b', '#3a2808']
+  const tema = temaDe(id)
+  const deco = tema ? DECO[tema] : null
   // Cuanto más rara la carta, más dura el temblor y más chispas
   const espera = nivel === 3 ? 2600 : nivel === 2 ? 2000 : 1500
   const chispas = nivel === 3 ? 26 : nivel === 2 ? 16 : 10
@@ -29,12 +31,22 @@ export default function SobreCarta({ yo, nota, id, onPoner, onCerrar }: { yo: an
   const saltar = () => { if (fase !== 'carta') setFase('carta') }
 
   return (
-    <div className={'sobre-capa fase-' + fase + ' nivel-' + nivel} style={{ ['--s1' as any]: c1, ['--s2' as any]: c2, ['--dur' as any]: espera / 1000 - 0.5 + 's' }} onClick={saltar} role="dialog" aria-label={`Nueva carta: ${def?.nombre || id}`}>
+    <div className={'sobre-capa fase-' + fase + ' nivel-' + nivel + (tema ? ' tema-' + tema : '')} style={{ ['--s1' as any]: c1, ['--s2' as any]: c2, ['--dur' as any]: espera / 1000 - 0.5 + 's' }} onClick={saltar} role="dialog" aria-label={`Nueva carta: ${def?.nombre || id}`}>
       <div className="sobre-rayos" />
+      {deco && (
+        <div className="sobre-caen" aria-hidden="true">
+          {[...Array(18)].map((_, i) => (
+            <span key={i} style={{ ['--x' as any]: ((i * 37) % 100) + '%', ['--d' as any]: (3 + (i % 5) * 0.7) + 's', ['--t' as any]: -((i * 0.53) % 4) + 's', ['--z' as any]: 0.7 + (i % 3) * 0.25 }}>
+              {deco.caen[i % deco.caen.length]}
+            </span>
+          ))}
+        </div>
+      )}
       {fase !== 'carta' && (
         <div className="sobre">
           <div className="sobre-brillo" />
           <img src={logo} alt="" />
+          {deco && <span className="sobre-sello">{deco.sello}</span>}
         </div>
       )}
       {fase === 'destello' && <div className="sobre-flash" />}

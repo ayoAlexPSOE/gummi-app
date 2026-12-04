@@ -875,3 +875,22 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 @keyframes sobre-flash2 { 0% { opacity:1; } 30% { opacity:.2; } 45% { opacity:1; } 100% { opacity:0; } }
 @keyframes sobre-late { 0%,100% { transform:none; } 50% { transform:scale(1.03); } }
 @keyframes sobre-titila { 0%,100% { text-shadow:0 0 18px var(--s1); } 50% { text-shadow:0 0 34px var(--s1), 0 0 8px #fff; } }
+
+/* Sobres de temporada: cosas cayendo y un sello en el sobre */
+.sobre-caen { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.sobre-caen span { position:absolute; top:-10%; left:var(--x); font-size:calc(22px * var(--z)); opacity:.85; animation:sobre-cae var(--d) var(--t) linear infinite; }
+@keyframes sobre-cae { from { transform:translateY(0) rotate(0deg); } to { transform:translateY(120vh) rotate(260deg); } }
+.tema-halloween .sobre-caen span { animation-name:sobre-vuela; }
+@keyframes sobre-vuela { 0% { transform:translate(0, 0); } 25% { transform:translate(20px, 30vh); } 50% { transform:translate(-25px, 60vh); } 75% { transform:translate(15px, 90vh); } 100% { transform:translate(0, 120vh); } }
+.tema-verano .sobre-caen span { animation-name:sobre-flota; top:auto; bottom:-10%; }
+@keyframes sobre-flota { from { transform:translateY(0) rotate(-10deg); } to { transform:translateY(-120vh) rotate(10deg); } }
+.sobre-sello { position:absolute; right:8%; top:6%; font-size:34px; filter:drop-shadow(0 2px 4px #0008); animation:sobre-late 1.2s ease-in-out infinite; }
+.tema-navidad .sobre { box-shadow:0 0 0 3px #fff, 0 0 0 7px #c8102e, 0 0 40px #ff4d4d88, 0 20px 50px #000c; }
+.tema-halloween .sobre { box-shadow:0 0 0 3px #ff8a00, 0 0 50px #7b2cbf, 0 20px 50px #000c; }
+.tema-halloween.sobre-capa { background:radial-gradient(circle at 50% 45%, #3b1a54 0%, #050208 72%); }
+.tema-invierno .sobre { box-shadow:0 0 0 3px #e8f7ff, 0 0 45px #7fd3ff, 0 20px 50px #000c; }
+.tema-invierno.sobre-capa { background:radial-gradient(circle at 50% 45%, #1d4f7a 0%, #02101e 72%); }
+.tema-verano .sobre { box-shadow:0 0 0 3px #fff3a0, 0 0 50px #ffb000, 0 20px 50px #000c; }
+.tema-verano.sobre-capa { background:radial-gradient(circle at 50% 45%, #0f7f8f 0%, #031c24 72%); }
+.tema-halloween { --s1:#ff8a00 !important; --s2:#3b1a54 !important; }
+.sobre-sello { font-size:44px; }

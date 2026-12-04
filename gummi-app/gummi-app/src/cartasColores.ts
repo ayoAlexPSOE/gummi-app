@@ -45,3 +45,19 @@ export const COLORES_CARTA: Record<string, [string, string]> = {
 const LEGENDARIAS = new Set(['icono', 'toty', 'trofeo', 'tormenta', 'champions', 'coleccionista', 'jugadormes', 'invicto', 'poker'])
 const NORMALES = new Set(['bronce', 'plata', 'rayo', 'oro', 'sangre', 'cadenas', 'neon', 'halloween', 'invierno', 'verano', 'navidad', 'anonuevo'])
 export const rareza = (id: string): 1 | 2 | 3 => (LEGENDARIAS.has(id) ? 3 : NORMALES.has(id) ? 1 : 2)
+
+// Sobres tematizados para las cartas de temporada
+export type Tema = 'navidad' | 'halloween' | 'invierno' | 'verano'
+const TEMAS: Record<string, Tema> = {
+  navidad: 'navidad', espiritu: 'navidad', anonuevo: 'navidad',
+  halloween: 'halloween', lunasangre: 'halloween', casaencantada: 'halloween',
+  invierno: 'invierno', verano: 'verano',
+}
+export const temaDe = (id: string): Tema | null => TEMAS[id] || null
+// Lo que cae por la pantalla y lo que lleva el sobre en cada tema
+export const DECO: Record<Tema, { caen: string[]; sello: string }> = {
+  navidad: { caen: ['❄️', '❄️', '🎁', '⭐'], sello: '🎄' },
+  halloween: { caen: ['🦇', '🦇', '🎃', '👻'], sello: '🎃' },
+  invierno: { caen: ['❄️', '❄️', '❄️', '🧊'], sello: '❄️' },
+  verano: { caen: ['☀️', '🌴', '🏖️', '🍹'], sello: '☀️' },
+}
