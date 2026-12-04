@@ -222,7 +222,7 @@ export default function Votar({ yo }: { yo: any }) {
         <div className="card">
           <b>Votación inicial</b>
           <div className="mut">
-            Puntúa a todos del 0 al 10 (a ti no). Es la base de la media de cada jugador, que solo ve el admin. Has votado a {votadosIni} de {candidatosIni.length}.
+            Puntúa a todos del 0 al 10 (a ti no). Es la base de la media de cada jugador. Los votos son privados. Has votado a {votadosIni} de {candidatosIni.length}.
           </div>
           {candidatosIni.map((j) => (
             <div className="fila voto" key={j.id}>

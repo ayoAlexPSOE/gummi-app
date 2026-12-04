@@ -180,7 +180,7 @@ export default function Ficha({ id, yo, onBack }: { id: string; yo: any; onBack:
         {perfil.pierna && <span className="tag">🦶 {perfil.pierna}</span>}
         {perfil.es_externo && <span className="tag">externo</span>}
         {nota?.nota != null && (
-          <span className="media-ficha"><Media nota={nota.nota} grande /><span className="mut">solo tú la ves</span></span>
+          <span className="media-ficha"><Media nota={nota.nota} grande /></span>
         )}
       </div>
 
