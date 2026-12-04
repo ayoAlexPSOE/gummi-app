@@ -262,14 +262,15 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
       {BETA && miMedia !== undefined && (
         <>
           <h2>Mis cartas</h2>
-          <MisCartas yo={yo} nota={miMedia} datos={dc} elegida={cartaPuesta || ''} onElegir={(id) => { elegirCarta(yo.id, id); setMiCarta(id) }} />
           {dc && (
-            <button className="sec mini w100 mt10" onClick={() => {
+            <button className="sec mini w100 mb10" onClick={() => {
               // Para probar: abre un sobre con una carta al azar de las que tienes
               const mias = CARTAS.filter((c) => conseguida(c, dc)).map((c) => c.id)
               setSobres([mias[Math.floor(Math.random() * mias.length)]])
             }}>🎁 Probar animación del sobre</button>
           )}
+          <MisCartas yo={yo} nota={miMedia} datos={dc} elegida={cartaPuesta || ''} onElegir={(id) => { elegirCarta(yo.id, id); setMiCarta(id) }} />
+
         </>
       )}
 
