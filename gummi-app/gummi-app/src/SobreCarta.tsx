@@ -1,7 +1,7 @@
 // Animación de "abrir sobre" al conseguir una carta nueva (estilo FIFA).
 // Fases: el sobre tiembla y brilla → destello → la carta aparece girando con rayos de luz detrás.
 // Se puede tocar en cualquier momento para saltar al final.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Carta from './Carta'
 import { carta as defCarta } from './cartas'
 import { useAtras, vibra } from './movil'
@@ -20,15 +20,18 @@ export default function SobreCarta({ yo, nota, id, onPoner, onCerrar }: { yo: an
   const chispas = nivel === 3 ? 26 : nivel === 2 ? 16 : 10
   useAtras(true, onCerrar)
 
+  // Temporizadores de las fases: se cancelan todos al saltar, para que no vuelva a empezar el giro
+  const tiempos = useRef<ReturnType<typeof setTimeout>[]>([])
+  const parar = () => { tiempos.current.forEach(clearTimeout); tiempos.current = [] }
   useEffect(() => {
     vibra(20)
-    const t0 = nivel === 3 ? setTimeout(() => vibra(60), 1400) : undefined
-    const t1 = setTimeout(() => { setFase('destello'); vibra(nivel === 3 ? 80 : 40) }, espera)
-    const t2 = setTimeout(() => setFase('carta'), espera + (nivel === 3 ? 500 : 300))
-    return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2) }
+    if (nivel === 3) tiempos.current.push(setTimeout(() => vibra(60), 1400))
+    tiempos.current.push(setTimeout(() => { setFase('destello'); vibra(nivel === 3 ? 80 : 40) }, espera))
+    tiempos.current.push(setTimeout(() => setFase('carta'), espera + (nivel === 3 ? 500 : 300)))
+    return parar
   }, [id])
 
-  const saltar = () => { if (fase !== 'carta') setFase('carta') }
+  const saltar = () => { if (fase !== 'carta') { parar(); setFase('carta') } }
 
   return (
     <div className={'sobre-capa fase-' + fase + ' nivel-' + nivel + (tema ? ' tema-' + tema : '')} style={{ ['--s1' as any]: c1, ['--s2' as any]: c2, ['--dur' as any]: espera / 1000 - 0.5 + 's' }} onClick={saltar} role="dialog" aria-label={`Nueva carta: ${def?.nombre || id}`}>
