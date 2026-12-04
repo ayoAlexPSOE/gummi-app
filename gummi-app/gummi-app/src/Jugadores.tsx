@@ -125,7 +125,7 @@ export default function Jugadores({ yo }: { yo: any }) {
         <div className="cartas">
           {lista.filter((j) => !j.es_entrenador)
             .sort((a, b) => (Number(notas[b.id]?.nota) || -1) - (Number(notas[a.id]?.nota) || -1))
-            .map((j) => <Carta key={j.id} p={j} nota={notas[j.id]?.nota} skin={cartaElegida(j.id)} onClick={() => setFicha(j.id)} />)}
+            .map((j) => <Carta key={j.id} p={j} nota={notas[j.id]?.nota} skin={j.carta || cartaElegida(j.id)} onClick={() => setFicha(j.id)} />)}
         </div>
       )}
       {!verCartas && lista.map((j) => {

@@ -61,7 +61,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
   const [dc, setDc] = useState<DatosCartas | null>(null)
   // Cartas nuevas por enseñar con la animación del sobre (una detrás de otra)
   const [sobres, setSobres] = useState<string[]>([])
-  const [miCarta, setMiCarta] = useState<string | null>(() => (BETA ? cartaElegida(yo.id) : null))
+  const [miCarta, setMiCarta] = useState<string | null>(() => (BETA ? yo.carta || cartaElegida(yo.id) : null))
   const extras = yo.foto_url !== undefined // false si aún no se ha ejecutado 11_perfil.sql
   // Un solo nombre: el que ven todos (se guarda en nombre y apodo; el usuario de login no se toca)
   const [nombre, setNombre] = useState(yo.apodo || yo.nombre || '')

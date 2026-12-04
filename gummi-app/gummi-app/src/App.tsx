@@ -232,6 +232,7 @@ export default function App() {
     if (destino === 'partido' && ref) { setIrPartido(ref); setTab('partidos') }
     else if (destino === 'votar') setTab('votar')
     else if (destino === 'logros') { setVistaRanking('logros'); setTab('ranking') }
+    else if (destino === 'sobre') setTab('inicio')
     else setTab('partidos')
   }
 

@@ -30,7 +30,8 @@ with c(script, que, ok) as (values
   ('25_votacion_24h',    'votación de 24 h',            (select prosrc from pg_proc where oid = to_regprocedure('public.fijar_votacion_hasta()')) like '%24 hours%'),
   ('26_porteros',        'paradas y logros de portero', exists (select 1 from information_schema.columns where table_schema='public' and table_name='participaciones' and column_name='paradas')),
   ('27_entrenador',      'rol de entrenador',           to_regclass('public.entrenadores_partido') is not null and to_regprocedure('public.marcar_entrenador(uuid,boolean)') is not null),
-  ('28_foto_partido',    'foto del partido',            exists (select 1 from information_schema.columns where table_schema='public' and table_name='partidos' and column_name='foto_url'))
+  ('28_foto_partido',    'foto del partido',            exists (select 1 from information_schema.columns where table_schema='public' and table_name='partidos' and column_name='foto_url')),
+  ('29_cartas',          'cartas en Supabase',          to_regclass('public.cartas_jugador') is not null and to_regprocedure('public.recalcular_cartas()') is not null)
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;

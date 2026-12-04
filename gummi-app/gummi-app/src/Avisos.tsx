@@ -45,7 +45,7 @@ export default function Avisos({ onIr, onCambio }: { onIr: (destino: string | nu
       {lista.map((n) => (
         <div key={n.id} className={'card clic ' + (n.leida ? '' : ' unread')} onClick={() => abrir(n)}>
           <div className="row nowrap arriba">
-            <span className="aviso-ic">{n.destino === 'votar' ? '🗳️' : n.destino === 'logros' ? '🏅' : '⚽'}</span>
+            <span className="aviso-ic">{n.destino === 'votar' ? '🗳️' : n.destino === 'logros' ? '🏅' : n.destino === 'sobre' ? '🎁' : '⚽'}</span>
             <span className="f1 min0">
               <b>{n.titulo}</b>
               {n.cuerpo && <div className="mut">{n.cuerpo}</div>}

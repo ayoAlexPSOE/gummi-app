@@ -23,6 +23,7 @@ export type DatosCartas = {
   jugoInvierno: boolean
   jugoVerano: boolean
   cartas?: number // cartas conseguidas (sin contar la de Coleccionista)
+  tengo?: Set<string> // cartas que Supabase dice que tiene (script 29); si no hay, se calcula aquí
 }
 
 export type DefCarta = {
@@ -89,7 +90,11 @@ export const CARTAS: DefCarta[] = [
 ]
 
 export const carta = (id?: string | null) => CARTAS.find((c) => c.id === id)
-export const conseguida = (c: DefCarta, d: DatosCartas) => { const [a, b] = c.progreso(d); return a >= b }
+export const conseguida = (c: DefCarta, d: DatosCartas) => {
+  if (d.tengo) return d.tengo.has(c.id)
+  const [a, b] = c.progreso(d)
+  return a >= b
+}
 
 // Carta base que te toca por media (la más alta de la escalera que alcanzas)
 export const basePorMedia = (m: number | null | undefined) => {
@@ -102,7 +107,18 @@ export const basePorMedia = (m: number | null | undefined) => {
 // Carta elegida (de momento se guarda en este móvil; en la versión final irá a Supabase)
 const CLAVE = 'gummi-carta-'
 export const cartaElegida = (id: string): string | null => { try { return localStorage.getItem(CLAVE + id) } catch { return null } }
-export const elegirCarta = (id: string, c: string) => { try { localStorage.setItem(CLAVE + id, c) } catch { /* sin almacenamiento */ } }
+export const elegirCarta = (id: string, c: string) => {
+  try { localStorage.setItem(CLAVE + id, c) } catch { /* sin almacenamiento */ }
+  // Si ya está el script 29, se guarda en Supabase para que la vean todos
+  supabase.rpc('equipar_carta', { p_carta: c }).then(() => {}, () => {})
+}
+
+// Cartas de un jugador guardadas en Supabase (script 29). null si el script no está.
+export async function cartasServidor(jugador: string): Promise<{ id: string; abierta: boolean }[] | null> {
+  const r = await supabase.from('cartas_jugador').select('carta_id,abierta').eq('jugador_id', jugador)
+  if (r.error) return null
+  return (r.data || []).map((x: any) => ({ id: x.carta_id, abierta: x.abierta }))
+}
 
 // Todo lo necesario para saber qué cartas tiene un jugador
 // Ganador(es) del MVP de un partido cerrado (se guarda en memoria: no cambia)
@@ -153,7 +169,8 @@ export async function datosCartas(jugador: string, stats: any, media: number | n
   for (const f of fechas) if (mes(f) === 12) porDic.set(f.getFullYear(), (porDic.get(f.getFullYear()) || 0) + 1)
 
   // MVP de cada partido ya cerrado (el o los más votados), para Halloween y Jugador del mes
-  const cerrados = await supabase.from('partidos').select('id,fecha,votacion_hasta').in('estado', ['jugado', 'cerrado'])
+  const srv = await cartasServidor(jugador)
+  const cerrados = srv ? { data: [] as any[] } : await supabase.from('partidos').select('id,fecha,votacion_hasta').in('estado', ['jugado', 'cerrado'])
     .not('votacion_hasta', 'is', null).lt('votacion_hasta', new Date().toISOString()).order('fecha', { ascending: false }).limit(150)
   const lc = cerrados.data || []
   const ganadores = await Promise.all(lc.map((x: any) => mvpDe(x.id)))
@@ -184,6 +201,7 @@ export async function datosCartas(jugador: string, stats: any, media: number | n
     jugoInvierno: fechas.some((f) => mes(f) === 1 || mes(f) === 2),
     jugoVerano: fechas.some((f) => mes(f) === 7 || mes(f) === 8),
   }
+  if (srv) d.tengo = new Set(srv.map((x) => x.id))
   d.cartas = CARTAS.filter((c) => c.id !== 'coleccionista' && conseguida(c, d)).length
   return d
 }
