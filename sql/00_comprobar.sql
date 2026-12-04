@@ -32,7 +32,8 @@ with c(script, que, ok) as (values
   ('27_entrenador',      'rol de entrenador',           to_regclass('public.entrenadores_partido') is not null and to_regprocedure('public.marcar_entrenador(uuid,boolean)') is not null),
   ('28_foto_partido',    'foto del partido',            exists (select 1 from information_schema.columns where table_schema='public' and table_name='partidos' and column_name='foto_url')),
   ('29_cartas',          'cartas en Supabase',          to_regclass('public.cartas_jugador') is not null and to_regprocedure('public.recalcular_cartas()') is not null),
-  ('30_lanzar_cartas',   'medias públicas',             to_regprocedure('public.medias_publicas()') is not null)
+  ('30_lanzar_cartas',   'medias públicas',             to_regprocedure('public.medias_publicas()') is not null),
+  ('31_cartas_bajas',    'cartas de medias bajas',      (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) like '%cuero%')
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;
