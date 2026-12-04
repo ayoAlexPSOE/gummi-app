@@ -56,7 +56,6 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
         )}
       </span>
       <span className="carta-nombre" style={tamNombre(nombre)}>{nombre}</span>
-      <span className="carta-linea" />
       <span className="carta-pie">{(() => { const d = defCarta(tipo); return d ? (d.emoji ? d.emoji + ' ' : '') + d.nombre.toUpperCase() : 'SIN MEDIA' })()}</span>
     </button>
   )
