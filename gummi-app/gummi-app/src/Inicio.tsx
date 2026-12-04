@@ -19,7 +19,7 @@ function cuenta(hasta: number) {
   return { d: Math.floor(m / 1440), h: Math.floor((m % 1440) / 60), m: m % 60 }
 }
 
-export default function Inicio({ yo, onPartido, onVotar }: { yo: any; onPartido: (id: number) => void; onVotar: () => void }) {
+export default function Inicio({ yo, onPartido, onVotar, sobres = 0, onAbrirSobre }: { yo: any; onPartido: (id: number) => void; onVotar: () => void; sobres?: number; onAbrirSobre?: () => void }) {
   const [d, setD] = useState<any>(null)
   const [, setTick] = useState(0)
   const [bannerAvisos, setBannerAvisos] = useState(() => { try { return localStorage.getItem('gummi-banner-avisos') !== 'no' } catch { return true } })
@@ -92,6 +92,16 @@ export default function Inicio({ yo, onPartido, onVotar }: { yo: any; onPartido:
   return (
     <div className="inicio">
     <div className="inicio-izq">
+      {sobres > 0 && onAbrirSobre && (
+        <button className="card aviso-sobre" onClick={onAbrirSobre}>
+          <span className="aviso-sobre-ico">🎁</span>
+          <span className="f1 min0">
+            <b>{sobres === 1 ? '¡Has desbloqueado una carta nueva!' : `¡Has desbloqueado ${sobres} cartas nuevas!`}</b>
+            <span className="mut">Abre el sobre para verla{sobres === 1 ? '' : 's'}</span>
+          </span>
+          <span className="aviso-sobre-btn">Abrir</span>
+        </button>
+      )}
       {prox ? (() => {
         const mia = d.conv.find((c: any) => c.partido_id === prox.id && c.jugador_id === yo.id)
         const { titulares, reservas } = convocados(d.conv, prox.id, d.cfg?.plazas ?? PLAZAS_DEFECTO)

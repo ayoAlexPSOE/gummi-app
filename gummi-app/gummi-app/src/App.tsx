@@ -15,6 +15,10 @@ import Avatar from './Avatar'
 import { Cargando, useAtras } from './movil'
 import { GuiaInstalar, refrescarSuscripcion } from './push'
 import { BETA } from './version'
+import { sobresPendientes, marcarAbierto } from './sobres'
+import SobreCarta from './SobreCarta'
+import { elegirCarta } from './cartas'
+import { medias as cargarMedias } from './datos'
 import { FIRMA } from './version'
 import logo from './logo.webp'
 import logoCab from './logo-cab.webp'
@@ -77,6 +81,25 @@ export default function App() {
   const [irPartido, setIrPartido] = useState<number | null>(null)
   const [vistaRanking, setVistaRanking] = useState('tabla')
   const [vuelta, setVuelta] = useState(0) // al cambiar, la pantalla actual se recarga
+  // Beta: sobres de cartas sin abrir (aviso en Inicio y punto rojo en tu foto)
+  const [sobres, setSobres] = useState<string[]>([])
+  const [abriendo, setAbriendo] = useState<string | null>(null)
+  const [miMedia, setMiMedia] = useState<number | null>(null)
+  useEffect(() => {
+    if (!BETA || !yo || yo.rol !== 'admin') return
+    sobresPendientes(yo).then(setSobres).catch(() => setSobres([]))
+    cargarMedias().then((r) => setMiMedia(r.data?.[yo.id] ?? null))
+  }, [yo?.id, tab])
+  const cerrarSobre = (equipar: boolean) => {
+    if (!abriendo || !yo) return
+    marcarAbierto(yo.id, abriendo)
+    if (equipar) elegirCarta(yo.id, abriendo)
+    const resto = sobres.filter((x) => x !== abriendo)
+    setSobres(resto)
+    setAbriendo(resto[0] || null)
+    if (equipar) setVuelta((v) => v + 1)
+  }
+
   const refrescar = () => { invalidar(); setVuelta((v) => v + 1) }
   const setVistaJugador = (v: boolean) => {
     try { localStorage.setItem('gummi-vista-jugador', v ? '1' : '0') } catch { /* sin almacenamiento */ }
@@ -236,12 +259,14 @@ export default function App() {
 
   return (
     <div className="app">
+      {abriendo && <SobreCarta key={abriendo} yo={yo} nota={miMedia} id={abriendo} onPoner={() => cerrarSobre(true)} onCerrar={() => cerrarSobre(false)} />}
       {BETA && <div className="beta-banda">🧪 BETA · versión de pruebas</div>}
       <header>
         <b className="brand" onClick={() => irTab('inicio')}><img className="brand-logo" src={logoCab} alt="Gummi" /></b>
         <span className="quien clic" onClick={() => irTab('perfil')}>
           <b>{yo?.apodo || yo?.nombre}{yo?.rol === 'admin' ? ' · admin' : ''}</b>
           <Avatar p={yo} size={32} />
+          {sobres.length > 0 && <span className="punto-sobre" aria-label={`${sobres.length} sobres sin abrir`} />}
         </span>
         <button className="bell" onClick={() => irTab('avisos')} aria-label={sinLeer > 0 ? `Avisos (${sinLeer} sin leer)` : 'Avisos'}>
           🔔{sinLeer > 0 && <span className="badge">{sinLeer}</span>}
@@ -258,7 +283,7 @@ export default function App() {
       )}
       <main key={tab + ':' + vuelta} className="vista">
         {!yo ? <Cargando texto="Cargando perfil…" />
-          : tab === 'inicio' ? <Inicio yo={yo} onPartido={(id) => irA('partido', id)} onVotar={() => irTab('votar')} />
+          : tab === 'inicio' ? <Inicio yo={yo} onPartido={(id) => irA('partido', id)} onVotar={() => irTab('votar')} sobres={sobres.length} onAbrirSobre={() => setAbriendo(sobres[0])} />
           : tab === 'partidos' ? <Partidos yo={yo} abrirInicial={irPartido} onUsado={() => setIrPartido(null)} />
           : tab === 'perfil' ? <Perfil yo={yo} onGuardado={cargarYo} onAdmin={() => irTab('admin')} onVistaJugador={esAdminReal && !vistaJugador ? () => setVistaJugador(true) : undefined} />
           : tab === 'admin' && yo.rol === 'admin' ? <Admin yo={yo} onBack={() => irTab('perfil')} onPartido={(id) => irA('partido', id)} onTab={irTab} />

@@ -72,17 +72,6 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
   const [busy, setBusy] = useState(false)
   const [stats, setStats] = useState<any>(null)
   useEffect(() => { if (BETA && stats && miMedia !== undefined) datosCartas(yo.id, stats, miMedia).then(setDc) }, [stats, miMedia, yo.id])
-  // Comparar las cartas conseguidas con las que ya se vieron en este móvil: las nuevas salen en sobre.
-  // La primera vez solo se apuntan (para no abrir 15 sobres de golpe).
-  useEffect(() => {
-    if (!dc) return
-    const ahora = CARTAS.filter((c) => conseguida(c, dc)).map((c) => c.id)
-    const clave = 'gummi-cartas-vistas-' + yo.id
-    let vistas: string[] | null = null
-    try { vistas = JSON.parse(localStorage.getItem(clave) || 'null') } catch { /* nada */ }
-    if (vistas) { const nuevas = ahora.filter((x) => !vistas!.includes(x)); if (nuevas.length) setSobres(nuevas) }
-    try { localStorage.setItem(clave, JSON.stringify(ahora)) } catch { /* nada */ }
-  }, [dc, yo.id])
   // La carta que llevas: la elegida si sigue conseguida; si no, la base que te toca por media
   const elegidaOk = miCarta && dc && defCarta(miCarta) && conseguida(defCarta(miCarta)!, dc) ? miCarta : null
   const cartaPuesta = elegidaOk || (basePorMedia(miMedia) === 'sin' ? null : basePorMedia(miMedia))
@@ -256,7 +245,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
 
       {sobres.length > 0 && (
         <SobreCarta key={sobres[0]} yo={yo} nota={miMedia ?? null} id={sobres[0]}
-          onPoner={() => { elegirCarta(yo.id, sobres[0]); setMiCarta(sobres[0]); setSobres((s) => s.slice(1)) }}
+          onPoner={() => { if (dc && conseguida(defCarta(sobres[0])!, dc)) { elegirCarta(yo.id, sobres[0]); setMiCarta(sobres[0]) } setSobres((s) => s.slice(1)) }}
           onCerrar={() => setSobres((s) => s.slice(1))} />
       )}
       {BETA && miMedia !== undefined && (
