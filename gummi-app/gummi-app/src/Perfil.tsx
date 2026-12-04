@@ -6,7 +6,8 @@ import Numero from './Numero'
 import Avatar from './Avatar'
 import Carta from './Carta'
 import MisCartas from './MisCartas'
-import { DatosCartas, datosCartas, cartaElegida, elegirCarta, basePorMedia, carta as defCarta, conseguida } from './cartas'
+import SobreCarta from './SobreCarta'
+import { CARTAS, DatosCartas, datosCartas, cartaElegida, elegirCarta, basePorMedia, carta as defCarta, conseguida } from './cartas'
 import { BETA } from './version'
 import { medias as cargarMedias } from './datos'
 import Ficha from './Ficha'
@@ -58,6 +59,8 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
   const [miMedia, setMiMedia] = useState<number | null | undefined>(undefined)
   useEffect(() => { if (BETA) cargarMedias().then((r) => setMiMedia(r.data[yo.id] ?? null)) }, [yo.id])
   const [dc, setDc] = useState<DatosCartas | null>(null)
+  // Cartas nuevas por enseñar con la animación del sobre (una detrás de otra)
+  const [sobres, setSobres] = useState<string[]>([])
   const [miCarta, setMiCarta] = useState<string | null>(() => (BETA ? cartaElegida(yo.id) : null))
   const extras = yo.foto_url !== undefined // false si aún no se ha ejecutado 11_perfil.sql
   // Un solo nombre: el que ven todos (se guarda en nombre y apodo; el usuario de login no se toca)
@@ -69,6 +72,17 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
   const [busy, setBusy] = useState(false)
   const [stats, setStats] = useState<any>(null)
   useEffect(() => { if (BETA && stats && miMedia !== undefined) datosCartas(yo.id, stats, miMedia).then(setDc) }, [stats, miMedia, yo.id])
+  // Comparar las cartas conseguidas con las que ya se vieron en este móvil: las nuevas salen en sobre.
+  // La primera vez solo se apuntan (para no abrir 15 sobres de golpe).
+  useEffect(() => {
+    if (!dc) return
+    const ahora = CARTAS.filter((c) => conseguida(c, dc)).map((c) => c.id)
+    const clave = 'gummi-cartas-vistas-' + yo.id
+    let vistas: string[] | null = null
+    try { vistas = JSON.parse(localStorage.getItem(clave) || 'null') } catch { /* nada */ }
+    if (vistas) { const nuevas = ahora.filter((x) => !vistas!.includes(x)); if (nuevas.length) setSobres(nuevas) }
+    try { localStorage.setItem(clave, JSON.stringify(ahora)) } catch { /* nada */ }
+  }, [dc, yo.id])
   // La carta que llevas: la elegida si sigue conseguida; si no, la base que te toca por media
   const elegidaOk = miCarta && dc && defCarta(miCarta) && conseguida(defCarta(miCarta)!, dc) ? miCarta : null
   const cartaPuesta = elegidaOk || (basePorMedia(miMedia) === 'sin' ? null : basePorMedia(miMedia))
@@ -240,10 +254,22 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
       )}
       <button className="sec w100 mt6" onClick={() => setFicha(true)}>Ver mi ficha completa ›</button>
 
+      {sobres.length > 0 && (
+        <SobreCarta key={sobres[0]} yo={yo} nota={miMedia ?? null} id={sobres[0]}
+          onPoner={() => { elegirCarta(yo.id, sobres[0]); setMiCarta(sobres[0]); setSobres((s) => s.slice(1)) }}
+          onCerrar={() => setSobres((s) => s.slice(1))} />
+      )}
       {BETA && miMedia !== undefined && (
         <>
           <h2>Mis cartas</h2>
           <MisCartas yo={yo} nota={miMedia} datos={dc} elegida={cartaPuesta || ''} onElegir={(id) => { elegirCarta(yo.id, id); setMiCarta(id) }} />
+          {dc && (
+            <button className="sec mini w100 mt10" onClick={() => {
+              // Para probar: abre un sobre con una carta al azar de las que tienes
+              const mias = CARTAS.filter((c) => conseguida(c, dc)).map((c) => c.id)
+              setSobres([mias[Math.floor(Math.random() * mias.length)]])
+            }}>🎁 Probar animación del sobre</button>
+          )}
         </>
       )}
 
