@@ -19,9 +19,9 @@ export default function MisCartas({ yo, nota, datos, elegida, onElegir }: { yo: 
               <Carta p={yo} nota={nota} skin={c.id} onClick={ok ? () => { vibra(); onElegir(c.id) } : undefined} />
               {!ok && <span className="mc-candado">🔒</span>}
               <div className="mc-nombre">{c.emoji ? c.emoji + ' ' : ''}{c.nombre}{elegida === c.id && <span className="mc-puesta">PUESTA</span>}</div>
+              <div className="mc-como">{c.como}</div>
               {!ok && (
                 <>
-                  <div className="mc-como">{c.como}</div>
                   {b > 1 && <div className="mc-barra"><i style={{ width: (100 * a) / b + '%' }} /></div>}
                   {b > 1 && <div className="mc-num">{c.etiqueta ? c.etiqueta(a) : `${a}/${b}`}</div>}
                 </>
