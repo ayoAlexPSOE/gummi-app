@@ -4,16 +4,20 @@ export const COLORES_CARTA: Record<string, [string, string]> = {
   anonuevo: ['#f10102', '#4d0203'],
   asistente: ['#006bb6', '#002138'],
   bronce: ['#ff9748', '#623a1c'],
+  carmesi: ['#e0b04a', '#5a0a0e'],
   cadenas: ['#6d8118', '#1f2507'],
   casaencantada: ['#ff611f', '#60260d'],
   champions: ['#000bc3', '#00033d'],
   coleccionista: ['#006993', '#011f2c'],
   colores: ['#ffc3b6', '#6a4e48'],
   conference: ['#028c40', '#012913'],
+  cristal: ['#46d6a0', '#2a1e7a'],
+  cuero: ['#b0704a', '#3a1d10'],
   doblete: ['#9d121f', '#2f060a'],
   elite: ['#f2d488', '#1c1606'],
   espiritu: ['#ff080f', '#620508'],
   europa: ['#b51b00', '#380800'],
+  fiesta: ['#e8436a', '#3a1a5e'],
   futuro: ['#5b0099', '#1b002e'],
   galactica: ['#46328b', '#140e29'],
   goleador: ['#ff7a18', '#4a0d05'],
@@ -43,7 +47,7 @@ export const COLORES_CARTA: Record<string, [string, string]> = {
 
 // Rareza para la animación: 1 normal, 2 especial, 3 legendaria
 const LEGENDARIAS = new Set(['icono', 'toty', 'trofeo', 'tormenta', 'champions', 'coleccionista', 'jugadormes', 'invicto', 'poker'])
-const NORMALES = new Set(['bronce', 'plata', 'rayo', 'oro', 'sangre', 'cadenas', 'neon', 'halloween', 'invierno', 'verano', 'navidad', 'anonuevo'])
+const NORMALES = new Set(['bronce', 'cuero', 'fiesta', 'cristal', 'carmesi', 'plata', 'rayo', 'oro', 'sangre', 'cadenas', 'neon', 'halloween', 'invierno', 'verano', 'navidad', 'anonuevo'])
 export const rareza = (id: string): 1 | 2 | 3 => (LEGENDARIAS.has(id) ? 3 : NORMALES.has(id) ? 1 : 2)
 
 // Sobres tematizados para las cartas de temporada

@@ -44,6 +44,10 @@ const hasta = (n: number, v: number): [number, number] => [Math.min(n, v), n]
 
 // Escalera por media: de la más sencilla a la más espectacular
 const ESCALERA: [string, string, number, string?, boolean?][] = [
+  ['cuero', 'Cuero', 35],
+  ['fiesta', 'Fiesta', 42],
+  ['cristal', 'Cristal', 48],
+  ['carmesi', 'Carmesí', 52],
   ['plata', 'Plata', 55, '', true],
   ['rayo', 'Rayo', 60, '', true],
   ['oro', 'Oro', 65, '', true],
