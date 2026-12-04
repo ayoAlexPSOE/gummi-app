@@ -3,9 +3,8 @@ import { supabase } from './supabase'
 import Media from './Media'
 import Carta from './Carta'
 import { cartaElegida } from './cartas'
-import { BETA } from './version'
 import { aviso, confirmar } from './dialogos'
-import { invalidar, perfilesActivos } from './datos'
+import { invalidar, perfilesActivos, medias } from './datos'
 import Ficha from './Ficha'
 import Avatar from './Avatar'
 import OnceIdeal from './OnceIdeal'
@@ -26,7 +25,7 @@ export default function Jugadores({ yo }: { yo: any }) {
   const [vincId, setVincId] = useState<string | null>(null)
   const [vincCuenta, setVincCuenta] = useState('')
   const [abierto, setAbierto] = useState<string | null>(null)
-  const [verCartas, setVerCartas] = useState(BETA)
+  const [verCartas, setVerCartas] = useState(true)
   useAtras(ficha !== null, () => setFicha(null))
 
   // Entrenador: tiene cuenta pero no juega ni vota, salvo en los partidos en los que le metas
@@ -45,6 +44,13 @@ export default function Jugadores({ yo }: { yo: any }) {
     const { data } = await perfilesActivos()
     // Los entrenadores van al final
     setLista([...(data || [])].sort((a, b) => Number(!!a.es_entrenador) - Number(!!b.es_entrenador)))
+    if (!admin) {
+      // Jugadores: las medias públicas, para las cartas
+      const md = await medias()
+      const m: Record<string, any> = {}
+      for (const [k, v] of Object.entries(md.data || {})) m[k] = { nota: v }
+      setNotas(m)
+    }
     if (admin) {
       const n = await supabase.rpc('notas_jugadores')
       if (!n.error) {
@@ -114,8 +120,8 @@ export default function Jugadores({ yo }: { yo: any }) {
     <>
       <OnceIdeal perfiles={lista} onFicha={(id) => setFicha(id)} />
       <h2>Plantilla ({lista.length})</h2>
-      {admin && <p className="mut">Las medias (0-99) solo las ves tú y el generador de equipos. A los externos y a quien aún no tenga votos les pones tu nota a mano (del 0 al 10, en ⋯).</p>}
-      {BETA && (
+      {admin && <p className="mut">Las medias (0-99) las ve todo el mundo en las cartas; los votos solo tú. A los externos y a quien aún no tenga votos les pones tu nota a mano (del 0 al 10, en ⋯).</p>}
+      {(
         <div className="grid2 mb10">
           <button className={'sec mini' + (verCartas ? ' on2' : '')} onClick={() => setVerCartas(true)}>🃏 Cartas</button>
           <button className={'sec mini' + (!verCartas ? ' on2' : '')} onClick={() => setVerCartas(false)}>☰ Lista</button>

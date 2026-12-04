@@ -8,7 +8,6 @@ import Carta from './Carta'
 import MisCartas from './MisCartas'
 import SobreCarta from './SobreCarta'
 import { CARTAS, DatosCartas, datosCartas, cartaElegida, elegirCarta, basePorMedia, carta as defCarta, conseguida } from './cartas'
-import { BETA } from './version'
 import { medias as cargarMedias } from './datos'
 import Ficha from './Ficha'
 import { useAtras, vibra } from './movil'
@@ -57,11 +56,11 @@ export async function prepararFoto(file: File): Promise<{ blob: Blob; ext: 'png'
 export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo: any; onGuardado: () => void; onAdmin?: () => void; onVistaJugador?: () => void }) {
   // Beta: tu carta (la media solo la tiene el admin por ahora)
   const [miMedia, setMiMedia] = useState<number | null | undefined>(undefined)
-  useEffect(() => { if (BETA) cargarMedias().then((r) => setMiMedia(r.data[yo.id] ?? null)) }, [yo.id])
+  useEffect(() => { if (!yo.es_entrenador) cargarMedias().then((r) => setMiMedia(r.data[yo.id] ?? null)) }, [yo.id])
   const [dc, setDc] = useState<DatosCartas | null>(null)
   // Cartas nuevas por enseñar con la animación del sobre (una detrás de otra)
   const [sobres, setSobres] = useState<string[]>([])
-  const [miCarta, setMiCarta] = useState<string | null>(() => (BETA ? yo.carta || cartaElegida(yo.id) : null))
+  const [miCarta, setMiCarta] = useState<string | null>(() => yo.carta || cartaElegida(yo.id))
   const extras = yo.foto_url !== undefined // false si aún no se ha ejecutado 11_perfil.sql
   // Un solo nombre: el que ven todos (se guarda en nombre y apodo; el usuario de login no se toca)
   const [nombre, setNombre] = useState(yo.apodo || yo.nombre || '')
@@ -71,7 +70,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
   const [pierna, setPierna] = useState<string>(yo.pierna || '')
   const [busy, setBusy] = useState(false)
   const [stats, setStats] = useState<any>(null)
-  useEffect(() => { if (BETA && stats && miMedia !== undefined) datosCartas(yo.id, stats, miMedia).then(setDc) }, [stats, miMedia, yo.id])
+  useEffect(() => { if (stats && miMedia !== undefined) datosCartas(yo.id, stats, miMedia).then(setDc) }, [stats, miMedia, yo.id])
   // La carta que llevas: la elegida si sigue conseguida; si no, la base que te toca por media
   const elegidaOk = miCarta && dc && defCarta(miCarta) && conseguida(defCarta(miCarta)!, dc) ? miCarta : null
   const cartaPuesta = elegidaOk || (basePorMedia(miMedia) === 'sin' ? null : basePorMedia(miMedia))
@@ -172,7 +171,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
     <>
 
       <div className="perfil-cab">
-        {BETA && miMedia !== undefined ? <Carta p={yo} nota={miMedia} skin={cartaPuesta} /> : <Avatar p={yo} size={96} />}
+        {miMedia !== undefined ? <Carta p={yo} nota={miMedia} skin={cartaPuesta} /> : <Avatar p={yo} size={96} />}
         <div className="f1 min0">
           <div className="perfil-nombre">{yo.apodo || yo.nombre}</div>
                     <div className="row mt6">
@@ -204,7 +203,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={subirFoto} />
         </div>
       )}
-      {extras && BETA && (
+      {extras && (
         <p className="mut fs12" style={{ marginTop: -4 }}>
           💡 Para salir perfecto en tu carta, sube una foto <b>sin fondo</b>. En iPhone: abre la foto, mantén el dedo sobre ti, <i>Compartir › Guardar imagen</i> y sube esa. En Android, la galería o Google Fotos también te dejan recortar a la persona. Si no, la app lo intenta sola.
         </p>
@@ -248,16 +247,9 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
           onPoner={() => { if (dc && conseguida(defCarta(sobres[0])!, dc)) { elegirCarta(yo.id, sobres[0]); setMiCarta(sobres[0]) } setSobres((s) => s.slice(1)) }}
           onCerrar={() => setSobres((s) => s.slice(1))} />
       )}
-      {BETA && miMedia !== undefined && (
+      {miMedia !== undefined && (
         <>
           <h2>Mis cartas</h2>
-          {dc && (
-            <button className="sec mini w100 mb10" onClick={() => {
-              // Para probar: abre un sobre con una carta al azar de todo el catálogo (para ver las rarezas)
-              const todas = CARTAS.map((c) => c.id)
-              setSobres([todas[Math.floor(Math.random() * todas.length)]])
-            }}>🎁 Probar animación del sobre</button>
-          )}
           <MisCartas yo={yo} nota={miMedia} datos={dc} elegida={cartaPuesta || ''} onElegir={(id) => { elegirCarta(yo.id, id); setMiCarta(id) }} />
 
         </>

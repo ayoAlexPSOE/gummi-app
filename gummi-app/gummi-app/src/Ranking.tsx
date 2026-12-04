@@ -6,7 +6,6 @@ import Logros from './Logros'
 import Avatar from './Avatar'
 import Carta from './Carta'
 import { cartaElegida } from './cartas'
-import { BETA } from './version'
 import { medias as cargarMedias } from './datos'
 import { Cargando, useAtras } from './movil'
 
@@ -83,9 +82,9 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
   const [cat, setCat] = useState('goles')
   const [ficha, setFicha] = useState<string | null>(null)
   const [fallo, setFallo] = useState<string | false>(false)
-  // Beta: cartas pequeñas con la media (solo el admin tiene medias)
+  // Cartas pequeñas con la media en vez de la foto
   const [med, setMed] = useState<Record<string, number> | null>(null)
-  useEffect(() => { if (BETA && yo.rol === 'admin') cargarMedias().then((r) => setMed(r.data)) }, [])
+  useEffect(() => { cargarMedias().then((r) => setMed(r.data)) }, [])
   const [temporadas, setTemporadas] = useState<any[]>([])
   const [sel, setSel] = useState('') // id de temporada o 'todas'
   useAtras(ficha !== null, () => setFicha(null))

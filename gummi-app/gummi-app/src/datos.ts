@@ -40,10 +40,12 @@ export const ranking = (temporada?: number | null) =>
     return { data: r.data || [], error: r.error }
   })
 
-// Medias de todos (id del jugador -> media 0-99). Solo devuelve datos al admin.
+// Medias de todos (id del jugador -> media 0-99), para las cartas.
 export const medias = () =>
   guardado<Record<string, number>>('medias', async () => {
-    const r = await supabase.rpc('notas_jugadores')
+    // Medias públicas (script 30); si no está, las del admin
+    let r: any = await supabase.rpc('medias_publicas')
+    if (r.error) r = await supabase.rpc('notas_jugadores')
     const m: Record<string, number> = {}
     for (const x of r.data || []) if (x.nota != null) m[x.jugador_id] = Number(x.nota)
     return { data: m, error: null }

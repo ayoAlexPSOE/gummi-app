@@ -81,12 +81,12 @@ export default function App() {
   const [irPartido, setIrPartido] = useState<number | null>(null)
   const [vistaRanking, setVistaRanking] = useState('tabla')
   const [vuelta, setVuelta] = useState(0) // al cambiar, la pantalla actual se recarga
-  // Beta: sobres de cartas sin abrir (aviso en Inicio y punto rojo en tu foto)
+  // Sobres de cartas sin abrir (aviso en Inicio y punto rojo en tu foto)
   const [sobres, setSobres] = useState<string[]>([])
   const [abriendo, setAbriendo] = useState<string | null>(null)
   const [miMedia, setMiMedia] = useState<number | null>(null)
   useEffect(() => {
-    if (!BETA || !yo || yo.rol !== 'admin') return
+    if (!yo || yo.es_entrenador) return
     sobresPendientes(yo).then(setSobres).catch(() => setSobres([]))
     cargarMedias().then((r) => setMiMedia(r.data?.[yo.id] ?? null))
   }, [yo?.id, tab])
