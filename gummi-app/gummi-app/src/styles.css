@@ -27,7 +27,7 @@ body {
   font-family:Inter,system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased;
 }
 
-/* ---------- Fondo: estrellas de cristal (fijo) ---------- */
+/* ---------- Fondo: balones de estrellas (fijo) ---------- */
 /* (fondo quieto a propósito: moverlo obligaría a recalcular el desenfoque de todas las tarjetas en cada fotograma) */
 body::before { content:''; position:fixed; inset:0; z-index:-2; pointer-events:none;
   background:url('./estrellas.svg') center / cover no-repeat; }
