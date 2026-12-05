@@ -8,6 +8,7 @@ const FONDOS = [
   ['cesped', 'Césped'],
   ['aurora', 'Aurora'],
   ['carbono', 'Carbono'],
+  ['pro', 'Diseño Pro'],
 ] as const
 const CLAVE = 'gummi-fondo-beta'
 

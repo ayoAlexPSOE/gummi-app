@@ -946,3 +946,53 @@ html[data-fondo=carbono] body::before { background:
   repeating-linear-gradient(45deg, #ffffff06 0 2px, #0000 2px 6px),
   repeating-linear-gradient(-45deg, #00000040 0 2px, #0000 2px 6px),
   #0a0b0f; }
+
+/* =====================================================================
+   DISEÑO PRO (solo beta): grafito sólido, un único acento verde,
+   sin cristal, sin brillos ni degradados. Más sobrio, tipo app deportiva.
+   ===================================================================== */
+html[data-fondo=pro] {
+  --bg:#0b0d12; --cab1:#0b0d12f2; --cab2:#0b0d12e6;
+  --card:#14171e; --card2:#1a1e27; --line:#ffffff12; --line2:#3ee08f40;
+  --txt:#eef1f6; --mut:#8a93a6; --acc:#3ee08f; --acc-t:#04140b; --acc2:#f5c451;
+  --grad:linear-gradient(#3ee08f,#3ee08f);
+  --cristal:#14171e; --sombra:0 1px 0 #ffffff08 inset, 0 8px 24px -16px #000;
+  --r:14px;
+}
+html[data-fondo=pro] body::before { background:radial-gradient(100% 40% at 50% -10%, #1b2230 0%, #0b0d1200 70%), #0b0d12; }
+html[data-fondo=pro] header { backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+html[data-fondo=pro] .card, html[data-fondo=pro] .tile, html[data-fondo=pro] .jug, html[data-fondo=pro] .once,
+html[data-fondo=pro] .perfil-cab, html[data-fondo=pro] .logro, html[data-fondo=pro] .bienv-card {
+  background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:var(--sombra); }
+html[data-fondo=pro] .perfil-cab .avatar { box-shadow:0 0 0 3px var(--bg), 0 0 0 4px var(--acc); }
+/* menú inferior: barra plana */
+html[data-fondo=pro] nav { background:#12151cf5; border-color:var(--line); box-shadow:0 10px 30px -12px #000; }
+html[data-fondo=pro] nav button.on { background:#3ee08f14; box-shadow:none; color:var(--acc); }
+html[data-fondo=pro] nav button.on .ic { filter:none; transform:translateY(-1px) scale(1.08); }
+html[data-fondo=pro] nav button.on::after { box-shadow:none; }
+/* títulos: limpios */
+html[data-fondo=pro] h2 { font-size:15px; letter-spacing:1.2px; color:var(--mut); font-weight:700; margin-top:24px; }
+html[data-fondo=pro] h2::before { width:3px; height:14px; transform:none; box-shadow:none; border-radius:2px; }
+html[data-fondo=pro] h2::after { background:var(--line); }
+/* botones: sólidos, sin resplandor */
+html[data-fondo=pro] button { box-shadow:none; font-weight:700; }
+html[data-fondo=pro] button.sec { background:#ffffff08; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; }
+html[data-fondo=pro] button.on2, html[data-fondo=pro] button.sec.on2 { background:var(--acc); color:var(--acc-t); border-color:transparent; box-shadow:none; }
+html[data-fondo=pro] button.grande.sel { box-shadow:0 0 0 2px var(--acc) inset; }
+html[data-fondo=pro] input, html[data-fondo=pro] select { background:#0f1218; }
+html[data-fondo=pro] input:focus, html[data-fondo=pro] select:focus { box-shadow:0 0 0 3px #3ee08f26; }
+/* inicio: tarjeta del próximo partido sin borde giratorio */
+html[data-fondo=pro] .hero { box-shadow:var(--sombra); border:1px solid var(--line); }
+html[data-fondo=pro] .hero::before { display:none; }
+html[data-fondo=pro] .hero::after { inset:0; border-radius:inherit; background:linear-gradient(180deg,#171b24,#12151c); }
+html[data-fondo=pro] .hero-h { background:none; color:var(--acc); animation:none; }
+html[data-fondo=pro] .hero .tile { background:#0b0d12; box-shadow:none; }
+html[data-fondo=pro] .aviso { background:#3ee08f0f; border-color:#3ee08f33; }
+html[data-fondo=pro] .card.alerta { background:#f5c4510d; border-color:#f5c45140; }
+html[data-fondo=pro] .card.alerta::before { display:none; }
+html[data-fondo=pro] .card.hecho { background:#3ee08f0d; }
+html[data-fondo=pro] .toast { box-shadow:0 8px 24px -8px #000; }
+html[data-fondo=pro] .avatar { border-color:#ffffff1a; }
+html[data-fondo=pro] .aviso-sobre-btn, html[data-fondo=pro] .mc-barra i, html[data-fondo=pro] .mvp-barra-fondo span { background:var(--acc); color:var(--acc-t); }
+html[data-fondo=pro] .mc-puesta { background:var(--acc); }
+html[data-fondo=pro] .nota-chips button.nc.on { box-shadow:none; }
