@@ -908,3 +908,41 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 /* Nombre siempre en la misma franja y centrado en vertical, sea de una o de dos líneas */
 .carta .carta-nombre { top:58%; height:14%; display:flex; align-items:center; justify-content:center; white-space:normal; line-height:1; }
 .carta .carta-nombre > span { display:block; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* ---------- Fondos de prueba (solo beta: los activa BandaBeta) ---------- */
+html[data-fondo] header { background:linear-gradient(var(--cab1),var(--cab2)); }
+html[data-fondo] body::after { background:none; }
+
+/* Estadio de noche: focos desde arriba y líneas del campo abajo */
+html[data-fondo=estadio] { --bg:#05140f; --cab1:#05140feb; --cab2:#05140fb3; }
+html[data-fondo=estadio] body::before { background:
+  radial-gradient(60% 45% at 8% -5%, #e8fff455 0%, #e8fff400 70%),
+  radial-gradient(60% 45% at 92% -5%, #e8fff455 0%, #e8fff400 70%),
+  radial-gradient(90% 50% at 50% 110%, #1f7a4a99 0%, #1f7a4a00 70%),
+  repeating-linear-gradient(180deg, #0d3a2600 0 70px, #0d3a2659 70px 140px),
+  linear-gradient(180deg, #030b14 0%, #06231a 55%, #0b3a26 100%); }
+html[data-fondo=estadio] body::after { background:
+  radial-gradient(circle at 50% 100%, #0000 0 22vw, #ffffff22 22vw calc(22vw + 2px), #0000 calc(22vw + 2px)),
+  linear-gradient(#0000 calc(100% - 1px), #ffffff22 0) bottom / 100% 100% no-repeat; }
+
+/* Césped: franjas de segado, oscuro y con viñeta */
+html[data-fondo=cesped] { --bg:#062012; --cab1:#062012eb; --cab2:#062012b3; }
+html[data-fondo=cesped] body::before { background:
+  radial-gradient(130% 80% at 50% 30%, #0000 0%, #020a06cc 100%),
+  repeating-linear-gradient(90deg, #0f4a27 0 12.5vw, #0b3d20 12.5vw 25vw); }
+
+/* Aurora: manchas de color suaves sobre azul muy oscuro */
+html[data-fondo=aurora] { --bg:#060818; --cab1:#060818eb; --cab2:#060818b3; }
+html[data-fondo=aurora] body::before { background:
+  radial-gradient(50% 35% at 15% 10%, #3ddcff59 0%, #3ddcff00 100%),
+  radial-gradient(45% 35% at 90% 30%, #ff6fe04d 0%, #ff6fe000 100%),
+  radial-gradient(60% 40% at 40% 85%, #7b6bff59 0%, #7b6bff00 100%),
+  #060818; filter:blur(10px); inset:-20px; }
+
+/* Carbono: negro mate con trama fina */
+html[data-fondo=carbono] { --bg:#0a0b0f; --cab1:#0a0b0fef; --cab2:#0a0b0fc0; }
+html[data-fondo=carbono] body::before { background:
+  radial-gradient(90% 60% at 50% 0%, #2a3350 0%, #2a335000 70%),
+  repeating-linear-gradient(45deg, #ffffff06 0 2px, #0000 2px 6px),
+  repeating-linear-gradient(-45deg, #00000040 0 2px, #0000 2px 6px),
+  #0a0b0f; }

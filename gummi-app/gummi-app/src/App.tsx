@@ -15,6 +15,7 @@ import Avatar from './Avatar'
 import { Cargando, useAtras } from './movil'
 import { GuiaInstalar, refrescarSuscripcion } from './push'
 import { BETA } from './version'
+import BandaBeta from './BandaBeta'
 import { sobresPendientes, marcarAbierto } from './sobres'
 import SobreCarta from './SobreCarta'
 import { elegirCarta } from './cartas'
@@ -261,7 +262,7 @@ export default function App() {
   return (
     <div className="app">
       {abriendo && <SobreCarta key={abriendo} yo={yo} nota={miMedia} id={abriendo} onPoner={() => cerrarSobre(true)} onCerrar={() => cerrarSobre(false)} />}
-      {BETA && <div className="beta-banda">🧪 BETA · versión de pruebas</div>}
+      {BETA && <BandaBeta />}
       <header>
         <b className="brand" onClick={() => irTab('inicio')}><img className="brand-logo" src={logoCab} alt="Gummi" /></b>
         <span className="quien clic" onClick={() => irTab('perfil')}>
