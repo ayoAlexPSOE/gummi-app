@@ -1,36 +1,41 @@
-// Banda de la beta: tocándola se cambia el fondo de la app para probar diseños.
+// Banda de la beta: toca la IZQUIERDA para cambiar el color del neón y la DERECHA para cambiar el brillo.
 // Solo existe en la beta; se guarda en este móvil (localStorage).
 import { useEffect, useState } from 'react'
 
-const FONDOS = [
-  ['estrellas', 'Azul neón'],
-  ['azul-suave', 'Azul suave'],
-  ['oro', 'Oro neón'],
-  ['oro-suave', 'Oro suave'],
-  ['morado', 'Morado neón'],
-  ['morado-suave', 'Morado suave'],
-  ['verde', 'Verde neón'],
-  ['verde-suave', 'Verde suave'],
-  ['rojo', 'Rojo neón'],
-  ['rojo-suave', 'Rojo suave'],
-  ['plata', 'Plata neón'],
-  ['plata-suave', 'Plata suave'],
+const NEONES = [
+  ['actual', 'Cian y rosa'],
+  ['cian', 'Cian'],
+  ['blanco', 'Blanco'],
+  ['dorado', 'Dorado'],
+  ['morado', 'Morado'],
+  ['verde', 'Verde'],
 ] as const
-const CLAVE = 'gummi-fondo-beta'
+const BRILLOS = [['medio', 'Normal'], ['brillante', 'Brillante'], ['suave', 'Suave']] as const
+const CLAVE = 'gummi-neon-beta'
+
+function leer(): [number, number] {
+  try {
+    const [n, b] = (localStorage.getItem(CLAVE) || '').split('|')
+    return [Math.max(0, NEONES.findIndex((x) => x[0] === n)), Math.max(0, BRILLOS.findIndex((x) => x[0] === b))]
+  } catch { return [0, 0] }
+}
 
 export default function BandaBeta() {
-  const [i, setI] = useState(() => {
-    try { return Math.max(0, FONDOS.findIndex((f) => f[0] === localStorage.getItem(CLAVE))) } catch { return 0 }
-  })
+  const [[n, b], set] = useState(leer)
   useEffect(() => {
-    const id = FONDOS[i][0]
-    if (id === 'estrellas') delete document.documentElement.dataset.fondo
-    else document.documentElement.dataset.fondo = id
-    try { localStorage.setItem(CLAVE, id) } catch { /* sin almacenamiento: da igual */ }
-  }, [i])
+    const d = document.documentElement.dataset
+    d.neon = NEONES[n][0]
+    d.brillo = BRILLOS[b][0]
+    try { localStorage.setItem(CLAVE, NEONES[n][0] + '|' + BRILLOS[b][0]) } catch { /* sin almacenamiento: da igual */ }
+  }, [n, b])
   return (
-    <div className="beta-banda clic" onClick={() => setI((i + 1) % FONDOS.length)}>
-      🧪 BETA · Color: {FONDOS[i][1]} <span style={{ opacity: 0.7 }}>(toca para cambiar)</span>
+    <div className="beta-banda" style={{ display: 'flex' }}>
+      <span className="clic" style={{ flex: 1, borderRight: '1px solid #0003' }} onClick={() => set([(n + 1) % NEONES.length, b])}>
+        🎨 Neón: {NEONES[n][1]}
+      </span>
+      <span className="clic" style={{ flex: 1 }} onClick={() => set([n, (b + 1) % BRILLOS.length])}>
+        💡 Brillo: {BRILLOS[b][1]}
+      </span>
     </div>
   )
 }
