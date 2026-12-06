@@ -958,3 +958,101 @@ html[data-neon=verde] { --n0:#4ef0b0; --n2:#3ddcff; --neon:#2ee59d; --acc-t:#022
 html[data-neon=verde][data-brillo=suave] body::before { background:url('./fondos/verde-suave.svg') center / cover no-repeat; }
 html[data-neon=verde][data-brillo=medio] body::before { background:url('./fondos/verde-medio.svg') center / cover no-repeat; }
 html[data-neon=verde][data-brillo=brillante] body::before { background:url('./fondos/verde-brillante.svg') center / cover no-repeat; }
+
+/* =====================================================================
+   ESTILO "CALLE" (prueba en beta; lo activa BandaBeta con data-tema=calle)
+   Negro mate, un solo naranja, letras condensadas tipo cartel, píldoras.
+   Sin estrellas, sin cristal, sin brillos ni degradados. Para volver al
+   de siempre basta con quitar el atributo (o borrar este bloque).
+   ===================================================================== */
+html[data-tema=calle] {
+  --bg:#0c0c0c; --card:#161616; --card2:#1c1c1c; --line:#262626; --line2:#ff4d2e55;
+  --txt:#f4f3ef; --mut:#8d8c87; --acc:#ff4d2e; --acc-t:#160400; --acc2:#ffb020;
+  --grad:linear-gradient(#ff4d2e,#ff4d2e); --grad-suave:none;
+  --cristal:#151515; --sombra:none; --r:22px;
+  --titulo:'Anton',Impact,'Arial Narrow',sans-serif;
+  --eti:'Archivo Variable',Inter,system-ui,sans-serif;
+}
+html[data-tema=calle] body::before { background:#0c0c0c; }
+html[data-tema=calle] body::after { display:none; }
+html[data-tema=calle] *, html[data-tema=calle] *::before, html[data-tema=calle] *::after { animation:none !important; }
+html[data-tema=calle] .card, html[data-tema=calle] .tile, html[data-tema=calle] .jug, html[data-tema=calle] .once, html[data-tema=calle] .perfil-cab {
+  background:var(--card); border:1px solid var(--line); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+
+/* cabecera y menú */
+html[data-tema=calle] header { background:#0c0c0cf2; backdrop-filter:none; -webkit-backdrop-filter:none; border-bottom:1px solid #1d1d1d; }
+html[data-tema=calle] header .quien .avatar { box-shadow:none; border:1px solid #333; }
+html[data-tema=calle] .aviso-sobre { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:20px; }
+html[data-tema=calle] .aviso-sobre-btn { border-radius:999px; }
+html[data-tema=calle] .badge { background:var(--acc); color:var(--acc-t); box-shadow:none; }
+html[data-tema=calle] nav { background:#111; border:1px solid #262626; border-radius:999px; padding:6px; box-shadow:0 10px 30px -10px #000; backdrop-filter:none; -webkit-backdrop-filter:none; }
+html[data-tema=calle] nav button { padding:6px 0; border-radius:999px; min-height:44px; font-family:var(--eti); font-stretch:100%; font-weight:700; font-size:9.5px; letter-spacing:.04em; text-transform:uppercase; color:#9a9994; justify-content:center; }
+html[data-tema=calle] nav .ic { display:none; }
+html[data-tema=calle] nav button.on { background:var(--acc); color:var(--acc-t); box-shadow:none; }
+html[data-tema=calle] nav button.on::after { display:none; }
+
+/* títulos tipo cartel */
+html[data-tema=calle] h2 { font-family:var(--titulo); font-weight:400; font-size:30px; letter-spacing:-.2px; margin:30px 0 10px; line-height:1; }
+html[data-tema=calle] h2::before, html[data-tema=calle] h2::after { display:none; }
+html[data-tema=calle] .hero-t, html[data-tema=calle] .perfil-nombre, html[data-tema=calle] .once-t { font-family:var(--titulo); font-weight:400; letter-spacing:0; }
+html[data-tema=calle] .hero-t { font-size:34px; line-height:1; }
+html[data-tema=calle] .perfil-nombre { font-size:36px; line-height:.95; }
+html[data-tema=calle] .tile b, html[data-tema=calle] .marcador-mini b, html[data-tema=calle] .top-fila b { font-family:var(--titulo); font-weight:400; background:none; color:var(--txt); filter:none; letter-spacing:0; }
+html[data-tema=calle] .perfil-info .dorsal { font-family:var(--titulo); font-weight:400; color:var(--acc); -webkit-text-stroke:0; filter:none; }
+
+/* etiquetas pequeñas: ancha, mayúsculas, espaciada */
+html[data-tema=calle] .tag, html[data-tema=calle] .mut.eti, html[data-tema=calle] .hero > .mut:first-child, html[data-tema=calle] .cats button, html[data-tema=calle] .pos-grid button, html[data-tema=calle] button.admin-tag {
+  font-family:var(--eti); font-stretch:125%; letter-spacing:.06em; }
+html[data-tema=calle] .tag { background:#1c1c1c; border:1px solid #2c2c2c; border-radius:999px; padding:3px 10px; font-size:10.5px; color:#cfcec9; }
+html[data-tema=calle] .tag.pos-portero, html[data-tema=calle] .tag.pos-defensa, html[data-tema=calle] .tag.pos-medio, html[data-tema=calle] .tag.pos-banda, html[data-tema=calle] .tag.pos-delantero { background:#1c1c1c; border-color:#2c2c2c; }
+html[data-tema=calle] .tag.pos-portero { color:#ffb020; } html[data-tema=calle] .tag.pos-defensa { color:#6fb1ff; } html[data-tema=calle] .tag.pos-medio { color:#4fd18b; }
+html[data-tema=calle] .tag.pos-banda { color:#c39bff; } html[data-tema=calle] .tag.pos-delantero { color:#ff7a5c; }
+html[data-tema=calle] .tag.estado-convocatoria { background:#ff4d2e1f; border-color:#ff4d2e55; color:#ff8a70; }
+
+/* botones: píldoras planas */
+html[data-tema=calle] input, html[data-tema=calle] select { background:#121212; border:1px solid #2a2a2a; border-radius:14px; }
+html[data-tema=calle] input:focus, html[data-tema=calle] select:focus { border-color:var(--acc); box-shadow:none; }
+/* :where() deja la especificidad como la de 'button' a secas, para no pisar botones con estilo propio */
+:where(html[data-tema=calle]) button { border-radius:999px; box-shadow:none; }
+:where(html[data-tema=calle]) button:active { filter:none; transform:scale(.97); }
+html[data-tema=calle] button.sec { background:#161616; color:var(--txt); border:1px solid #2a2a2a; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+html[data-tema=calle] button.sec:active { background:#202020; }
+html[data-tema=calle] button.on2, html[data-tema=calle] button.sec.on2 { background:var(--acc); color:var(--acc-t); border-color:var(--acc); box-shadow:none; }
+html[data-tema=calle] button.grande.sel { box-shadow:none; }
+html[data-tema=calle] button.grande.sel > div { transform:none; }
+html[data-tema=calle] button.mini { border-radius:999px; }
+html[data-tema=calle] .cats button { font-size:10px; text-transform:uppercase; border-radius:16px; }
+html[data-tema=calle] .pos-grid button { border-radius:14px; font-size:10px; text-transform:uppercase; }
+html[data-tema=calle] button.admin-tag { background:#ff4d2e1f; color:var(--acc); border:1px solid #ff4d2e55; }
+html[data-tema=calle] button.gen-equipos { background:var(--acc); color:var(--acc-t); box-shadow:none; border-radius:22px; font-family:var(--titulo); font-weight:400; font-size:26px; letter-spacing:.3px; }
+html[data-tema=calle] button.gen-equipos::after { display:none; }
+html[data-tema=calle] .nota-chips button.nc { border-radius:12px; background:#151515; border-color:#2a2a2a; font-family:var(--titulo); font-weight:400; font-size:20px; }
+html[data-tema=calle] .nota-chips button.nc.on { box-shadow:none; transform:none; }
+
+/* inicio */
+html[data-tema=calle] .hero { background:var(--card); border:1px solid var(--line); box-shadow:none; border-radius:26px; padding:18px; }
+html[data-tema=calle] .hero::before, html[data-tema=calle] .hero::after { display:none; }
+html[data-tema=calle] .hero-h { background:none; color:var(--acc); -webkit-background-clip:border-box; background-clip:border-box; }
+html[data-tema=calle] .hero .tile { background:#0f0f0f; border:1px solid #232323; box-shadow:none; }
+html[data-tema=calle] .tile::before { display:none; }
+html[data-tema=calle] .aviso { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:18px; }
+html[data-tema=calle] .card.alerta { background:#1a1408; border-color:#ffb02040; }
+html[data-tema=calle] .card.alerta::before { display:none; }
+html[data-tema=calle] .card.hecho { background:#0f1a13; border-color:#4fd18b40; }
+html[data-tema=calle] .card.unread { border-left:3px solid var(--acc); }
+html[data-tema=calle] .chip { transform:none; border-radius:999px; box-shadow:none; font-family:var(--titulo); font-weight:400; }
+html[data-tema=calle] .chip.V { background:#2f9e5f; } html[data-tema=calle] .chip.E { background:#55545f; } html[data-tema=calle] .chip.D { background:#c63a2a; }
+
+/* avatares, perfil, avisos */
+html[data-tema=calle] .avatar { background:#2a2a2a; color:var(--txt); border:1px solid #333; }
+html[data-tema=calle] .perfil-cab { background:var(--card); border-radius:26px; }
+html[data-tema=calle] .perfil-cab .avatar { box-shadow:0 0 0 3px #0c0c0c, 0 0 0 4px var(--acc); }
+html[data-tema=calle] .toast { background:var(--txt); color:#0c0c0c; box-shadow:0 10px 30px -10px #000; }
+html[data-tema=calle] .tirar { background:#161616; border-color:#2a2a2a; }
+html[data-tema=calle] .tirar.listo { box-shadow:0 0 0 2px var(--acc); }
+html[data-tema=calle] .cargando .balon, html[data-tema=calle] .vacio > span { filter:none; }
+html[data-tema=calle] .campo { border-color:#2a2a2a; box-shadow:none; background:repeating-linear-gradient(0deg,#173a26 0 34px,#14331f 34px 68px); }
+html[data-tema=calle] .jug:active { border-color:#3a3a3a; }
+html[data-tema=calle] .aviso-sobre-btn, html[data-tema=calle] .mc-barra i, html[data-tema=calle] .mvp-barra-fondo span { background:var(--acc); color:var(--acc-t); box-shadow:none; }
+html[data-tema=calle] .top-fila.yo { color:var(--acc); }
+html[data-tema=calle] .beta-banda span { font-family:var(--eti); font-stretch:110%; }
