@@ -1057,6 +1057,106 @@ html[data-tema=calle] .aviso-sobre-btn, html[data-tema=calle] .mc-barra i, html[
 html[data-tema=calle] .top-fila.yo { color:var(--acc); }
 html[data-tema=calle] .beta-banda span { font-family:var(--eti); font-stretch:110%; }
 
+
+/* ---------- Calle: variantes de prueba (fondo negro y letra), las elige BandaBeta ---------- */
+html[data-tema=calle][data-cfondo=negro] body::before { background:url('./fondos/calle-negro.svg') center / cover no-repeat; }
+html[data-tema=calle][data-cfondo=plata] body::before { background:url('./fondos/calle-plata.svg') center / cover no-repeat; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) {
+  --bg:#0c0c0c; --card:#141414f2; --card2:#1c1c1c; --line:#262626; --line2:#ff4d2e55;
+  --txt:#f4f3ef; --mut:#8d8c87; --acc:#ff4d2e; --acc-t:#160400; --acc2:#ffb020;
+  --grad:linear-gradient(#ff4d2e,#ff4d2e); --grad-suave:none;
+  --cristal:#141414f2; --sombra:none; --r:22px;
+  --titulo:'Anton',Impact,'Arial Narrow',sans-serif;
+  --eti:'Archivo Variable',Inter,system-ui,sans-serif;
+}
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) body::after { background:linear-gradient(180deg,#0505054d,#050505a6); }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .card, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tile, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .jug, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .once, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .perfil-cab {
+  background:var(--card); border:1px solid var(--line); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+
+/* cabecera y menú */
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) header { background:#0c0c0cf2; backdrop-filter:none; -webkit-backdrop-filter:none; border-bottom:1px solid #1d1d1d; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) header .quien .avatar { box-shadow:none; border:1px solid #333; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .aviso-sobre { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:20px; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .aviso-sobre-btn { border-radius:999px; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .badge { background:var(--acc); color:var(--acc-t); box-shadow:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) nav { background:#111; border:1px solid #262626; border-radius:999px; padding:6px; box-shadow:0 10px 30px -10px #000; backdrop-filter:none; -webkit-backdrop-filter:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) nav button { padding:6px 0; border-radius:999px; min-height:44px; font-family:var(--eti); font-stretch:100%; font-weight:700; font-size:9.5px; letter-spacing:.04em; text-transform:uppercase; color:#9a9994; justify-content:center; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) nav .ic { display:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) nav button.on { background:var(--acc); color:var(--acc-t); box-shadow:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) nav button.on::after { display:none; }
+
+/* títulos tipo cartel */
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) h2 { font-family:var(--titulo); font-weight:400; font-size:30px; letter-spacing:-.2px; margin:30px 0 10px; line-height:1; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) h2::before, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) h2::after { display:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .hero-t, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .perfil-nombre, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .once-t { font-family:var(--titulo); font-weight:400; letter-spacing:0; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .hero-t { font-size:34px; line-height:1; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .perfil-nombre { font-size:36px; line-height:.95; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tile b, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .marcador-mini b, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .top-fila b { font-family:var(--titulo); font-weight:400; background:none; color:var(--txt); filter:none; letter-spacing:0; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .perfil-info .dorsal { font-family:var(--titulo); font-weight:400; color:var(--acc); -webkit-text-stroke:0; filter:none; }
+
+/* etiquetas pequeñas: ancha, mayúsculas, espaciada */
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .mut.eti, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .hero > .mut:first-child, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .cats button, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .pos-grid button, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.admin-tag {
+  font-family:var(--eti); font-stretch:125%; letter-spacing:.06em; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag { background:#1c1c1c; border:1px solid #2c2c2c; border-radius:999px; padding:3px 10px; font-size:10.5px; color:#cfcec9; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.pos-portero, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.pos-defensa, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.pos-medio, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.pos-banda, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.pos-delantero { background:#1c1c1c; border-color:#2c2c2c; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.pos-portero { color:#ffb020; } html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.pos-defensa { color:#6fb1ff; } html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.pos-medio { color:#4fd18b; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.pos-banda { color:#c39bff; } html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.pos-delantero { color:#ff7a5c; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tag.estado-convocatoria { background:#ff4d2e1f; border-color:#ff4d2e55; color:#ff8a70; }
+
+/* botones: píldoras planas */
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) input, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) select { background:#121212; border:1px solid #2a2a2a; border-radius:14px; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) input:focus, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) select:focus { border-color:var(--acc); box-shadow:none; }
+/* :where() deja la especificidad como la de 'button' a secas, para no pisar botones con estilo propio */
+:where(html[data-tema=calle]) button { border-radius:999px; box-shadow:none; }
+:where(html[data-tema=calle]) button:active { filter:none; transform:scale(.97); }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.sec { background:#161616; color:var(--txt); border:1px solid #2a2a2a; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.sec:active { background:#202020; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.on2, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.sec.on2 { background:var(--acc); color:var(--acc-t); border-color:var(--acc); box-shadow:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.grande.sel { box-shadow:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.grande.sel > div { transform:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.mini { border-radius:999px; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .cats button { font-size:10px; text-transform:uppercase; border-radius:16px; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .pos-grid button { border-radius:14px; font-size:10px; text-transform:uppercase; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.admin-tag { background:#ff4d2e1f; color:var(--acc); border:1px solid #ff4d2e55; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.gen-equipos { background:var(--acc); color:var(--acc-t); box-shadow:none; border-radius:22px; font-family:var(--titulo); font-weight:400; font-size:26px; letter-spacing:.3px; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) button.gen-equipos::after { display:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .nota-chips button.nc { border-radius:12px; background:#151515; border-color:#2a2a2a; font-family:var(--titulo); font-weight:400; font-size:20px; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .nota-chips button.nc.on { box-shadow:none; transform:none; }
+
+/* inicio */
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .hero { background:var(--card); border:1px solid var(--line); box-shadow:none; border-radius:26px; padding:18px; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .hero::before, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .hero::after { display:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .hero-h { background:none; color:var(--acc); -webkit-background-clip:border-box; background-clip:border-box; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .hero .tile { background:#0f0f0f; border:1px solid #232323; box-shadow:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tile::before { display:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .aviso { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:18px; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .card.alerta { background:#1a1408; border-color:#ffb02040; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .card.alerta::before { display:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .card.hecho { background:#0f1a13; border-color:#4fd18b40; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .card.unread { border-left:3px solid var(--acc); }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .chip { transform:none; border-radius:999px; box-shadow:none; font-family:var(--titulo); font-weight:400; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .chip.V { background:#2f9e5f; } html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .chip.E { background:#55545f; } html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .chip.D { background:#c63a2a; }
+
+/* avatares, perfil, avisos */
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .avatar { background:#2a2a2a; color:var(--txt); border:1px solid #333; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .perfil-cab { background:var(--card); border-radius:26px; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .perfil-cab .avatar { box-shadow:0 0 0 3px #0c0c0c, 0 0 0 4px var(--acc); }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .toast { background:var(--txt); color:#0c0c0c; box-shadow:0 10px 30px -10px #000; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tirar { background:#161616; border-color:#2a2a2a; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .tirar.listo { box-shadow:0 0 0 2px var(--acc); }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .cargando .balon, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .vacio > span { filter:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .campo { border-color:#2a2a2a; box-shadow:none; background:repeating-linear-gradient(0deg,#173a26 0 34px,#14331f 34px 68px); }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .jug:active { border-color:#3a3a3a; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .aviso-sobre-btn, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .mc-barra i, html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .mvp-barra-fondo span { background:var(--acc); color:var(--acc-t); box-shadow:none; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .top-fila.yo { color:var(--acc); }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .beta-banda span { font-family:var(--eti); font-stretch:110%; }
+
+
+html[data-tema=calle][data-letra=oswald] { --titulo:'Oswald','Arial Narrow',sans-serif; --tw:700; }
+html[data-tema=calle][data-letra=barlow] { --titulo:'Barlow Condensed','Arial Narrow',sans-serif; --tw:800; }
+html[data-tema=calle][data-letra] :is(h2,.hero-t,.perfil-nombre,.once-t,.tile b,.marcador-mini b,.top-fila b,.perfil-info .dorsal,button.gen-equipos,.nota-chips button.nc,.chip) {
+  font-family:var(--titulo); font-weight:var(--tw); text-transform:uppercase; letter-spacing:.01em; }
+
 /* ---------- Gráfica de la evolución de la media (perfil) ---------- */
 .evo { padding:14px 14px 10px; }
 .evo-cab { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-bottom:6px; }
