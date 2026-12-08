@@ -985,11 +985,6 @@ html[data-tema=calle] header .quien .avatar { box-shadow:none; border:1px solid 
 html[data-tema=calle] .aviso-sobre { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:20px; }
 html[data-tema=calle] .aviso-sobre-btn { border-radius:999px; }
 html[data-tema=calle] .badge { background:var(--acc); color:var(--acc-t); box-shadow:none; }
-html[data-tema=calle] nav { background:#081038f2; border:1px solid #ffffff1a; border-radius:999px; padding:6px; box-shadow:0 10px 30px -10px #000; backdrop-filter:none; -webkit-backdrop-filter:none; }
-html[data-tema=calle] nav button { padding:6px 0; border-radius:999px; min-height:44px; font-family:var(--eti); font-stretch:100%; font-weight:700; font-size:9.5px; letter-spacing:.04em; text-transform:uppercase; color:#9aa5cf; justify-content:center; }
-html[data-tema=calle] nav .ic { display:none; }
-html[data-tema=calle] nav button.on { background:var(--acc); color:var(--acc-t); box-shadow:none; }
-html[data-tema=calle] nav button.on::after { display:none; }
 
 /* títulos tipo cartel */
 html[data-tema=calle] h2 { font-family:var(--titulo); font-weight:400; font-size:30px; letter-spacing:-.2px; margin:30px 0 10px; line-height:1; }
@@ -1079,11 +1074,6 @@ html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) header .quien 
 html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .aviso-sobre { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:20px; }
 html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .aviso-sobre-btn { border-radius:999px; }
 html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .badge { background:var(--acc); color:var(--acc-t); box-shadow:none; }
-html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) nav { background:#111; border:1px solid #262626; border-radius:999px; padding:6px; box-shadow:0 10px 30px -10px #000; backdrop-filter:none; -webkit-backdrop-filter:none; }
-html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) nav button { padding:6px 0; border-radius:999px; min-height:44px; font-family:var(--eti); font-stretch:100%; font-weight:700; font-size:9.5px; letter-spacing:.04em; text-transform:uppercase; color:#9a9994; justify-content:center; }
-html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) nav .ic { display:none; }
-html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) nav button.on { background:var(--acc); color:var(--acc-t); box-shadow:none; }
-html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) nav button.on::after { display:none; }
 
 /* títulos tipo cartel */
 html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) h2 { font-family:var(--titulo); font-weight:400; font-size:30px; letter-spacing:-.2px; margin:30px 0 10px; line-height:1; }
@@ -1151,6 +1141,23 @@ html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .aviso-sobre-b
 html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .top-fila.yo { color:var(--acc); }
 html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) .beta-banda span { font-family:var(--eti); font-stretch:110%; }
 
+
+
+/* ---------- Calle: barra de abajo clásica (pegada al borde, iconos de línea) ---------- */
+html[data-tema=calle] { --nav-fondo:#060c2e; }
+html[data-tema=calle]:is([data-cfondo=negro],[data-cfondo=plata]) { --nav-fondo:#0b0b0b; }
+html[data-tema=calle] nav .ic { display:block; width:22px; height:22px; font-size:0; background:currentColor; filter:none; transform:none; }
+html[data-tema=calle] nav button.on .ic { filter:none; transform:none; }
+html[data-tema=calle] nav button.on::after { display:none; }
+html[data-tema=calle] nav button:nth-of-type(1) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/></svg>") center/contain no-repeat; }
+html[data-tema=calle] nav button:nth-of-type(2) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z'/><path d='M12 7.5V3.2M16 10.4l4-1.4M14.5 15l2.6 3.4M9.5 15l-2.6 3.4M8 10.4L4 9'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z'/><path d='M12 7.5V3.2M16 10.4l4-1.4M14.5 15l2.6 3.4M9.5 15l-2.6 3.4M8 10.4L4 9'/></svg>") center/contain no-repeat; }
+html[data-tema=calle] nav button:nth-of-type(3) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M7 13V4h10v9'/><path d='M9.8 8.2l1.6 1.6 3-3.2'/><path d='M3 13h18v7H3z'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M7 13V4h10v9'/><path d='M9.8 8.2l1.6 1.6 3-3.2'/><path d='M3 13h18v7H3z'/></svg>") center/contain no-repeat; }
+html[data-tema=calle] nav button:nth-of-type(4) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M8 4h8v5a4 4 0 0 1-8 0z'/><path d='M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M8 4h8v5a4 4 0 0 1-8 0z'/><path d='M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z'/></svg>") center/contain no-repeat; }
+html[data-tema=calle] nav button:nth-of-type(5) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M3 20a6 6 0 0 1 12 0'/><circle cx='17' cy='9' r='2.5'/><path d='M16.5 14.2A5 5 0 0 1 21 19.5'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M3 20a6 6 0 0 1 12 0'/><circle cx='17' cy='9' r='2.5'/><path d='M16.5 14.2A5 5 0 0 1 21 19.5'/></svg>") center/contain no-repeat; }
+html[data-tema=calle] nav { left:0; right:0; bottom:0; max-width:none; border-radius:0; border:0; border-top:1px solid #ffffff14; background:var(--nav-fondo,#0b0b0b); backdrop-filter:none; -webkit-backdrop-filter:none; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow:none; }
+html[data-tema=calle] nav button { background:none; border-radius:0; min-height:52px; gap:4px; color:#8a8a86; font-size:10px; flex-direction:column; justify-content:center; position:relative; }
+html[data-tema=calle] nav button.on { background:none; color:var(--acc); box-shadow:none; }
+html[data-tema=calle] nav button.on::before { content:''; position:absolute; top:-7px; left:30%; right:30%; height:3px; border-radius:0 0 3px 3px; background:var(--acc); }
 
 html[data-tema=calle][data-letra=oswald] { --titulo:'Oswald','Arial Narrow',sans-serif; --tw:700; }
 html[data-tema=calle][data-letra=barlow] { --titulo:'Barlow Condensed','Arial Narrow',sans-serif; --tw:800; }
