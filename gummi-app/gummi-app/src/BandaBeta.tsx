@@ -13,7 +13,7 @@ const NEONES = [
 const BRILLOS = [['medio', 'Normal'], ['brillante', 'Brillante'], ['suave', 'Suave']] as const
 const CLAVE = 'gummi-neon-beta'
 const CLAVE_TEMA = 'gummi-tema-beta'
-const CFONDOS = [['azul', 'Azul'], ['negro', 'Negro'], ['plata', 'Plata']] as const
+const CFONDOS = [['negro', 'Negro'], ['plata', 'Plata'], ['azul', 'Azul']] as const
 const LETRAS = [['barlow', 'Barlow'], ['oswald', 'Oswald']] as const
 const CLAVE_CALLE = 'gummi-calle-beta'
 
