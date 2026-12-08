@@ -1056,3 +1056,20 @@ html[data-tema=calle] .jug:active { border-color:#3a3a3a; }
 html[data-tema=calle] .aviso-sobre-btn, html[data-tema=calle] .mc-barra i, html[data-tema=calle] .mvp-barra-fondo span { background:var(--acc); color:var(--acc-t); box-shadow:none; }
 html[data-tema=calle] .top-fila.yo { color:var(--acc); }
 html[data-tema=calle] .beta-banda span { font-family:var(--eti); font-stretch:110%; }
+
+/* ---------- Gráfica de la evolución de la media (perfil) ---------- */
+.evo { padding:14px 14px 10px; }
+.evo-cab { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-bottom:6px; }
+.evo-cab .mut { font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+.evo-cab b { font-size:22px; font-weight:900; }
+.evo-sel { text-align:right; }
+.evo-sube { color:#4fd18b; } .evo-baja { color:#ff7a6b; }
+.evo-svg { width:100%; height:auto; display:block; overflow:visible; }
+.evo-rejilla { stroke:#ffffff14; stroke-width:1; }
+.evo-eje { fill:var(--mut); font-size:10px; font-family:inherit; }
+.evo-linea { fill:none; stroke:var(--acc); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.evo-area { fill:var(--acc); opacity:.1; }
+.evo-guia { stroke:#ffffff40; stroke-width:1; stroke-dasharray:3 3; }
+.evo-punto { fill:var(--bg); stroke:var(--acc); stroke-width:2; }
+.evo-punto.on { fill:var(--acc); stroke:var(--txt); stroke-width:2; }
+.evo-pie { font-size:11px; margin-top:4px; }

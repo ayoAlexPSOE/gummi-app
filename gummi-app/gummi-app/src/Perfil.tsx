@@ -6,6 +6,7 @@ import Numero from './Numero'
 import Avatar from './Avatar'
 import Carta from './Carta'
 import MisCartas from './MisCartas'
+import EvolucionMedia from './EvolucionMedia'
 import SobreCarta from './SobreCarta'
 import { CARTAS, DatosCartas, datosCartas, cartaElegida, elegirCarta, basePorMedia, carta as defCarta, conseguida } from './cartas'
 import { medias as cargarMedias } from './datos'
@@ -210,6 +211,13 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
       )}
       {!extras && (
         <p className="mut">Para poder poner foto, dorsal y posiciones extra, el admin tiene que ejecutar en Supabase el script 11_perfil.sql.</p>
+      )}
+
+      {!yo.es_entrenador && miMedia != null && (
+        <>
+          <h2>Mi media</h2>
+          <EvolucionMedia />
+        </>
       )}
 
       <h2>Mis números</h2>
