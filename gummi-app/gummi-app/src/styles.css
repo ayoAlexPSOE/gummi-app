@@ -350,8 +350,8 @@ h2.titulo-partido::before, h2.titulo-partido::after { display:none; }
 .card.mvp { display:flex; align-items:center; gap:12px; border-color:#ffc83d59; background:linear-gradient(150deg,#ffc83d2b,#0b1450a6 60%); }
 .mvp-corona { font-size:30px; animation:flota2 2.6s ease-in-out infinite; filter:drop-shadow(0 0 10px #ffc83daa); }
 
-.equipos-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0 10px; }
-.equipos-grid .card { margin:0; padding:10px; }
+.equipos-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin:8px 0 10px; }
+.equipos-grid .card { margin:0; padding:10px; min-width:0; }
 .equipo-cab { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; padding-bottom:6px; border-bottom:2px solid var(--eq); }
 .equipo-cab b { color:var(--eq); font-family:var(--titulo); font-weight:800; text-transform:uppercase; letter-spacing:.4px; font-size:14px; }
 .eq-A { --eq:var(--acc); } .eq-B { --eq:var(--rosa); }
