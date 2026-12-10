@@ -5,7 +5,6 @@ import { supabase } from './supabase'
 import { aviso } from './dialogos'
 
 const hora = (iso: string) => new Date(iso).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-const abierto = (p: any) => new Date(p.fecha).getTime() > Date.now() && (p.estado === 'SCHEDULED' || p.estado === 'TIMED')
 const signo = (p: any) => p.goles_local == null ? null : p.goles_local > p.goles_visitante ? '1' : p.goles_local < p.goles_visitante ? '2' : 'X'
 
 export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?: () => void }) {
@@ -41,6 +40,10 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
   const decididos = lista.filter((p) => mios[p.id]?.resultado === 'acierto' || mios[p.id]?.resultado === 'fallo').length
   const puestos = lista.filter((p) => mios[p.id]).length
   const idx = jornadas.indexOf(j)
+  // la jornada entera se cierra cuando empieza su primer partido
+  const inicio = Math.min(...lista.filter((p) => p.estado !== 'POSTPONED' && p.estado !== 'CANCELLED').map((p) => new Date(p.fecha).getTime()))
+  const jornadaAbierta = inicio > Date.now()
+  const abierto = (p: any) => jornadaAbierta && (p.estado === 'SCHEDULED' || p.estado === 'TIMED')
 
   const poner = async (p: any, v: string) => {
     if (!abierto(p)) return
@@ -60,7 +63,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
         </div>
         <button className="sec mini" disabled={idx >= jornadas.length - 1} onClick={() => setJornada(jornadas[idx + 1])}>›</button>
       </div>
-      <div className="mut ql-reglas">Cada acierto +20 🪙 · Pleno de jornada +300 🪙 · Cada partido se cierra al empezar</div>
+      <div className="mut ql-reglas">{jornadaAbierta ? `Se cierra el ${hora(new Date(inicio).toISOString())}, al empezar el primer partido` : 'Jornada cerrada'} · Cada acierto +20 🪙 · Pleno +300 🪙</div>
       <div className="card ql-lista">
         {lista.map((p) => {
           const mio = mios[p.id]
