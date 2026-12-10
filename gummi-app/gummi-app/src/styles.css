@@ -962,3 +962,4 @@ button.ap-apostar { width:100%; }
 .apuestas { padding-bottom:260px; }
 .ap-seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 button.ap-quitar { all:unset; cursor:pointer; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:#ffffff14; color:var(--mut); font-size:12px; }
+.pena-sw { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 12px; }

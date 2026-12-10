@@ -81,6 +81,8 @@ export default function App() {
   const [sinLeer, setSinLeer] = useState(0)
   const [irPartido, setIrPartido] = useState<number | null>(null)
   const [vistaRanking, setVistaRanking] = useState('tabla')
+  const ultimaPena = useRef<'ranking' | 'jugadores'>('ranking')
+  useEffect(() => { if (tab === 'ranking' || tab === 'jugadores') ultimaPena.current = tab }, [tab])
   const [vuelta, setVuelta] = useState(0) // al cambiar, la pantalla actual se recarga
   // Sobres de cartas sin abrir (aviso en Inicio y punto rojo en tu foto)
   const [sobres, setSobres] = useState<string[]>([])
@@ -292,17 +294,24 @@ export default function App() {
           : tab === 'avisos' ? <Avisos onIr={irA} onCambio={contarAvisos} />
           : tab === 'votar' ? <Votar yo={yo} />
           : tab === 'apuestas' ? <Apuestas yo={yo} />
-          : tab === 'ranking' ? <Ranking key={vistaRanking} yo={yo} vistaInicial={vistaRanking} />
-          : <Jugadores yo={yo} />}
+          : tab === 'ranking' ? <><PenaSwitch tab={tab} irTab={irTab} /><Ranking key={vistaRanking} yo={yo} vistaInicial={vistaRanking} /></>
+          : <><PenaSwitch tab={tab} irTab={irTab} /><Jugadores yo={yo} /></>}
       </main>
       <Dialogos />
       <nav>
         <img className="nav-logo solo-pc" src={logo} alt="Gummi" onClick={() => irTab('inicio')} />
-        {([['inicio', '🏠', 'Inicio'], ['partidos', '⚽', 'Partidos'], ['votar', '🗳️', 'Votar'], ['ranking', '🏆', 'Ranking'], ['apuestas', '🎲', 'Apuestas'], ['jugadores', '👥', 'Plantilla']] as const).map(([id, ic, tx]) => (
-          <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => { if (id === 'ranking' && tab !== 'ranking') setVistaRanking('tabla'); irTab(id) }}>
+        {([['inicio', '🏠', 'Inicio'], ['partidos', '⚽', 'Partidos'], ['ranking', '🏆', 'Peña'], ['apuestas', '🎲', 'Apuestas']] as const).map(([id, ic, tx]) => {
+          // "Peña" junta la clasificación y la plantilla; vuelve a la última que viste
+          const on = tab === id || (id === 'ranking' && tab === 'jugadores')
+          return (
+          <button key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => {
+            if (id === 'ranking') { if (on) return; irTab(ultimaPena.current === 'jugadores' ? 'jugadores' : 'ranking'); setVistaRanking('tabla'); return }
+            irTab(id)
+          }}>
             <span className="ic">{ic}</span>{tx}
           </button>
-        ))}
+          )
+        })}
         <button className={'solo-pc' + (tab === 'avisos' ? ' on' : '')} onClick={() => irTab('avisos')}>
           <span className="ic">🔔</span>Avisos{sinLeer > 0 && <span className="nav-badge">{sinLeer}</span>}
         </button>
@@ -310,6 +319,16 @@ export default function App() {
           <Avatar p={yo} size={26} />{yo?.apodo || yo?.nombre || 'Perfil'}
         </button>
       </nav>
+    </div>
+  )
+}
+
+// Interruptor de la sección "Peña": Clasificación (ranking) o Plantilla
+function PenaSwitch({ tab, irTab }: { tab: string; irTab: (t: string) => void }) {
+  return (
+    <div className="pena-sw">
+      <button className={'sec' + (tab === 'ranking' ? ' on2' : '')} onClick={() => irTab('ranking')}>🏆 Ranking</button>
+      <button className={'sec' + (tab === 'jugadores' ? ' on2' : '')} onClick={() => irTab('jugadores')}>👥 Plantilla</button>
     </div>
   )
 }
