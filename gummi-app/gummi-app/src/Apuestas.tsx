@@ -10,6 +10,7 @@ import { horario } from './util'
 import { aviso } from './dialogos'
 import Avatar from './Avatar'
 import QuinielaLiga from './QuinielaLiga'
+import Leyenda from './Leyenda'
 
 type Cuota = { mercado: string; opcion: string; etiqueta: string | null; cuota: number }
 type Sel = Cuota & { partido: number; texto: string }
@@ -19,7 +20,7 @@ const monedas = (n: number) => n.toLocaleString('es-ES')
 const MERCADO: Record<string, string> = { ganador: 'Quién gana', mas: 'Goles', menos: 'Goles', marca: 'Marca', mvp: 'MVP' }
 
 export default function Apuestas({ yo }: { yo: any }) {
-  const [vista, setVista] = useState<'pena' | 'liga'>('pena')
+  const [vista, setVista] = useState<'pena' | 'liga' | 'leyenda'>('pena')
   const [saldo, setSaldo] = useState<number | null>(null)
   const [partidos, setPartidos] = useState<any[]>([])
   const [cuotas, setCuotas] = useState<Record<number, Cuota[]>>({})
@@ -109,8 +110,10 @@ export default function Apuestas({ yo }: { yo: any }) {
       <div className="ap-seg">
         <button className={'sec' + (vista === 'pena' ? ' on2' : '')} onClick={() => setVista('pena')}>⚽ Peña</button>
         <button className={'sec' + (vista === 'liga' ? ' on2' : '')} onClick={() => setVista('liga')}>🏟️ Liga</button>
+        <button className={'sec' + (vista === 'leyenda' ? ' on2' : '')} onClick={() => setVista('leyenda')}>🧩 Leyenda</button>
       </div>
 
+      {vista === 'leyenda' && <Leyenda onMonedas={() => supabase.rpc('mi_saldo').then((r) => r.data != null && setSaldo(r.data as number))} />}
       {vista === 'liga' && <QuinielaLiga yo={yo.id} onMonedas={() => supabase.rpc('mi_saldo').then((r) => r.data != null && setSaldo(r.data as number))} />}
 
       {vista === 'pena' && (

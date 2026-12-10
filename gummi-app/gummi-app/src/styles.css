@@ -960,7 +960,8 @@ button.ap-jug b { font-size:14px; font-weight:900; }
 .ap-total b { font-size:15px; }
 button.ap-apostar { width:100%; }
 .apuestas { padding-bottom:260px; }
-.ap-seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ap-seg { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.ap-seg button { padding-left:4px; padding-right:4px; }
 button.ap-quitar { all:unset; cursor:pointer; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:#ffffff14; color:var(--mut); font-size:12px; }
 .pena-sw { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 12px; }
 
@@ -988,3 +989,31 @@ button.ql-b:disabled:not(.sel) { opacity:.45; }
 button.ql-b.bueno { box-shadow:inset 0 0 0 2px #4fd18b; }
 .ql-fila.acierto .ql-equipos::after { content:'✓ Acierto +20'; font-size:11px; font-weight:800; color:#4fd18b; }
 .ql-fila.fallo .ql-equipos::after { content:'✗ Fallo'; font-size:11px; font-weight:800; color:#ff7a6b; }
+
+/* ---------- Adivina la leyenda ---------- */
+.ly-cab { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.ly-cab b { font-size:17px; font-weight:900; }
+.ly-cab .mut { font-size:12px; }
+.ly-racha { font-size:20px; font-weight:900; }
+.ly-buscar { position:relative; margin:10px 0; }
+.ly-buscar input { width:100%; font-size:16px; padding:12px 14px; }
+.ly-sug { position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:20; background:#0a1240f7; border:1px solid var(--line2); border-radius:14px; overflow:hidden; box-shadow:0 14px 30px -10px #000; }
+.ly-sug button { all:unset; box-sizing:border-box; display:flex; gap:8px; width:100%; padding:11px 14px; cursor:pointer; font-weight:600; border-bottom:1px solid var(--line); }
+.ly-sug button:last-child { border-bottom:0; }
+.ly-sug button:active { background:#ffffff14; }
+.ly-fin { text-align:center; display:flex; flex-direction:column; gap:6px; align-items:center; margin:10px 0; }
+.ly-fin b { font-size:20px; font-weight:900; }
+.ly-fin.bien { border-color:#4fd18b66; }
+.ly-tabla { margin-top:8px; }
+.ly-fila { display:grid; grid-template-columns:0.7fr 0.7fr 1fr 1.3fr 0.95fr 0.85fr; gap:4px; }
+.ly-titulos span { font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--mut); text-align:center; }
+.ly-intento { margin-top:8px; }
+.ly-nombre { font-size:13px; font-weight:800; margin:0 0 3px 2px; }
+.ly-c { display:grid; place-items:center; min-height:44px; padding:2px; border-radius:9px; font-size:11px; font-weight:800; text-align:center; line-height:1.15;
+  background:#ffffff12; border:1px solid var(--line); overflow:hidden; word-break:break-word; animation:pop .35s var(--muelle) both; }
+.ly-c.verde { background:#22a565; border-color:#2fd47e; color:#fff; }
+.ly-c.amarillo { background:#c9a227; border-color:#f0c63a; color:#1a1400; }
+.ly-c:nth-child(2) { animation-delay:.06s } .ly-c:nth-child(3) { animation-delay:.12s } .ly-c:nth-child(4) { animation-delay:.18s }
+.ly-c:nth-child(5) { animation-delay:.24s } .ly-c:nth-child(6) { animation-delay:.3s }
+.ly-bandera { font-size:20px; }
+.ly-ayuda { font-size:12px; margin-top:10px; line-height:1.5; }

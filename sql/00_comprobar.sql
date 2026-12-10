@@ -38,7 +38,8 @@ with c(script, que, ok) as (values
   ('33_medias_tramos',    'medias por tramos',           (select prosrc from pg_proc where oid = to_regprocedure('public.notas_jugadores()')) like '%constancia%'),
   ('35_apuestas',         'monedas y apuestas',          to_regprocedure('public.apostar(bigint,integer,jsonb)') is not null),
   ('36_quiniela_liga',    'quiniela de La Liga',         to_regprocedure('public.pronosticar(bigint,text)') is not null),
-  ('37_quiniela_cierre',  'quiniela se cierra por jornada', (select prosrc from pg_proc where oid = to_regprocedure('public.pronosticar(bigint,text)')) like '%primer partido%')
+  ('37_quiniela_cierre',  'quiniela se cierra por jornada', (select prosrc from pg_proc where oid = to_regprocedure('public.pronosticar(bigint,text)')) like '%primer partido%'),
+  ('38_leyenda',          'adivina la leyenda',          to_regprocedure('public.leyenda_intentar(integer)') is not null)
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;
