@@ -994,6 +994,7 @@ button.ql-flecha:disabled { opacity:.25; cursor:default; }
 .ql-centro { display:flex; flex-direction:column; align-items:center; min-width:58px; }
 .ql-centro b { font-size:17px; font-weight:900; letter-spacing:.02em; }
 .ql-centro b.ql-hora { font-size:14px; padding:3px 8px; border-radius:8px; background:#ffffff0f; }
+.ql-centro b.ql-hora.pend { font-size:11px; font-weight:800; color:var(--mut); }
 .ql-centro small { font-size:10px; color:var(--mut); text-transform:uppercase; letter-spacing:.05em; min-height:12px; }
 .ql-centro.vivo small { color:#ff6b6b; font-weight:800; }
 .ql-opciones { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px; }

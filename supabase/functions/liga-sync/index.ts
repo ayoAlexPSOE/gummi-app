@@ -1,5 +1,5 @@
 // GUMMI · Función "liga-sync"
-// Trae de football-data.org los partidos de 1ª División (jornada anterior, actual y siguiente),
+// Trae de football-data.org todos los partidos de 1ª División de la temporada,
 // los guarda en liga_partidos y reparte las monedas de la quiniela.
 // La base de datos la llama sola cada hora (tarea "gummi-liga").
 //
@@ -28,37 +28,33 @@ Deno.serve(async (req) => {
   if (!cfg || req.headers.get('x-gummi-secreto') !== cfg.secreto) return new Response('No autorizado', { status: 401 })
 
   try {
-    const comp = await pedir('')
-    const actual: number = comp.currentSeason?.currentMatchday ?? 1
-    const temporada = Number(String(comp.currentSeason?.startDate ?? '').slice(0, 4))
-    const filas: any[] = []
-    for (const j of [actual - 1, actual, actual + 1].filter((x) => x >= 1 && x <= 38)) {
-      const d = await pedir(`/matches?matchday=${j}`)
-      for (const m of d.matches ?? []) {
-        filas.push({
-          id: m.id,
-          temporada,
-          jornada: m.matchday,
-          fecha: m.utcDate,
-          local: m.homeTeam?.name ?? '¿?',
-          visitante: m.awayTeam?.name ?? '¿?',
-          local_corto: m.homeTeam?.shortName ?? null,
-          visitante_corto: m.awayTeam?.shortName ?? null,
-          escudo_local: m.homeTeam?.crest ?? null,
-          escudo_visitante: m.awayTeam?.crest ?? null,
-          estado: m.status,
-          goles_local: m.score?.fullTime?.home ?? null,
-          goles_visitante: m.score?.fullTime?.away ?? null,
-          actualizado: new Date().toISOString(),
-        })
-      }
-    }
+    // Toda la temporada de una vez (380 partidos, una sola llamada).
+    // Así entran bien los partidos adelantados/aplazados y la jornada de esta semana.
+    const d = await pedir('/matches')
+    const hoy = new Date()
+    const temporadaPorDefecto = hoy.getUTCMonth() >= 6 ? hoy.getUTCFullYear() : hoy.getUTCFullYear() - 1
+    const filas: any[] = (d.matches ?? []).map((m: any) => ({
+      id: m.id,
+      temporada: Number(String(m.season?.startDate ?? d.filters?.season ?? '').slice(0, 4)) || temporadaPorDefecto,
+      jornada: m.matchday,
+      fecha: m.utcDate,
+      local: m.homeTeam?.name ?? '¿?',
+      visitante: m.awayTeam?.name ?? '¿?',
+      local_corto: m.homeTeam?.shortName ?? null,
+      visitante_corto: m.awayTeam?.shortName ?? null,
+      escudo_local: m.homeTeam?.crest ?? null,
+      escudo_visitante: m.awayTeam?.crest ?? null,
+      estado: m.status,
+      goles_local: m.score?.fullTime?.home ?? null,
+      goles_visitante: m.score?.fullTime?.away ?? null,
+      actualizado: new Date().toISOString(),
+    }))
     if (filas.length) {
       const { error } = await sb.from('liga_partidos').upsert(filas)
       if (error) throw error
     }
     const { data: resueltos } = await sb.rpc('resolver_quiniela')
-    return Response.json({ jornada: actual, partidos: filas.length, resueltos })
+    return Response.json({ partidos: filas.length, resueltos })
   } catch (e) {
     return new Response(String((e as Error).message ?? e), { status: 500 })
   }

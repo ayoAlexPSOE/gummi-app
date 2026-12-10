@@ -5,6 +5,8 @@ import { supabase } from './supabase'
 import { aviso } from './dialogos'
 
 const hora = (iso: string) => new Date(iso).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+// LaLiga fija los horarios unas semanas antes; hasta entonces football-data pone las 00:00 UTC
+const sinHora = (p: any) => p.estado === 'SCHEDULED' && new Date(p.fecha).getUTCHours() === 0 && new Date(p.fecha).getUTCMinutes() === 0
 const signo = (p: any) => p.goles_local == null ? null : p.goles_local > p.goles_visitante ? '1' : p.goles_local < p.goles_visitante ? '2' : 'X'
 
 export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?: () => void }) {
@@ -22,8 +24,8 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
     const q = await supabase.from('quiniela').select('partido_id,pron,resultado').eq('jugador_id', yo)
     setMios(Object.fromEntries((q.data || []).map((x: any) => [x.partido_id, x])))
     if (jornada == null && ps.length) {
-      // la jornada que toca: la primera con algún partido por jugar; si no, la última
-      const sig = ps.find((p: any) => p.estado !== 'FINISHED')
+      // la jornada que toca: la del próximo partido por jugar (por fecha); si no, la última
+      const sig = ps.find((p: any) => p.estado !== 'FINISHED' && p.estado !== 'POSTPONED' && p.estado !== 'CANCELLED')
       setJornada(sig ? sig.jornada : ps[ps.length - 1].jornada)
     }
   }
@@ -41,9 +43,12 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
   const puestos = lista.filter((p) => mios[p.id]).length
   const idx = jornadas.indexOf(j)
   // la jornada entera se cierra cuando empieza su primer partido
-  const inicio = Math.min(...lista.filter((p) => p.estado !== 'POSTPONED' && p.estado !== 'CANCELLED').map((p) => new Date(p.fecha).getTime()))
+  // (igual que en el servidor: los partidos adelantados semanas antes no cuentan, se cierran solos)
+  const fechas = lista.filter((p) => p.estado !== 'POSTPONED' && p.estado !== 'CANCELLED').map((p) => new Date(p.fecha).getTime()).sort((a, b) => a - b)
+  const centro = fechas.length ? fechas[Math.ceil(fechas.length / 2) - 1] : 0
+  const inicio = Math.min(...fechas.filter((f) => f >= centro - 4 * 86400000))
   const jornadaAbierta = inicio > Date.now()
-  const abierto = (p: any) => jornadaAbierta && (p.estado === 'SCHEDULED' || p.estado === 'TIMED')
+  const abierto = (p: any) => jornadaAbierta && new Date(p.fecha).getTime() > Date.now() && (p.estado === 'SCHEDULED' || p.estado === 'TIMED')
 
   const poner = async (p: any, v: string) => {
     if (!abierto(p)) return
@@ -78,7 +83,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
               : <><span className="ql-big">{puestos}</span>/{lista.length} puestos</>}
           </div>
           <div className="ql-barra"><i style={{ width: pct + '%' }} className={decididos ? 'res' : ''} /></div>
-          <div className="ql-cierre">{jornadaAbierta ? `Se cierra ${hora(new Date(inicio).toISOString())}` : 'Ya no se puede cambiar'}</div>
+          <div className="ql-cierre">{!jornadaAbierta ? 'Ya no se puede cambiar' : lista.every(sinHora) ? 'Horarios aún sin fijar' : `Se cierra ${hora(new Date(inicio).toISOString())}`}</div>
         </div>
         <button className="ql-flecha" aria-label="Jornada siguiente" disabled={idx >= jornadas.length - 1} onClick={() => setJornada(jornadas[idx + 1])}>›</button>
       </div>
@@ -99,6 +104,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
                     <div className={'ql-centro' + (vivo ? ' vivo' : '')}>
                       {p.goles_local != null
                         ? <b>{p.goles_local} - {p.goles_visitante}</b>
+                        : sinHora(p) ? <b className="ql-hora pend">Por fijar</b>
                         : <b className="ql-hora">{new Date(p.fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</b>}
                       <small>{p.estado === 'FINISHED' ? 'Final' : vivo ? 'En juego' : p.estado === 'POSTPONED' ? 'Aplazado' : ''}</small>
                     </div>
