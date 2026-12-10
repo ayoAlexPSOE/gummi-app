@@ -1,6 +1,7 @@
 # Publica la web en GitHub Pages cada vez que subes cambios a la rama main.
-# Si existe la rama "beta", también la publica en …/gummi-app/beta/ (versión de pruebas, solo admin).
-# Un cambio en la rama beta lanza el flujo "Beta", y al acabar este vuelve a publicar las dos.
+# Si existen las ramas "beta" o "apuestas", también las publica en …/gummi-app/beta/ y …/gummi-app/apuestas/
+# (entornos de pruebas, solo admin). Un cambio en esas ramas lanza su flujo ("Beta" / "Apuestas"),
+# y al acabar este vuelve a publicarlo todo.
 # El proyecto está dentro de la carpeta gummi-app/gummi-app del repositorio.
 name: Deploy a GitHub Pages
 
@@ -8,7 +9,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: [Beta]
+    workflows: [Beta, Apuestas]
     types: [completed]
   workflow_dispatch:
 
@@ -40,18 +41,21 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      # Versión de pruebas (rama beta), si existe
-      - name: Beta
+      # Entornos de pruebas (ramas beta y apuestas), si existen
+      - name: Entornos de pruebas
         run: |
-          if git ls-remote --exit-code --heads origin beta >/dev/null; then
-            git fetch origin beta
-            git worktree add /tmp/beta origin/beta
-            cd /tmp/beta/gummi-app/gummi-app
-            npm install
-            VITE_BETA=1 npm run build
-            mkdir -p "$GITHUB_WORKSPACE/gummi-app/gummi-app/dist/beta"
-            cp -r dist/. "$GITHUB_WORKSPACE/gummi-app/gummi-app/dist/beta/"
-          fi
+          for rama in beta apuestas; do
+            if git ls-remote --exit-code --heads origin "$rama" >/dev/null; then
+              git fetch origin "$rama"
+              git worktree add "/tmp/$rama" "origin/$rama"
+              cd "/tmp/$rama/gummi-app/gummi-app"
+              npm install
+              VITE_BETA=1 VITE_ENTORNO="$(echo $rama | tr a-z A-Z)" npm run build
+              mkdir -p "$GITHUB_WORKSPACE/gummi-app/gummi-app/dist/$rama"
+              cp -r dist/. "$GITHUB_WORKSPACE/gummi-app/gummi-app/dist/$rama/"
+              cd "$GITHUB_WORKSPACE/gummi-app/gummi-app"
+            fi
+          done
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
