@@ -1,0 +1,13 @@
+# Rama apuestas (quiniela y minijuegos): este flujo solo avisa de que hay cambios. Al terminar,
+# "Deploy a GitHub Pages" (que vive en main) vuelve a publicarlo todo, esta rama en …/gummi-app/apuestas/.
+name: Apuestas
+
+on:
+  push:
+    branches: [apuestas]
+
+jobs:
+  aviso:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Cambios en apuestas; se publicará en /apuestas/"
