@@ -90,6 +90,17 @@ export default function Leyenda({ onMonedas }: { onMonedas?: () => void }) {
         </div>
       )}
 
+      {!estado.terminado && (
+        <div className="ly-pistas">
+          {(estado.pistas || []).map((t: string, i: number) => <div key={i} className="ly-pista">💡 {t}</div>)}
+          {(estado.pistas || []).length < 2 && (
+            <div className="mut ly-pista-sig">
+              {(() => { const f = estado.intentos.length; const falta = f < 3 ? 3 - f : 5 - f; return `💡 Pista en ${falta} ${falta === 1 ? 'fallo' : 'fallos'} más` })()}
+            </div>
+          )}
+        </div>
+      )}
+
       {estado.terminado && estado.solucion && (
         <div className={'card ly-fin' + (estado.acertado ? ' bien' : '')}>
           <div className="mut">{estado.acertado ? `¡Acertado en ${estado.intentos.length}! +${[100, 85, 70, 60, 50, 40, 30, 20][estado.intentos.length - 1]} 🪙` : 'Era…'}</div>
