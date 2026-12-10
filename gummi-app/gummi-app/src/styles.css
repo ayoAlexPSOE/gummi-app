@@ -908,3 +908,57 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 /* Nombre siempre en la misma franja y centrado en vertical, sea de una o de dos líneas */
 .carta .carta-nombre { top:58%; height:14%; display:flex; align-items:center; justify-content:center; white-space:normal; line-height:1; }
 .carta .carta-nombre > span { display:block; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* ---------- Apuestas (monedas de la app) ---------- */
+.ap-saldo { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.ap-saldo b { font-size:28px; font-weight:900; }
+.ap-saldo .mut { font-size:11.5px; }
+.ap-saldo-nota { text-align:right; line-height:1.4; }
+.ap-seg { margin:12px 0; }
+.ap-partido { padding:14px; }
+.ap-cab { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px; }
+.ap-mercado { margin-top:12px; }
+.ap-mercado-t { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--mut); margin-bottom:6px; }
+.ap-fila3, .ap-fila2 { display:grid; gap:6px; }
+.ap-fila3 { grid-template-columns:repeat(3, minmax(0,1fr)); }
+.ap-fila2 { grid-template-columns:repeat(2, minmax(0,1fr)); }
+button.ap-cuota { all:unset; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; border-radius:12px;
+  background:#ffffff0d; border:1px solid var(--line); cursor:pointer; text-align:center; min-width:0; }
+button.ap-cuota span { font-size:12px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+button.ap-cuota b { font-size:17px; font-weight:900; }
+button.ap-cuota.sel, button.ap-jug.sel { background:var(--grad); border-color:transparent; color:var(--acc-t); }
+button.ap-cuota.sel span { color:var(--acc-t); opacity:.8; }
+button.ap-cuota:disabled { opacity:.35; cursor:not-allowed; }
+.ap-nota { font-size:11.5px; margin-top:6px; }
+.ap-jugadores { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; }
+button.ap-jug { all:unset; box-sizing:border-box; display:flex; align-items:center; gap:6px; padding:6px 8px; border-radius:12px; background:#ffffff0d;
+  border:1px solid var(--line); cursor:pointer; min-width:0; }
+.ap-jug-n { flex:1; min-width:0; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+button.ap-jug b { font-size:14px; font-weight:900; }
+.ap-mas { margin-top:6px; width:100%; }
+.ap-mias { padding:6px 12px; }
+.ap-mia { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:13px; }
+.ap-mia:last-child { border-bottom:0; }
+.ap-mia-sels { min-width:0; display:flex; flex-direction:column; gap:3px; }
+.ap-mia-der { display:flex; flex-direction:column; align-items:flex-end; white-space:nowrap; }
+.ap-mia-der .mut { font-size:11px; }
+.ap-mia.ganada .ap-mia-der b { color:#4fd18b; } .ap-mia.perdida .ap-mia-der b { color:#ff7a6b; }
+.ap-res { display:inline-block; width:14px; text-align:center; font-weight:900; }
+.ap-res.ganada { color:#4fd18b; } .ap-res.perdida { color:#ff7a6b; }
+.ap-rico { display:flex; align-items:center; gap:8px; padding:6px 0; }
+.ap-rico.yo .ap-jug-n { color:var(--acc); font-weight:800; }
+.ap-pos { width:18px; text-align:center; font-weight:900; color:var(--mut); }
+.ap-boleto { position:fixed; left:10px; right:10px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:40; max-width:560px; margin:0 auto;
+  background:#0a1240f7; border:1px solid var(--line2); border-radius:20px; padding:12px; box-shadow:0 18px 40px -12px #000; }
+.ap-boleto-sels { display:flex; flex-direction:column; gap:4px; max-height:120px; overflow:auto; }
+.ap-boleto-sel { display:flex; align-items:center; gap:8px; font-size:13px; }
+.ap-boleto-sel span { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ap-boleto-pie { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:10px 0; }
+.ap-imp { display:flex; gap:4px; align-items:center; }
+.ap-imp input { width:70px; padding:8px; text-align:center; font-weight:800; }
+.ap-total { display:flex; flex-direction:column; align-items:flex-end; font-size:12px; }
+.ap-total b { font-size:15px; }
+button.ap-apostar { width:100%; }
+.apuestas { padding-bottom:260px; }
+.ap-seg { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+button.ap-quitar { all:unset; cursor:pointer; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:#ffffff14; color:var(--mut); font-size:12px; }

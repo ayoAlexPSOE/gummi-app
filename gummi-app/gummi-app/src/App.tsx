@@ -6,6 +6,7 @@ import Bienvenida from './Bienvenida'
 import Jugadores from './Jugadores'
 import Partidos, { olvidarPartido } from './Partidos'
 import Votar from './Votar'
+import Apuestas from './Apuestas'
 import Ranking from './Ranking'
 import Avisos from './Avisos'
 import Inicio from './Inicio'
@@ -290,13 +291,14 @@ export default function App() {
           : tab === 'admin' && yo.rol === 'admin' ? <Admin yo={yo} onBack={() => irTab('perfil')} onPartido={(id) => irA('partido', id)} onTab={irTab} />
           : tab === 'avisos' ? <Avisos onIr={irA} onCambio={contarAvisos} />
           : tab === 'votar' ? <Votar yo={yo} />
+          : tab === 'apuestas' ? <Apuestas yo={yo} />
           : tab === 'ranking' ? <Ranking key={vistaRanking} yo={yo} vistaInicial={vistaRanking} />
           : <Jugadores yo={yo} />}
       </main>
       <Dialogos />
       <nav>
         <img className="nav-logo solo-pc" src={logo} alt="Gummi" onClick={() => irTab('inicio')} />
-        {([['inicio', '🏠', 'Inicio'], ['partidos', '⚽', 'Partidos'], ['votar', '🗳️', 'Votar'], ['ranking', '🏆', 'Ranking'], ['jugadores', '👥', 'Plantilla']] as const).map(([id, ic, tx]) => (
+        {([['inicio', '🏠', 'Inicio'], ['partidos', '⚽', 'Partidos'], ['votar', '🗳️', 'Votar'], ['ranking', '🏆', 'Ranking'], ['apuestas', '🎲', 'Apuestas'], ['jugadores', '👥', 'Plantilla']] as const).map(([id, ic, tx]) => (
           <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => { if (id === 'ranking' && tab !== 'ranking') setVistaRanking('tabla'); irTab(id) }}>
             <span className="ic">{ic}</span>{tx}
           </button>
