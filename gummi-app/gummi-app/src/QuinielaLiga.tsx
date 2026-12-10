@@ -61,7 +61,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
     if (g) g[1].push(p); else dias.push([d, [p]])
   }
   const escudo = (src: string | null) => src
-    ? <img src={src} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
+    ? <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
     : <span className="ql-sin-escudo" />
   const pct = lista.length ? Math.round(((decididos ? decididos : puestos) / lista.length) * 100) : 0
 
