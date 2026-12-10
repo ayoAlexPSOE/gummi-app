@@ -9,6 +9,7 @@ import { nombreEquipo, color } from './equipos'
 import { horario } from './util'
 import { aviso } from './dialogos'
 import Avatar from './Avatar'
+import QuinielaLiga from './QuinielaLiga'
 
 type Cuota = { mercado: string; opcion: string; etiqueta: string | null; cuota: number }
 type Sel = Cuota & { partido: number; texto: string }
@@ -110,9 +111,7 @@ export default function Apuestas({ yo }: { yo: any }) {
         <button className={'sec' + (vista === 'liga' ? ' on2' : '')} onClick={() => setVista('liga')}>🏟️ Liga</button>
       </div>
 
-      {vista === 'liga' && (
-        <div className="card vacio"><span>🔜</span>La quiniela de 1ª División llega pronto: aciertas resultados y ganas monedas.</div>
-      )}
+      {vista === 'liga' && <QuinielaLiga yo={yo.id} onMonedas={() => supabase.rpc('mi_saldo').then((r) => r.data != null && setSaldo(r.data as number))} />}
 
       {vista === 'pena' && (
         <>
