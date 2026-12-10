@@ -53,40 +53,75 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
     if (r.error) { aviso(r.error.message, 'error'); cargar() } else onMonedas?.()
   }
 
+  // agrupar por día
+  const dias: [string, any[]][] = []
+  for (const p of lista) {
+    const d = new Date(p.fecha).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+    const g = dias.find((x) => x[0] === d)
+    if (g) g[1].push(p); else dias.push([d, [p]])
+  }
+  const escudo = (src: string | null) => src
+    ? <img src={src} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
+    : <span className="ql-sin-escudo" />
+  const pct = lista.length ? Math.round(((decididos ? decididos : puestos) / lista.length) * 100) : 0
+
   return (
     <>
       <div className="card ql-cab">
-        <button className="sec mini" disabled={idx <= 0} onClick={() => setJornada(jornadas[idx - 1])}>‹</button>
-        <div>
+        <button className="ql-flecha" aria-label="Jornada anterior" disabled={idx <= 0} onClick={() => setJornada(jornadas[idx - 1])}>‹</button>
+        <div className="ql-cab-centro">
+          <div className="ql-cab-eti">LaLiga · {jornadaAbierta ? 'Abierta' : decididos === lista.length && lista.length ? 'Terminada' : 'Cerrada'}</div>
           <b>Jornada {j}</b>
-          <div className="mut">{decididos ? `${aciertos} de ${decididos} acertados · +${aciertos * 20} 🪙` : `${puestos} de ${lista.length} puestos`}</div>
+          <div className="ql-cab-dato">
+            {decididos
+              ? <><span className="ql-big">{aciertos}</span>/{decididos} aciertos · <span className="ql-gana">+{aciertos * 20} 🪙</span></>
+              : <><span className="ql-big">{puestos}</span>/{lista.length} puestos</>}
+          </div>
+          <div className="ql-barra"><i style={{ width: pct + '%' }} className={decididos ? 'res' : ''} /></div>
+          <div className="ql-cierre">{jornadaAbierta ? `Se cierra ${hora(new Date(inicio).toISOString())}` : 'Ya no se puede cambiar'}</div>
         </div>
-        <button className="sec mini" disabled={idx >= jornadas.length - 1} onClick={() => setJornada(jornadas[idx + 1])}>›</button>
+        <button className="ql-flecha" aria-label="Jornada siguiente" disabled={idx >= jornadas.length - 1} onClick={() => setJornada(jornadas[idx + 1])}>›</button>
       </div>
-      <div className="mut ql-reglas">{jornadaAbierta ? `Se cierra el ${hora(new Date(inicio).toISOString())}, al empezar el primer partido` : 'Jornada cerrada'} · Cada acierto +20 🪙 · Pleno +300 🪙</div>
-      <div className="card ql-lista">
-        {lista.map((p) => {
-          const mio = mios[p.id]
-          const res = signo(p)
-          const ab = abierto(p)
-          return (
-            <div key={p.id} className={'ql-fila' + (mio?.resultado ? ' ' + mio.resultado : '')}>
-              <div className="ql-equipos">
-                <div className="ql-eq">{p.escudo_local && <img src={p.escudo_local} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden" }} />}<span>{p.local_corto || p.local}</span>{p.goles_local != null && <b>{p.goles_local}</b>}</div>
-                <div className="ql-eq">{p.escudo_visitante && <img src={p.escudo_visitante} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = "hidden" }} />}<span>{p.visitante_corto || p.visitante}</span>{p.goles_visitante != null && <b>{p.goles_visitante}</b>}</div>
-                <div className="mut ql-hora">{p.estado === 'FINISHED' ? 'Final' : p.estado === 'IN_PLAY' || p.estado === 'PAUSED' ? '🔴 En juego' : p.estado === 'POSTPONED' ? 'Aplazado' : hora(p.fecha)}</div>
-              </div>
-              <div className="ql-botones">
-                {['1', 'X', '2'].map((v) => (
-                  <button key={v} disabled={!ab}
-                    className={'ql-b' + (mio?.pron === v ? ' sel' : '') + (res === v ? ' bueno' : '')}
-                    onClick={() => poner(p, v)}>{v}</button>
-                ))}
-              </div>
-            </div>
-          )
-        })}
-      </div>
+
+      {dias.map(([dia, ps]) => (
+        <div key={dia}>
+          <div className="ql-dia">{dia}</div>
+          <div className="card ql-lista">
+            {ps.map((p) => {
+              const mio = mios[p.id]
+              const res = signo(p)
+              const ab = abierto(p)
+              const vivo = p.estado === 'IN_PLAY' || p.estado === 'PAUSED'
+              return (
+                <div key={p.id} className={'ql-partido' + (mio?.resultado ? ' ' + mio.resultado : '')}>
+                  <div className="ql-enfrentamiento">
+                    <div className="ql-equipo">{escudo(p.escudo_local)}<span>{p.local_corto || p.local}</span></div>
+                    <div className={'ql-centro' + (vivo ? ' vivo' : '')}>
+                      {p.goles_local != null
+                        ? <b>{p.goles_local} - {p.goles_visitante}</b>
+                        : <b className="ql-hora">{new Date(p.fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</b>}
+                      <small>{p.estado === 'FINISHED' ? 'Final' : vivo ? 'En juego' : p.estado === 'POSTPONED' ? 'Aplazado' : ''}</small>
+                    </div>
+                    <div className="ql-equipo der"><span>{p.visitante_corto || p.visitante}</span>{escudo(p.escudo_visitante)}</div>
+                  </div>
+                  <div className="ql-opciones">
+                    {(['1', 'X', '2'] as const).map((v) => {
+                      const elegido = mio?.pron === v
+                      const cls = 'ql-op' + (elegido ? ' sel' : '') + (res && res === v ? ' real' : '') + (res && elegido ? (res === v ? ' bien' : ' mal') : '')
+                      return (
+                        <button key={v} disabled={!ab} className={cls} onClick={() => poner(p, v)}>
+                          <b>{v}</b><small>{v === '1' ? 'Local' : v === 'X' ? 'Empate' : 'Visitante'}</small>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+      <div className="mut ql-reglas">Cada acierto +20 🪙 · Pleno de jornada +300 🪙</div>
     </>
   )
 }
