@@ -1042,3 +1042,4 @@ button.ql-op.bien small, button.ql-op.mal small { color:#fff; opacity:.85; }
 .ly-pistas { display:flex; flex-direction:column; gap:6px; margin:6px 0 4px; }
 .ly-pista { padding:9px 12px; border-radius:12px; background:#ffd24a17; border:1px solid #ffd24a40; font-size:13.5px; font-weight:700; }
 .ly-pista-sig { font-size:12px; text-align:center; }
+.editar-equipos { width:100%; margin-top:10px; }
