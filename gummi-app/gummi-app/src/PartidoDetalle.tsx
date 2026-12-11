@@ -224,6 +224,23 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     setTimeout(() => document.getElementById('equipos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
   }
 
+  // Editar los equipos ya hechos sin rehacerlos: parte de los equipos guardados.
+  // Si alguien se apuntó después, entra en el equipo con menos jugadores.
+  const editarEquipos = () => {
+    const b: Record<string, Eq> = {}
+    for (const x of part) b[x.jugador_id] = x.equipo as Eq
+    for (const jid of confirmados) {
+      if (b[jid] || !perfiles.some((x) => x.id === jid)) continue
+      const nA = Object.values(b).filter((e) => e === 'A').length
+      const nB = Object.values(b).length - nA
+      b[jid] = nA <= nB ? 'A' : 'B'
+    }
+    vibra(15)
+    setColores(p.color_a && p.color_b ? [p.color_a, p.color_b] : elegirColores())
+    setBorrador(b)
+    setTimeout(() => document.getElementById('equipos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
+
   const mover = (jid: string) => {
     if (!borrador) return
     vibra(8)
@@ -676,6 +693,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
             {renderEquipo('A', idsGuardados('A'), false)}
             {renderEquipo('B', idsGuardados('B'), false)}
           </div>
+          {puedeEditarEquipos && <button className="sec editar-equipos" onClick={editarEquipos}>✏️ Editar equipos</button>}
           {admin && p.estado !== 'cerrado' && selectorColores()}
         </>
       ) : (

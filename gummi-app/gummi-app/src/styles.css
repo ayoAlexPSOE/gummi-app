@@ -1180,3 +1180,4 @@ html[data-tema=calle][data-letra] :is(h2,.hero-t,.perfil-nombre,.once-t,.tile b,
 .evo-punto { fill:var(--bg); stroke:var(--acc); stroke-width:2; }
 .evo-punto.on { fill:var(--acc); stroke:var(--txt); stroke-width:2; }
 .evo-pie { font-size:11px; margin-top:4px; }
+.editar-equipos { width:100%; margin-top:10px; }
