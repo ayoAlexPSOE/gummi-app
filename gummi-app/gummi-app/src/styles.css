@@ -908,3 +908,4 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 /* Nombre siempre en la misma franja y centrado en vertical, sea de una o de dos líneas */
 .carta .carta-nombre { top:58%; height:14%; display:flex; align-items:center; justify-content:center; white-space:normal; line-height:1; }
 .carta .carta-nombre > span { display:block; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.editar-equipos { width:100%; margin-top:10px; }
