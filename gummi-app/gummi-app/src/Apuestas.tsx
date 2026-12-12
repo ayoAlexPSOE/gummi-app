@@ -11,6 +11,9 @@ import { aviso } from './dialogos'
 import Avatar from './Avatar'
 import QuinielaLiga from './QuinielaLiga'
 import Leyenda from './Leyenda'
+import Carta from './Carta'
+import EfectoCarta, { EFECTOS, COLORES_AURA, type Efecto } from './EfectoCarta'
+import { medias } from './datos'
 
 type Cuota = { mercado: string; opcion: string; etiqueta: string | null; cuota: number }
 type Sel = Cuota & { partido: number; texto: string }
@@ -33,6 +36,11 @@ export default function Apuestas({ yo }: { yo: any }) {
   const [enviando, setEnviando] = useState(false)
   const [abiertos, setAbiertos] = useState<Record<string, boolean>>({})
   const [falta, setFalta] = useState(false) // el script 35 aún no está
+  // zona de prueba de efectos de carta (solo admin)
+  const [efecto, setEfecto] = useState<Efecto | null>('fuego')
+  const [colorAura, setColorAura] = useState(COLORES_AURA[0])
+  const [miMedia, setMiMedia] = useState<number | null>(null)
+  useEffect(() => { medias().then((m: any) => setMiMedia((m?.data || m || {})[yo.id] ?? null)).catch(() => {}) }, [yo.id])
 
   const cargar = async () => {
     const s = await supabase.rpc('mi_saldo')
@@ -112,6 +120,27 @@ export default function Apuestas({ yo }: { yo: any }) {
         <button className={'sec' + (vista === 'liga' ? ' on2' : '')} onClick={() => setVista('liga')}>🏟️ Liga</button>
         <button className={'sec' + (vista === 'leyenda' ? ' on2' : '')} onClick={() => setVista('leyenda')}>🧩 Leyenda</button>
       </div>
+
+      {yo.rol === 'admin' && (
+        <>
+          <h2>🧪 Efectos de carta (prueba)</h2>
+          <div className="card efc-prueba">
+            <div className="efc-prueba-carta">
+              <EfectoCarta efecto={efecto} color={colorAura}><Carta p={yo} nota={miMedia} skin={yo.carta} /></EfectoCarta>
+            </div>
+            <div className="efc-prueba-botones">
+              <button className={'sec' + (!efecto ? ' on2' : '')} onClick={() => setEfecto(null)}>Sin</button>
+              {EFECTOS.map((e) => <button key={e.id} className={'sec' + (efecto === e.id ? ' on2' : '')} onClick={() => setEfecto(e.id)}>{e.nombre}</button>)}
+            </div>
+            {efecto === 'aura' && (
+              <div className="efc-prueba-colores">
+                {COLORES_AURA.map((c) => <button key={c} aria-label={'Color ' + c} className={c === colorAura ? 'on' : ''} style={{ background: c }} onClick={() => setColorAura(c)} />)}
+              </div>
+            )}
+            <div className="mut" style={{ fontSize: 12, textAlign: 'center' }}>Solo lo ves tú. Así se vería tu carta con cada efecto.</div>
+          </div>
+        </>
+      )}
 
       {vista === 'leyenda' && <Leyenda onMonedas={() => supabase.rpc('mi_saldo').then((r) => r.data != null && setSaldo(r.data as number))} />}
       {vista === 'liga' && <QuinielaLiga yo={yo.id} onMonedas={() => supabase.rpc('mi_saldo').then((r) => r.data != null && setSaldo(r.data as number))} />}
