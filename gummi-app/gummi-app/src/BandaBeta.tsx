@@ -1,4 +1,4 @@
-// Banda de la beta: estilo (Actual/Calle/Pizarra) y, según el estilo, neón y brillo o fondo y letra.
+// Banda de la beta: estilo (Actual/Calle/Estadio) y, según el estilo, neón y brillo o fondo y letra.
 // Solo existe en la beta; se guarda en este móvil (localStorage).
 import { useEffect, useState } from 'react'
 
@@ -16,7 +16,7 @@ const CLAVE_TEMA = 'gummi-tema-beta'
 const CFONDOS = [['negro', 'Negro'], ['plata', 'Plata'], ['azul', 'Azul']] as const
 const LETRAS = [['barlow', 'Barlow'], ['oswald', 'Oswald']] as const
 const CLAVE_CALLE = 'gummi-calle-beta'
-const TEMAS = [['actual', 'Actual'], ['calle', 'Calle'], ['pizarra', 'Pizarra']] as const
+const TEMAS = [['actual', 'Actual'], ['calle', 'Calle'], ['estadio', 'Estadio']] as const
 
 function leer(): [number, number] {
   try {
@@ -29,7 +29,7 @@ export default function BandaBeta() {
   const [[n, b], set] = useState(leer)
   const [tema, setTema] = useState<string>(() => { try { const t = localStorage.getItem(CLAVE_TEMA); return TEMAS.some((x) => x[0] === t) ? t! : 'actual' } catch { return 'actual' } })
   const calle = tema === 'calle'
-  const pizarra = tema === 'pizarra'
+  const estadio = tema === 'estadio'
   const siguienteTema = () => setTema(TEMAS[(TEMAS.findIndex((x) => x[0] === tema) + 1) % TEMAS.length][0])
   const [[cf, le], setC] = useState<[number, number]>(() => {
     try {
@@ -52,15 +52,10 @@ export default function BandaBeta() {
       import('@fontsource-variable/archivo/wdth.css')
       import('@fontsource/oswald/700.css')
       import('@fontsource/barlow-condensed/800.css')
-    } else if (pizarra) {
-      d.tema = 'pizarra'
-      // letras de la pizarra: rotulador para los títulos y Barlow para el texto
-      import('@fontsource/permanent-marker/400.css')
-      import('@fontsource/barlow/400.css')
-      import('@fontsource/barlow/500.css')
-      import('@fontsource/barlow/600.css')
-      import('@fontsource/barlow/700.css')
-      import('@fontsource/barlow-condensed/800.css')
+    } else if (estadio) {
+      d.tema = 'estadio'
+      // títulos y números en Archivo (con ancho variable); el texto sigue en Inter
+      import('@fontsource-variable/archivo/wdth.css')
     } else delete d.tema
     try { localStorage.setItem(CLAVE_TEMA, tema) } catch { /* da igual */ }
   }, [tema])
@@ -73,7 +68,7 @@ export default function BandaBeta() {
   }, [n, b, tema])
   return (
     <div className="beta-banda" style={{ display: 'flex' }}>
-      <span className="clic" style={{ flex: 1, borderRight: pizarra ? 0 : '1px solid #0003' }} onClick={siguienteTema}>
+      <span className="clic" style={{ flex: 1, borderRight: estadio ? 0 : '1px solid #0003' }} onClick={siguienteTema}>
         ✨ Estilo: {TEMAS.find((x) => x[0] === tema)![1]}
       </span>
       {calle && <>

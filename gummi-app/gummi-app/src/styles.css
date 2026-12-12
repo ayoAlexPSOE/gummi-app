@@ -1167,192 +1167,196 @@ html[data-tema=calle] nav button.on::before { content:''; position:absolute; top
 
 
 /* =====================================================================
-   ESTILO "PIZARRA" (prueba en beta; lo activa BandaBeta con data-tema=pizarra)
-   La pizarra del vestuario: fondo verde pizarra con los balones de estrellas
-   dibujados a tiza, títulos a rotulador con su raya, números en condensada,
-   botones de tiza y uno amarillo para lo importante. Nada de neones ni brillos.
-   Se quita borrando este bloque o el atributo.
+   ESTILO "ESTADIO" (prueba en beta; lo activa BandaBeta con data-tema=estadio)
+   Noche de partido, sobrio: negro azulado, balones de estrellas en plata
+   muy apagada, Archivo para títulos y números, Inter para el texto.
+   Blanco para la acción principal, azul hielo para lo elegido y oro solo
+   para premios. Sin neones, sin degradados, sin brillos.
    ===================================================================== */
-html[data-tema=pizarra] {
-  --bg:#17201b; --card:#1f2a23; --card2:#26332b; --line:#ece6d324; --line2:#f2cf4e66;
-  --txt:#ece6d3; --mut:#a3a898; --acc:#f2cf4e; --acc-t:#1c1a10; --acc2:#f2cf4e;
-  --rojo:#e8705f; --verde:#86c98a;
-  --grad:linear-gradient(#f2cf4e,#f2cf4e); --grad-suave:none;
-  --cristal:#1f2a23; --sombra:none; --r:12px;
-  --titulo:'Barlow Condensed','Arial Narrow',sans-serif;
-  --rotu:'Permanent Marker','Comic Sans MS',cursive;
-  --num:'Barlow Condensed','Arial Narrow',sans-serif;
-  --eti:'Barlow',Inter,system-ui,sans-serif;
-  --nav-fondo:#141c17;
+html[data-tema=estadio] {
+  --bg:#090c13; --card:#11161f; --card2:#171e2a; --line:#212a38; --line2:#9cc2ff55;
+  --txt:#edf1f7; --mut:#8b95a7; --acc:#9cc2ff; --acc-t:#08111f; --acc2:#d9b45a; --oro:#d9b45a;
+  --rojo:#ef6b6b; --verde:#5fca8e;
+  --grad:linear-gradient(#9cc2ff,#9cc2ff); --grad-suave:none;
+  --cristal:#11161f; --sombra:none; --r:14px;
+  --titulo:'Archivo Variable','Archivo',Inter,system-ui,sans-serif;
+  --eti:Inter,system-ui,sans-serif;
+  --nav-fondo:#0b0f17;
 }
 /* fondo: el mismo de la app (balones de estrellas), algo más apagado para que mande el contenido */
-html[data-tema=pizarra] body::after { background:linear-gradient(180deg,#050a2659,#050a26a6); }
-html[data-tema=pizarra] *, html[data-tema=pizarra] *::before, html[data-tema=pizarra] *::after { animation:none !important; }
-html[data-tema=pizarra] .card, html[data-tema=pizarra] .tile, html[data-tema=pizarra] .jug, html[data-tema=pizarra] .once, html[data-tema=pizarra] .perfil-cab {
+html[data-tema=estadio] body::after { background:linear-gradient(180deg,#050a2659,#050a26a6); }
+html[data-tema=estadio] *, html[data-tema=estadio] *::before, html[data-tema=estadio] *::after { animation:none !important; }
+html[data-tema=estadio] .card, html[data-tema=estadio] .tile, html[data-tema=estadio] .jug, html[data-tema=estadio] .once, html[data-tema=estadio] .perfil-cab {
   background:var(--card); border:1px solid var(--line); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 
 /* cabecera y menú */
-html[data-tema=pizarra] header { background:#050a26e8; backdrop-filter:none; -webkit-backdrop-filter:none; border-bottom:1px solid #ffffff12; }
-html[data-tema=pizarra] header .quien .avatar { box-shadow:none; border:1px solid #2c3a78; }
-html[data-tema=pizarra] .aviso-sobre { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:20px; }
-html[data-tema=pizarra] .aviso-sobre-btn { border-radius:999px; }
-html[data-tema=pizarra] .badge { background:var(--acc); color:var(--acc-t); box-shadow:none; }
+html[data-tema=estadio] header { background:#050a26e8; backdrop-filter:none; -webkit-backdrop-filter:none; border-bottom:1px solid #ffffff12; }
+html[data-tema=estadio] header .quien .avatar { box-shadow:none; border:1px solid #2c3a78; }
+html[data-tema=estadio] .aviso-sobre { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:20px; }
+html[data-tema=estadio] .aviso-sobre-btn { border-radius:999px; }
+html[data-tema=estadio] .badge { background:var(--acc); color:var(--acc-t); box-shadow:none; }
 
 /* títulos tipo cartel */
-html[data-tema=pizarra] h2 { font-family:var(--titulo); font-weight:400; font-size:30px; letter-spacing:-.2px; margin:30px 0 10px; line-height:1; }
-html[data-tema=pizarra] h2::before, html[data-tema=pizarra] h2::after { display:none; }
-html[data-tema=pizarra] .hero-t, html[data-tema=pizarra] .perfil-nombre, html[data-tema=pizarra] .once-t { font-family:var(--titulo); font-weight:400; letter-spacing:0; }
-html[data-tema=pizarra] .hero-t { font-size:34px; line-height:1; }
-html[data-tema=pizarra] .perfil-nombre { font-size:36px; line-height:.95; }
-html[data-tema=pizarra] .tile b, html[data-tema=pizarra] .marcador-mini b, html[data-tema=pizarra] .top-fila b { font-family:var(--titulo); font-weight:400; background:none; color:var(--txt); filter:none; letter-spacing:0; }
-html[data-tema=pizarra] .perfil-info .dorsal { font-family:var(--titulo); font-weight:400; color:var(--acc); -webkit-text-stroke:0; filter:none; }
+html[data-tema=estadio] h2 { font-family:var(--titulo); font-weight:400; font-size:30px; letter-spacing:-.2px; margin:30px 0 10px; line-height:1; }
+html[data-tema=estadio] h2::before, html[data-tema=estadio] h2::after { display:none; }
+html[data-tema=estadio] .hero-t, html[data-tema=estadio] .perfil-nombre, html[data-tema=estadio] .once-t { font-family:var(--titulo); font-weight:400; letter-spacing:0; }
+html[data-tema=estadio] .hero-t { font-size:34px; line-height:1; }
+html[data-tema=estadio] .perfil-nombre { font-size:36px; line-height:.95; }
+html[data-tema=estadio] .tile b, html[data-tema=estadio] .marcador-mini b, html[data-tema=estadio] .top-fila b { font-family:var(--titulo); font-weight:400; background:none; color:var(--txt); filter:none; letter-spacing:0; }
+html[data-tema=estadio] .perfil-info .dorsal { font-family:var(--titulo); font-weight:400; color:var(--acc); -webkit-text-stroke:0; filter:none; }
 
 /* etiquetas pequeñas: ancha, mayúsculas, espaciada */
-html[data-tema=pizarra] .tag, html[data-tema=pizarra] .mut.eti, html[data-tema=pizarra] .hero > .mut:first-child, html[data-tema=pizarra] .cats button, html[data-tema=pizarra] .pos-grid button, html[data-tema=pizarra] button.admin-tag {
+html[data-tema=estadio] .tag, html[data-tema=estadio] .mut.eti, html[data-tema=estadio] .hero > .mut:first-child, html[data-tema=estadio] .cats button, html[data-tema=estadio] .pos-grid button, html[data-tema=estadio] button.admin-tag {
   font-family:var(--eti); font-stretch:125%; letter-spacing:.06em; }
-html[data-tema=pizarra] .tag { background:#13205a; border:1px solid #ffffff1f; border-radius:999px; padding:3px 10px; font-size:10.5px; color:#d0d6f0; }
-html[data-tema=pizarra] .tag.pos-portero, html[data-tema=pizarra] .tag.pos-defensa, html[data-tema=pizarra] .tag.pos-medio, html[data-tema=pizarra] .tag.pos-banda, html[data-tema=pizarra] .tag.pos-delantero { background:#13205a; border-color:#ffffff1f; }
-html[data-tema=pizarra] .tag.pos-portero { color:#ffb020; } html[data-tema=pizarra] .tag.pos-defensa { color:#6fb1ff; } html[data-tema=pizarra] .tag.pos-medio { color:#4fd18b; }
-html[data-tema=pizarra] .tag.pos-banda { color:#c39bff; } html[data-tema=pizarra] .tag.pos-delantero { color:#ff7a5c; }
-html[data-tema=pizarra] .tag.estado-convocatoria { background:#ff4d2e1f; border-color:#ff4d2e55; color:#ff8a70; }
+html[data-tema=estadio] .tag { background:#13205a; border:1px solid #ffffff1f; border-radius:999px; padding:3px 10px; font-size:10.5px; color:#d0d6f0; }
+html[data-tema=estadio] .tag.pos-portero, html[data-tema=estadio] .tag.pos-defensa, html[data-tema=estadio] .tag.pos-medio, html[data-tema=estadio] .tag.pos-banda, html[data-tema=estadio] .tag.pos-delantero { background:#13205a; border-color:#ffffff1f; }
+html[data-tema=estadio] .tag.pos-portero { color:#ffb020; } html[data-tema=estadio] .tag.pos-defensa { color:#6fb1ff; } html[data-tema=estadio] .tag.pos-medio { color:#4fd18b; }
+html[data-tema=estadio] .tag.pos-banda { color:#c39bff; } html[data-tema=estadio] .tag.pos-delantero { color:#ff7a5c; }
+html[data-tema=estadio] .tag.estado-convocatoria { background:#ff4d2e1f; border-color:#ff4d2e55; color:#ff8a70; }
 
 /* botones: píldoras planas */
-html[data-tema=pizarra] input, html[data-tema=pizarra] select { background:#081038; border:1px solid #ffffff1f; border-radius:14px; }
-html[data-tema=pizarra] input:focus, html[data-tema=pizarra] select:focus { border-color:var(--acc); box-shadow:none; }
+html[data-tema=estadio] input, html[data-tema=estadio] select { background:#081038; border:1px solid #ffffff1f; border-radius:14px; }
+html[data-tema=estadio] input:focus, html[data-tema=estadio] select:focus { border-color:var(--acc); box-shadow:none; }
 /* :where() deja la especificidad como la de 'button' a secas, para no pisar botones con estilo propio */
-:where(html[data-tema=pizarra]) button { border-radius:999px; box-shadow:none; }
-:where(html[data-tema=pizarra]) button:active { filter:none; transform:scale(.97); }
-html[data-tema=pizarra] button.sec { background:#0c1544f2; color:var(--txt); border:1px solid #ffffff1f; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
-html[data-tema=pizarra] button.sec:active { background:#18266a; }
-html[data-tema=pizarra] button.on2, html[data-tema=pizarra] button.sec.on2 { background:var(--acc); color:var(--acc-t); border-color:var(--acc); box-shadow:none; }
-html[data-tema=pizarra] button.grande.sel { box-shadow:none; }
-html[data-tema=pizarra] button.grande.sel > div { transform:none; }
-html[data-tema=pizarra] button.mini { border-radius:999px; }
-html[data-tema=pizarra] .cats button { font-size:10px; text-transform:uppercase; border-radius:16px; }
-html[data-tema=pizarra] .pos-grid button { border-radius:14px; font-size:10px; text-transform:uppercase; }
-html[data-tema=pizarra] button.admin-tag { background:#ff4d2e1f; color:var(--acc); border:1px solid #ff4d2e55; }
-html[data-tema=pizarra] button.gen-equipos { background:var(--acc); color:var(--acc-t); box-shadow:none; border-radius:22px; font-family:var(--titulo); font-weight:400; font-size:26px; letter-spacing:.3px; }
-html[data-tema=pizarra] button.gen-equipos::after { display:none; }
-html[data-tema=pizarra] .nota-chips button.nc { border-radius:12px; background:#0c1544f2; border-color:#ffffff1f; font-family:var(--titulo); font-weight:400; font-size:20px; }
-html[data-tema=pizarra] .nota-chips button.nc.on { box-shadow:none; transform:none; }
+:where(html[data-tema=estadio]) button { border-radius:999px; box-shadow:none; }
+:where(html[data-tema=estadio]) button:active { filter:none; transform:scale(.97); }
+html[data-tema=estadio] button.sec { background:#0c1544f2; color:var(--txt); border:1px solid #ffffff1f; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+html[data-tema=estadio] button.sec:active { background:#18266a; }
+html[data-tema=estadio] button.on2, html[data-tema=estadio] button.sec.on2 { background:var(--acc); color:var(--acc-t); border-color:var(--acc); box-shadow:none; }
+html[data-tema=estadio] button.grande.sel { box-shadow:none; }
+html[data-tema=estadio] button.grande.sel > div { transform:none; }
+html[data-tema=estadio] button.mini { border-radius:999px; }
+html[data-tema=estadio] .cats button { font-size:10px; text-transform:uppercase; border-radius:16px; }
+html[data-tema=estadio] .pos-grid button { border-radius:14px; font-size:10px; text-transform:uppercase; }
+html[data-tema=estadio] button.admin-tag { background:#ff4d2e1f; color:var(--acc); border:1px solid #ff4d2e55; }
+html[data-tema=estadio] button.gen-equipos { background:var(--acc); color:var(--acc-t); box-shadow:none; border-radius:22px; font-family:var(--titulo); font-weight:400; font-size:26px; letter-spacing:.3px; }
+html[data-tema=estadio] button.gen-equipos::after { display:none; }
+html[data-tema=estadio] .nota-chips button.nc { border-radius:12px; background:#0c1544f2; border-color:#ffffff1f; font-family:var(--titulo); font-weight:400; font-size:20px; }
+html[data-tema=estadio] .nota-chips button.nc.on { box-shadow:none; transform:none; }
 
 /* inicio */
-html[data-tema=pizarra] .hero { background:var(--card); border:1px solid var(--line); box-shadow:none; border-radius:26px; padding:18px; }
-html[data-tema=pizarra] .hero::before, html[data-tema=pizarra] .hero::after { display:none; }
-html[data-tema=pizarra] .hero-h { background:none; color:var(--acc); -webkit-background-clip:border-box; background-clip:border-box; }
-html[data-tema=pizarra] .hero .tile { background:#07102f; border:1px solid #ffffff17; box-shadow:none; }
-html[data-tema=pizarra] .tile::before { display:none; }
-html[data-tema=pizarra] .aviso { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:18px; }
-html[data-tema=pizarra] .card.alerta { background:#1d1a2e; border-color:#ffb02040; }
-html[data-tema=pizarra] .card.alerta::before { display:none; }
-html[data-tema=pizarra] .card.hecho { background:#0b2232; border-color:#4fd18b40; }
-html[data-tema=pizarra] .card.unread { border-left:3px solid var(--acc); }
-html[data-tema=pizarra] .chip { transform:none; border-radius:999px; box-shadow:none; font-family:var(--titulo); font-weight:400; }
-html[data-tema=pizarra] .chip.V { background:#2f9e5f; } html[data-tema=pizarra] .chip.E { background:#55545f; } html[data-tema=pizarra] .chip.D { background:#c63a2a; }
+html[data-tema=estadio] .hero { background:var(--card); border:1px solid var(--line); box-shadow:none; border-radius:26px; padding:18px; }
+html[data-tema=estadio] .hero::before, html[data-tema=estadio] .hero::after { display:none; }
+html[data-tema=estadio] .hero-h { background:none; color:var(--acc); -webkit-background-clip:border-box; background-clip:border-box; }
+html[data-tema=estadio] .hero .tile { background:#07102f; border:1px solid #ffffff17; box-shadow:none; }
+html[data-tema=estadio] .tile::before { display:none; }
+html[data-tema=estadio] .aviso { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:18px; }
+html[data-tema=estadio] .card.alerta { background:#1d1a2e; border-color:#ffb02040; }
+html[data-tema=estadio] .card.alerta::before { display:none; }
+html[data-tema=estadio] .card.hecho { background:#0b2232; border-color:#4fd18b40; }
+html[data-tema=estadio] .card.unread { border-left:3px solid var(--acc); }
+html[data-tema=estadio] .chip { transform:none; border-radius:999px; box-shadow:none; font-family:var(--titulo); font-weight:400; }
+html[data-tema=estadio] .chip.V { background:#2f9e5f; } html[data-tema=estadio] .chip.E { background:#55545f; } html[data-tema=estadio] .chip.D { background:#c63a2a; }
 
 /* avatares, perfil, avisos */
-html[data-tema=pizarra] .avatar { background:#ffffff1f; color:var(--txt); border:1px solid #2c3a78; }
-html[data-tema=pizarra] .perfil-cab { background:var(--card); border-radius:26px; }
-html[data-tema=pizarra] .perfil-cab .avatar { box-shadow:0 0 0 3px #050a26, 0 0 0 4px var(--acc); }
-html[data-tema=pizarra] .toast { background:var(--txt); color:#050a26; box-shadow:0 10px 30px -10px #000; }
-html[data-tema=pizarra] .tirar { background:#0c1544f2; border-color:#ffffff1f; }
-html[data-tema=pizarra] .tirar.listo { box-shadow:0 0 0 2px var(--acc); }
-html[data-tema=pizarra] .cargando .balon, html[data-tema=pizarra] .vacio > span { filter:none; }
-html[data-tema=pizarra] .campo { border-color:#ffffff1f; box-shadow:none; background:repeating-linear-gradient(0deg,#173a26 0 34px,#14331f 34px 68px); }
-html[data-tema=pizarra] .jug:active { border-color:#34448a; }
-html[data-tema=pizarra] .aviso-sobre-btn, html[data-tema=pizarra] .mc-barra i, html[data-tema=pizarra] .mvp-barra-fondo span { background:var(--acc); color:var(--acc-t); box-shadow:none; }
-html[data-tema=pizarra] .top-fila.yo { color:var(--acc); }
-html[data-tema=pizarra] .beta-banda span { font-family:var(--eti); font-stretch:110%; }
+html[data-tema=estadio] .avatar { background:#ffffff1f; color:var(--txt); border:1px solid #2c3a78; }
+html[data-tema=estadio] .perfil-cab { background:var(--card); border-radius:26px; }
+html[data-tema=estadio] .perfil-cab .avatar { box-shadow:0 0 0 3px #050a26, 0 0 0 4px var(--acc); }
+html[data-tema=estadio] .toast { background:var(--txt); color:#050a26; box-shadow:0 10px 30px -10px #000; }
+html[data-tema=estadio] .tirar { background:#0c1544f2; border-color:#ffffff1f; }
+html[data-tema=estadio] .tirar.listo { box-shadow:0 0 0 2px var(--acc); }
+html[data-tema=estadio] .cargando .balon, html[data-tema=estadio] .vacio > span { filter:none; }
+html[data-tema=estadio] .campo { border-color:#ffffff1f; box-shadow:none; background:repeating-linear-gradient(0deg,#173a26 0 34px,#14331f 34px 68px); }
+html[data-tema=estadio] .jug:active { border-color:#34448a; }
+html[data-tema=estadio] .aviso-sobre-btn, html[data-tema=estadio] .mc-barra i, html[data-tema=estadio] .mvp-barra-fondo span { background:var(--acc); color:var(--acc-t); box-shadow:none; }
+html[data-tema=estadio] .top-fila.yo { color:var(--acc); }
+html[data-tema=estadio] .beta-banda span { font-family:var(--eti); font-stretch:110%; }
 
 
 
-/* ---------- Pizarra: barra de abajo (iconos de línea, como en Calle) ---------- */
-html[data-tema=pizarra] nav .ic { display:block; width:22px; height:22px; font-size:0; background:currentColor; filter:none; transform:none; }
-html[data-tema=pizarra] nav button.on .ic { filter:none; transform:none; }
-html[data-tema=pizarra] nav button.on::after { display:none; }
-html[data-tema=pizarra] nav button:nth-of-type(1) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/></svg>") center/contain no-repeat; }
-html[data-tema=pizarra] nav button:nth-of-type(2) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z'/><path d='M12 7.5V3.2M16 10.4l4-1.4M14.5 15l2.6 3.4M9.5 15l-2.6 3.4M8 10.4L4 9'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z'/><path d='M12 7.5V3.2M16 10.4l4-1.4M14.5 15l2.6 3.4M9.5 15l-2.6 3.4M8 10.4L4 9'/></svg>") center/contain no-repeat; }
-html[data-tema=pizarra] nav button:nth-of-type(3) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M7 13V4h10v9'/><path d='M9.8 8.2l1.6 1.6 3-3.2'/><path d='M3 13h18v7H3z'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M7 13V4h10v9'/><path d='M9.8 8.2l1.6 1.6 3-3.2'/><path d='M3 13h18v7H3z'/></svg>") center/contain no-repeat; }
-html[data-tema=pizarra] nav button:nth-of-type(4) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M8 4h8v5a4 4 0 0 1-8 0z'/><path d='M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M8 4h8v5a4 4 0 0 1-8 0z'/><path d='M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z'/></svg>") center/contain no-repeat; }
-html[data-tema=pizarra] nav button:nth-of-type(5) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M3 20a6 6 0 0 1 12 0'/><circle cx='17' cy='9' r='2.5'/><path d='M16.5 14.2A5 5 0 0 1 21 19.5'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M3 20a6 6 0 0 1 12 0'/><circle cx='17' cy='9' r='2.5'/><path d='M16.5 14.2A5 5 0 0 1 21 19.5'/></svg>") center/contain no-repeat; }
-html[data-tema=pizarra] nav button { background:none; border-radius:0; min-height:52px; gap:4px; color:#8a8a86; font-size:10px; flex-direction:column; justify-content:center; position:relative; }
-html[data-tema=pizarra] nav button.on { background:none; color:var(--acc); box-shadow:none; }
-html[data-tema=pizarra] nav button.on::before { content:''; position:absolute; top:-7px; left:30%; right:30%; height:3px; border-radius:0 0 3px 3px; background:var(--acc); }
+/* ---------- Estadio: barra de abajo (iconos de línea) ---------- */
+html[data-tema=estadio] nav .ic { display:block; width:22px; height:22px; font-size:0; background:currentColor; filter:none; transform:none; }
+html[data-tema=estadio] nav button.on .ic { filter:none; transform:none; }
+html[data-tema=estadio] nav button.on::after { display:none; }
+html[data-tema=estadio] nav button:nth-of-type(1) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'/></svg>") center/contain no-repeat; }
+html[data-tema=estadio] nav button:nth-of-type(2) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z'/><path d='M12 7.5V3.2M16 10.4l4-1.4M14.5 15l2.6 3.4M9.5 15l-2.6 3.4M8 10.4L4 9'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7.5l4 2.9-1.5 4.6h-5L8 10.4z'/><path d='M12 7.5V3.2M16 10.4l4-1.4M14.5 15l2.6 3.4M9.5 15l-2.6 3.4M8 10.4L4 9'/></svg>") center/contain no-repeat; }
+html[data-tema=estadio] nav button:nth-of-type(3) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M7 13V4h10v9'/><path d='M9.8 8.2l1.6 1.6 3-3.2'/><path d='M3 13h18v7H3z'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M7 13V4h10v9'/><path d='M9.8 8.2l1.6 1.6 3-3.2'/><path d='M3 13h18v7H3z'/></svg>") center/contain no-repeat; }
+html[data-tema=estadio] nav button:nth-of-type(4) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M8 4h8v5a4 4 0 0 1-8 0z'/><path d='M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M8 4h8v5a4 4 0 0 1-8 0z'/><path d='M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z'/></svg>") center/contain no-repeat; }
+html[data-tema=estadio] nav button:nth-of-type(5) .ic { -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M3 20a6 6 0 0 1 12 0'/><circle cx='17' cy='9' r='2.5'/><path d='M16.5 14.2A5 5 0 0 1 21 19.5'/></svg>") center/contain no-repeat; mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8' r='3.5'/><path d='M3 20a6 6 0 0 1 12 0'/><circle cx='17' cy='9' r='2.5'/><path d='M16.5 14.2A5 5 0 0 1 21 19.5'/></svg>") center/contain no-repeat; }
+html[data-tema=estadio] nav button { background:none; border-radius:0; min-height:52px; gap:4px; color:#8a8a86; font-size:10px; flex-direction:column; justify-content:center; position:relative; }
+html[data-tema=estadio] nav button.on { background:none; color:var(--acc); box-shadow:none; }
+html[data-tema=estadio] nav button.on::before { content:''; position:absolute; top:-7px; left:30%; right:30%; height:3px; border-radius:0 0 3px 3px; background:var(--acc); }
 
 
-/* ---------- Pizarra: lo propio ---------- */
-/* fondo: los balones de estrellas dibujados con tiza sobre la pizarra del vestuario */
-html[data-tema=pizarra] body { font-family:'Barlow',Inter,system-ui,sans-serif; font-size:15.5px; }
-html[data-tema=pizarra] body::before { background:url('./fondos/pizarra.svg') center / cover no-repeat; }
-html[data-tema=pizarra] body::after { background:linear-gradient(180deg,#17201b33,#17201b99); }
-html[data-tema=pizarra] .card, html[data-tema=pizarra] .tile, html[data-tema=pizarra] .jug, html[data-tema=pizarra] .once, html[data-tema=pizarra] .perfil-cab {
-  border:1.5px solid var(--line); border-radius:12px; }
-html[data-tema=pizarra] header { background:#17201bf0; border-bottom:1.5px solid #ece6d31c; }
-html[data-tema=pizarra] header .quien b { font-weight:600; }
 
-/* títulos a rotulador, con su raya de tiza debajo (lo único "dibujado" de la app) */
-html[data-tema=pizarra] h2 { font-family:var(--rotu); font-weight:400; font-size:25px; letter-spacing:.2px; text-transform:none; margin:30px 0 12px; line-height:1.15;
-  display:inline-block; padding-bottom:6px; color:var(--txt);
-  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6 C 40 2, 80 9, 120 5 S 180 3, 198 6' fill='none' stroke='%23f2cf4e' stroke-width='2.6' stroke-linecap='round' opacity='.9'/></svg>") left bottom / 100% 9px no-repeat; }
-html[data-tema=pizarra] .hero-t, html[data-tema=pizarra] .perfil-nombre, html[data-tema=pizarra] .once-t, html[data-tema=pizarra] .titulo-partido, html[data-tema=pizarra] .bienv-card h1 { font-family:var(--rotu); font-weight:400; letter-spacing:.2px; text-transform:none; }
-html[data-tema=pizarra] .hero-t { font-size:30px; line-height:1.1; }
-html[data-tema=pizarra] .hero-h { color:var(--acc); font-family:var(--num); font-weight:800; font-size:34px; letter-spacing:0; }
-html[data-tema=pizarra] .titulo-partido { font-weight:400; font-size:24px; line-height:1.2; }
-html[data-tema=pizarra] .perfil-nombre { font-size:32px; line-height:1.05; }
-/* los números, en condensada (se leen de un vistazo, como un marcador) */
-html[data-tema=pizarra] :is(.tile b, .marcador-mini b, .top-fila b, .marcador-num, .perfil-info .dorsal, .chip, .nota-chips button.nc) { font-family:var(--num); font-weight:800; letter-spacing:0; }
-html[data-tema=pizarra] .tile b { font-size:30px; }
-html[data-tema=pizarra] .avatar { font-family:var(--eti); font-weight:700; }
-html[data-tema=pizarra] .equipo-cab b { font-family:var(--num); font-weight:800; font-size:16px; letter-spacing:.3px; }
-html[data-tema=pizarra] .perfil-info .dorsal { color:var(--acc); }
+/* ---------- Estadio: lo propio ---------- */
+html[data-tema=estadio] body { font-family:Inter,system-ui,sans-serif; font-feature-settings:'tnum' 1, 'cv11' 1; }
+html[data-tema=estadio] body::before { background:url('./fondos/estadio.svg') center / cover no-repeat; }
+html[data-tema=estadio] body::after { background:linear-gradient(180deg,#090c1333,#090c13b3); }
+html[data-tema=estadio] .card, html[data-tema=estadio] .tile, html[data-tema=estadio] .jug, html[data-tema=estadio] .once, html[data-tema=estadio] .perfil-cab {
+  background:var(--card); border:1px solid var(--line); border-radius:14px; }
+html[data-tema=estadio] header { background:#090c13f2; border-bottom:1px solid #161d29; }
+html[data-tema=estadio] header .quien b { font-weight:600; }
 
-/* etiquetas: normales, sin mayúsculas espaciadas */
-html[data-tema=pizarra] :is(.tag, .mut.eti, .hero > .mut:first-child, .cats button, .pos-grid button, button.admin-tag) { font-family:var(--eti); font-stretch:100%; letter-spacing:0; text-transform:none; }
-html[data-tema=pizarra] .hero > .mut:first-child { font-size:13px !important; text-transform:none !important; letter-spacing:0 !important; color:var(--mut); }
-html[data-tema=pizarra] .tag { background:transparent; border:1.5px solid #ece6d333; border-radius:6px; padding:2px 8px; font-size:11.5px; font-weight:600; color:var(--txt); }
-html[data-tema=pizarra] :is(.tag.pos-portero,.tag.pos-defensa,.tag.pos-medio,.tag.pos-banda,.tag.pos-delantero) { background:transparent; border-color:currentColor; }
-html[data-tema=pizarra] .tag.estado-convocatoria { background:transparent; border-color:#f2cf4e88; color:var(--acc); }
-html[data-tema=pizarra] .tag.estado-equipos { background:transparent; border-color:#86c98a88; color:var(--verde); }
+/* títulos: Archivo algo ancha, en minúsculas normales, con una línea fina que corre hasta el borde */
+html[data-tema=estadio] :is(h2,.hero-t,.perfil-nombre,.once-t,.titulo-partido,.bienv-card h1,button.gen-equipos) { font-family:var(--titulo); font-variation-settings:'wdth' 112; text-transform:none; }
+html[data-tema=estadio] h2 { font-weight:700; font-size:20px; letter-spacing:-.1px; margin:30px 0 12px; line-height:1.2; display:flex; align-items:center; gap:12px; }
+html[data-tema=estadio] h2::before { display:none; }
+html[data-tema=estadio] h2::after { display:block; content:''; flex:1; height:1px; background:var(--line); }
+html[data-tema=estadio] h2.titulo-partido { display:block; font-size:22px; font-weight:700; letter-spacing:-.2px; }
+html[data-tema=estadio] h2.titulo-partido::after { display:none; }
+html[data-tema=estadio] .hero-t { font-weight:700; font-size:28px; line-height:1.08; letter-spacing:-.4px; }
+html[data-tema=estadio] .hero-h { color:var(--acc); font-weight:600; font-variation-settings:'wdth' 100; }
+html[data-tema=estadio] .perfil-nombre { font-weight:800; font-size:30px; line-height:1.02; letter-spacing:-.5px; }
+html[data-tema=estadio] .once-t { font-weight:700; font-size:17px; }
+/* números: Archivo estrecha y gruesa, cifras del mismo ancho */
+html[data-tema=estadio] :is(.tile b, .marcador-mini b, .top-fila b, .marcador-num, .perfil-info .dorsal, .chip, .nota-chips button.nc, .rank-val, .podio-v, .premio-v b, .voto-admin-media, .marcador.editable input) {
+  font-family:var(--titulo); font-variation-settings:'wdth' 88; font-weight:800; letter-spacing:-.3px; font-feature-settings:'tnum' 1; }
+html[data-tema=estadio] .perfil-info .dorsal { color:var(--txt); -webkit-text-stroke:0; }
+html[data-tema=estadio] .avatar { font-family:Inter,system-ui,sans-serif; font-weight:700; background:#1d2533; color:#c9d3e3; border:1px solid #2a3445; }
+html[data-tema=estadio] .equipo-cab b { font-family:var(--titulo); font-variation-settings:'wdth' 112; font-weight:700; letter-spacing:0; text-transform:none; font-size:14px; }
 
-/* botones: tiza (borde) y el principal relleno, como una tarjeta de cartulina */
-:where(html[data-tema=pizarra]) button { border-radius:10px; box-shadow:none; font-family:var(--eti); font-weight:700; }
-/* principal: cartulina clara con letra oscura (:where para no pisar botones con estilo propio) */
-:where(html[data-tema=pizarra]) button { background:var(--txt); color:#17201b; letter-spacing:0; }
-html[data-tema=pizarra] button.sec { background:transparent; color:var(--txt); border:1.5px solid #ece6d338; }
-html[data-tema=pizarra] button.sec:active { background:#ece6d314; }
-html[data-tema=pizarra] button.on2, html[data-tema=pizarra] button.sec.on2 { background:var(--acc); color:var(--acc-t); border-color:var(--acc); }
-html[data-tema=pizarra] button.mini { border-radius:8px; }
-html[data-tema=pizarra] button.gen-equipos { background:var(--acc); color:var(--acc-t); border-radius:12px; font-family:var(--rotu); font-weight:400; font-size:22px; letter-spacing:.2px; text-transform:none; }
-html[data-tema=pizarra] .respuesta button.sel, html[data-tema=pizarra] .seg button.on { background:var(--acc); color:var(--acc-t); border-color:var(--acc); }
-html[data-tema=pizarra] .nota-chips button.nc { border-radius:8px; background:transparent; border:1.5px solid #ece6d333; font-size:19px; }
-html[data-tema=pizarra] .nota-chips button.nc.on { background:var(--c); border-color:var(--c); color:#111; }
-html[data-tema=pizarra] input, html[data-tema=pizarra] select { background:#141c17; border:1.5px solid #ece6d330; border-radius:10px; color:var(--txt); }
+/* etiquetas: discretas, sin mayúsculas espaciadas */
+html[data-tema=estadio] :is(.tag, .mut.eti, .hero > .mut:first-child, .cats button, .pos-grid button, button.admin-tag) { font-family:Inter,system-ui,sans-serif; font-stretch:100%; letter-spacing:0; text-transform:none; }
+html[data-tema=estadio] .hero > .mut:first-child { font-size:13px !important; text-transform:none !important; letter-spacing:0 !important; }
+html[data-tema=estadio] .tag { background:#1a2130; border:1px solid #273142; border-radius:6px; padding:2px 8px; font-size:11.5px; font-weight:600; color:#c4cddc; }
+html[data-tema=estadio] :is(.tag.pos-portero,.tag.pos-defensa,.tag.pos-medio,.tag.pos-banda,.tag.pos-delantero) { background:#1a2130; border-color:#273142; }
+html[data-tema=estadio] .tag.estado-convocatoria { background:#9cc2ff14; border-color:#9cc2ff40; color:var(--acc); }
+html[data-tema=estadio] .tag.estado-equipos { background:#5fca8e14; border-color:#5fca8e40; color:var(--verde); }
+
+/* botones: la acción principal en blanco; secundarios con borde fino; lo elegido en azul hielo */
+:where(html[data-tema=estadio]) button { border-radius:10px; box-shadow:none; font-family:Inter,system-ui,sans-serif; font-weight:700; letter-spacing:0; background:var(--txt); color:#0b1019; }
+html[data-tema=estadio] button.sec { background:#141a24; color:var(--txt); border:1px solid #262f3e; }
+html[data-tema=estadio] button.sec:active { background:#1b2331; }
+html[data-tema=estadio] button.on2, html[data-tema=estadio] button.sec.on2 { background:var(--acc); color:var(--acc-t); border-color:var(--acc); }
+html[data-tema=estadio] button.mini { border-radius:8px; }
+html[data-tema=estadio] button.gen-equipos { background:var(--txt); color:#0b1019; border-radius:14px; font-weight:800; font-size:19px; letter-spacing:-.2px; }
+html[data-tema=estadio] button.gen-equipos span { font-family:Inter,system-ui,sans-serif; font-weight:500; color:#4a5568; }
+html[data-tema=estadio] .respuesta button.sel, html[data-tema=estadio] .seg button.on { background:var(--acc); color:var(--acc-t); border-color:var(--acc); }
+html[data-tema=estadio] .nota-chips button.nc { border-radius:8px; background:#141a24; border:1px solid #262f3e; font-size:18px; color:var(--txt); }
+html[data-tema=estadio] .nota-chips button.nc.on { background:var(--c); border-color:var(--c); color:#0b1019; }
+html[data-tema=estadio] input, html[data-tema=estadio] select { background:#0d121a; border:1px solid #262f3e; border-radius:10px; color:var(--txt); }
+html[data-tema=estadio] input:focus, html[data-tema=estadio] select:focus { border-color:var(--acc); }
 
 /* inicio y avisos */
-html[data-tema=pizarra] .hero { background:var(--card); border:1.5px solid var(--line); border-radius:14px; }
-html[data-tema=pizarra] .hero .tile { background:#17201b; border:1.5px dashed #ece6d330; }
-html[data-tema=pizarra] .aviso { background:#f2cf4e12; border:1.5px solid #f2cf4e40; border-radius:10px; }
-html[data-tema=pizarra] .aviso-sobre { background:#f2cf4e14; border:1.5px solid #f2cf4e55; border-radius:12px; }
-html[data-tema=pizarra] .aviso-sobre-btn { background:var(--acc); color:var(--acc-t); border-radius:8px; }
-html[data-tema=pizarra] .card.alerta { background:#2a2a1c; border-color:#f2cf4e55; }
-html[data-tema=pizarra] .card.hecho { background:#1d2c22; border-color:#86c98a55; }
-html[data-tema=pizarra] .chip { border-radius:6px; }
-html[data-tema=pizarra] .chip.V { background:#4e9a5a; } html[data-tema=pizarra] .chip.E { background:#6b6f63; } html[data-tema=pizarra] .chip.D { background:#c2564a; }
-html[data-tema=pizarra] .badge { background:#e8705f; color:#fff; }
-html[data-tema=pizarra] .avatar { background:#2c3a31; color:var(--txt); border:1.5px solid #ece6d333; }
-html[data-tema=pizarra] header .quien .avatar { border:1.5px solid #ece6d355; }
-html[data-tema=pizarra] .perfil-cab .avatar { box-shadow:0 0 0 3px var(--bg), 0 0 0 4.5px var(--acc); }
-html[data-tema=pizarra] .toast { background:var(--txt); color:#17201b; border-radius:10px; }
-html[data-tema=pizarra] .campo { border:1.5px solid #ece6d340; background:#1e3325; }
-html[data-tema=pizarra] .tirar { background:var(--card); border-color:#ece6d333; }
-html[data-tema=pizarra] .beta-banda { background:var(--acc); color:var(--acc-t); }
-html[data-tema=pizarra] .beta-banda span { font-family:var(--eti); font-weight:700; }
+html[data-tema=estadio] .hero { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; }
+html[data-tema=estadio] .hero .tile { background:#0d121a; border:1px solid #1e2634; }
+html[data-tema=estadio] .aviso { background:#9cc2ff0f; border:1px solid #9cc2ff30; border-radius:12px; }
+html[data-tema=estadio] .aviso-sobre { background:#d9b45a12; border:1px solid #d9b45a45; border-radius:14px; }
+html[data-tema=estadio] .aviso-sobre-btn { background:var(--oro); color:#1a1405; border-radius:8px; }
+html[data-tema=estadio] .card.alerta { background:#1a1810; border-color:#d9b45a45; }
+html[data-tema=estadio] .card.hecho { background:#0f1a16; border-color:#5fca8e40; }
+html[data-tema=estadio] .card.unread { border-left:3px solid var(--acc); }
+html[data-tema=estadio] .chip { border-radius:6px; }
+html[data-tema=estadio] .chip.V { background:#2f8a5b; } html[data-tema=estadio] .chip.E { background:#4b5466; } html[data-tema=estadio] .chip.D { background:#b4464a; }
+html[data-tema=estadio] .badge { background:#ef6b6b; color:#fff; }
+html[data-tema=estadio] header .quien .avatar { border:1px solid #34405a; }
+html[data-tema=estadio] .perfil-cab .avatar { box-shadow:0 0 0 3px var(--bg), 0 0 0 4px #34405a; }
+html[data-tema=estadio] .toast { background:var(--txt); color:#0b1019; border-radius:12px; }
+html[data-tema=estadio] .campo { border:1px solid #263040; background:repeating-linear-gradient(0deg,#16301f 0 34px,#132a1b 34px 68px); }
+html[data-tema=estadio] .tirar { background:var(--card); border-color:#262f3e; }
+html[data-tema=estadio] .mc-barra i, html[data-tema=estadio] .mvp-barra-fondo span { background:var(--acc); }
+html[data-tema=estadio] .top-fila.yo { color:var(--acc); }
+html[data-tema=estadio] .mvp-corona, html[data-tema=estadio] .card.mvp b { color:var(--oro); }
+html[data-tema=estadio] .card.mvp { background:#15140f; border-color:#d9b45a40; }
+html[data-tema=estadio] .beta-banda { background:#edf1f7; color:#0b1019; }
+html[data-tema=estadio] .beta-banda span { font-family:Inter,system-ui,sans-serif; font-weight:700; }
 
-/* barra de abajo: pizarra sólida; la pestaña activa, subrayada a tiza amarilla */
-html[data-tema=pizarra] nav { left:0; right:0; bottom:0; max-width:none; border-radius:0; border:0; border-top:1.5px solid #ece6d31f; background:var(--nav-fondo); backdrop-filter:none; -webkit-backdrop-filter:none; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow:none; }
-html[data-tema=pizarra] nav button { color:#a3a898; font-family:var(--eti); font-weight:600; font-size:10.5px; }
-html[data-tema=pizarra] nav button.on { color:var(--acc); }
-html[data-tema=pizarra] nav button.on::before { top:auto; bottom:2px; left:24%; right:24%; height:6px; border-radius:0; background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'><path d='M2 3.5 C 15 1.5, 30 5, 45 2.8 S 56 3, 58 3.6' fill='none' stroke='%23f2cf4e' stroke-width='2.2' stroke-linecap='round'/></svg>") center / 100% 100% no-repeat; }
+/* barra de abajo: sólida, pegada al borde; la pestaña activa en blanco con una raya arriba */
+html[data-tema=estadio] nav { left:0; right:0; bottom:0; max-width:none; border-radius:0; border:0; border-top:1px solid #182030; background:var(--nav-fondo); backdrop-filter:none; -webkit-backdrop-filter:none; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow:none; }
+html[data-tema=estadio] nav button { color:#6f7a8e; font-family:Inter,system-ui,sans-serif; font-weight:600; font-size:10.5px; }
+html[data-tema=estadio] nav button.on { color:var(--txt); }
+html[data-tema=estadio] nav button.on::before { background:var(--acc); }
 
 html[data-tema=calle][data-letra=oswald] { --titulo:'Oswald','Arial Narrow',sans-serif; --tw:700; }
 html[data-tema=calle][data-letra=barlow] { --titulo:'Barlow Condensed','Arial Narrow',sans-serif; --tw:800; }
