@@ -5,8 +5,9 @@
 -- Qué hace (solo añade cosas y cambia dos funciones; no borra nada):
 --   * Cada partido se cierra cuando empieza él. Quien llega tarde puede poner
 --     los que quedan (y ganar sus monedas), pero ya no puede hacer pleno.
---   * Pleno al 15: cada jornada, un partido elegido al azar se juega como en la
---     quiniela real: aciertas los goles de cada equipo (0, 1, 2 o M = 3 o más).
+--   * Pleno al 15: el último partido de cada jornada se juega como en la quiniela
+--     real: aciertas los goles de cada equipo (0, 1, 2 o M = 3 o más).
+--     Cada jornada se abre cuando LaLiga fija todos sus horarios.
 --     Acertar los dos da +60. Ese partido no entra en el 1 / X / 2 ni en el pleno.
 --   * Nuevo: columna liga_partidos.pleno15, tabla quiniela15 y función pronosticar15().
 -- Necesita el 36. Para deshacerlo: 42_quiniela_por_partido_down.sql
@@ -40,6 +41,10 @@ begin
   select fecha, estado into v_f, v_e from public.liga_partidos where id = p_partido;
   if v_f is null then raise exception 'Ese partido no existe'; end if;
   if v_f <= now() or v_e not in ('SCHEDULED', 'TIMED') then raise exception 'Este partido ya ha empezado: ya no se puede cambiar'; end if;
+  if not exists (select 1 from public.liga_partidos x join public.liga_partidos y on y.temporada = x.temporada and y.jornada = x.jornada
+                 where x.id = p_partido and y.pleno15) then
+    raise exception 'Aún no se puede jugar esta jornada: LaLiga no ha fijado los horarios';
+  end if;
   if exists (select 1 from public.liga_partidos where id = p_partido and pleno15) then
     raise exception 'Este es el pleno al 15: se acierta con los goles de cada equipo';
   end if;
@@ -129,14 +134,24 @@ begin
      and not exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.estado not in ('FINISHED', 'CANCELLED'))
   on conflict (jugador_id, ref) do nothing;
 
-  -- elegir el pleno al 15 de las jornadas que aún no lo tengan (al azar, entre sus partidos por jugar)
+  -- Pleno al 15: el último partido de la jornada. Se elige cuando LaLiga ya ha fijado todos
+  -- los horarios de la jornada (football-data pone las 00:00 UTC mientras no hay hora).
+  -- Los partidos adelantados semanas antes no cuentan.
   update public.liga_partidos l set pleno15 = true
   from (
-    select distinct on (temporada, jornada) id
+    select distinct on (x.temporada, x.jornada) x.id
     from public.liga_partidos x
+    join lateral (
+      select percentile_disc(0.5) within group (order by y.fecha) as centro
+      from public.liga_partidos y
+      where y.temporada = x.temporada and y.jornada = x.jornada and y.estado not in ('POSTPONED', 'CANCELLED')
+    ) c on true
     where x.estado in ('SCHEDULED', 'TIMED') and x.fecha > now() + interval '1 hour'
+      and x.fecha >= c.centro - interval '4 days'
       and not exists (select 1 from public.liga_partidos y where y.temporada = x.temporada and y.jornada = x.jornada and y.pleno15)
-    order by temporada, jornada, md5(x.id::text || 'gummi-pleno15')
+      and not exists (select 1 from public.liga_partidos y where y.temporada = x.temporada and y.jornada = x.jornada
+                        and y.estado = 'SCHEDULED' and (y.fecha at time zone 'UTC')::time = '00:00')
+    order by x.temporada, x.jornada, x.fecha desc, x.id desc
   ) e
   where l.id = e.id;
 

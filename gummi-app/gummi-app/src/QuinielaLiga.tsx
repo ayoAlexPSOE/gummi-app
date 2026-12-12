@@ -53,7 +53,9 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
   const inicio = Math.min(...fechas.filter((f) => f >= centro - 4 * 86400000))
   const jornadaAbierta = inicio > Date.now()
   // cada partido se cierra al empezar él (quien llega tarde puede poner los que quedan, pero ya no hará pleno)
-  const abierto = (p: any) => new Date(p.fecha).getTime() > Date.now() && (p.estado === 'SCHEDULED' || p.estado === 'TIMED')
+  // la jornada se abre cuando LaLiga fija sus horarios (entonces se elige el pleno al 15, que es el último partido)
+  const conHorarios = lista.some((p) => p.pleno15)
+  const abierto = (p: any) => conHorarios && new Date(p.fecha).getTime() > Date.now() && (p.estado === 'SCHEDULED' || p.estado === 'TIMED')
   const quedan = lista.filter(abierto).length
 
   // Pleno al 15: goles de cada equipo (0, 1, 2 o M)
@@ -95,7 +97,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
       <div className="card ql-cab">
         <button className="ql-flecha" aria-label="Jornada anterior" disabled={idx <= 0} onClick={() => setJornada(jornadas[idx - 1])}>‹</button>
         <div className="ql-cab-centro">
-          <div className="ql-cab-eti">LaLiga · {jornadaAbierta ? 'Abierta' : quedan ? 'En juego' : 'Terminada'}</div>
+          <div className="ql-cab-eti">LaLiga · {!conHorarios && lista.some((p) => p.estado === 'SCHEDULED' || p.estado === 'TIMED') ? 'Próximamente' : jornadaAbierta ? 'Abierta' : quedan ? 'En juego' : 'Terminada'}</div>
           <b>Jornada {j}</b>
           <div className="ql-cab-dato">
             {decididos
@@ -103,7 +105,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
               : <><span className="ql-big">{puestos}</span>/{lista.length} puestos</>}
           </div>
           <div className="ql-barra"><i style={{ width: pct + '%' }} className={decididos ? 'res' : ''} /></div>
-          <div className="ql-cierre">{jornadaAbierta ? (lista.every(sinHora) ? 'Horarios aún sin fijar' : `Para optar al pleno, antes del ${hora(new Date(inicio).toISOString())}`) : quedan ? `Aún puedes poner ${quedan} ${quedan === 1 ? 'partido' : 'partidos'} (sin opción a pleno)` : 'Ya no se puede cambiar'}</div>
+          <div className="ql-cierre">{!conHorarios && quedan === 0 && lista.some((p) => p.estado === 'SCHEDULED' || p.estado === 'TIMED') ? 'Se abre cuando LaLiga fije los horarios' : jornadaAbierta ? `Para optar al pleno, antes del ${hora(new Date(inicio).toISOString())}` : quedan ? `Aún puedes poner ${quedan} ${quedan === 1 ? 'partido' : 'partidos'} (sin opción a pleno)` : 'Ya no se puede cambiar'}</div>
         </div>
         <button className="ql-flecha" aria-label="Jornada siguiente" disabled={idx >= jornadas.length - 1} onClick={() => setJornada(jornadas[idx + 1])}>›</button>
       </div>
