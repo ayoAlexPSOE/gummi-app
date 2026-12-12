@@ -59,7 +59,9 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
 
   const crearPartido = async (e: any) => {
     e.preventDefault()
+    if (busy) return // evita crear el partido dos veces con un doble toque
     if (!hor.fecha) return aviso('Elige el día del partido')
+    setBusy(true)
     const t = aTimestamps(hor)
     const base = { fecha: t.fecha, lugar: lugar || null, creado_por: yo.id }
     let r: any = await supabase.from('partidos').insert({ ...base, fecha_fin: t.fecha_fin })
@@ -68,6 +70,7 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
       sinFin = true // aún no se ha ejecutado 13_horario.sql: se crea solo con la hora de inicio
       r = await supabase.from('partidos').insert(base)
     }
+    setBusy(false)
     if (r.error) return aviso(r.error.message, 'error')
     setHor({ ...horarioVacio() }); setLugar('')
     aviso(sinFin ? '✅ Partido creado (sin hora de fin: falta ejecutar 13_horario.sql)' : '✅ Partido creado y avisado a todos', 'ok')
@@ -76,8 +79,10 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
 
   const anadirExterno = async (e: any) => {
     e.preventDefault()
-    if (!nombre.trim()) return
+    if (!nombre.trim() || busy) return
+    setBusy(true)
     const { error } = await supabase.from('perfiles').insert({ nombre: nombre.trim(), posicion: pos || null, es_externo: true })
+    setBusy(false)
     if (error) return aviso(error.message, 'error')
     setNombre(''); setPos('')
     invalidar('perfiles')
@@ -145,7 +150,7 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
         <form onSubmit={crearPartido} className="mt8">
           <HorarioPicker valor={hor} onChange={setHor} />
           <input placeholder="Lugar (opcional)" value={lugar} onChange={(e) => setLugar(e.target.value)} />
-          <button type="submit">Crear partido</button>
+          <button type="submit" disabled={busy}>{busy ? 'Creando…' : 'Crear partido'}</button>
         </form>
       </div>
       {cfg.plazas !== undefined && (
@@ -218,7 +223,7 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
             <option value="">Posición (opcional)</option>
             {POSICIONES.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
           </select>
-          <button type="submit">Añadir</button>
+          <button type="submit" disabled={busy || !nombre.trim()}>Añadir</button>
         </form>
       </div>
 

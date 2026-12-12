@@ -152,7 +152,7 @@ export default function Inicio({ yo, onPartido, onVotar, sobres = 0, onAbrirSobr
                 })()}
               </div>
             )}
-            {prox.estado === 'convocatoria' && (
+            {prox.estado === 'convocatoria' && !yo.es_entrenador && (
               <div className="respuesta">
                 {OPCIONES.map(([v, t, ic]) => (
                   <button key={v} className={'resp-' + v + (mia?.respuesta === v ? ' sel' : ' sec')} onClick={() => responder(prox.id, v)} aria-pressed={mia?.respuesta === v}>

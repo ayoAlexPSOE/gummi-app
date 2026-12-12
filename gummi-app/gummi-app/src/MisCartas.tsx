@@ -20,12 +20,14 @@ export default function MisCartas({ yo, nota, datos, elegida, onElegir }: { yo: 
               {!ok && <span className="mc-candado">🔒</span>}
               <div className="mc-nombre">{c.emoji ? c.emoji + ' ' : ''}{c.nombre}{elegida === c.id && <span className="mc-puesta">PUESTA</span>}</div>
               <div className="mc-como">{c.como}</div>
-              {!ok && (
+              {!ok && (a >= b ? (
+                <div className="mc-num mc-llega">✨ ¡Conseguida! Te llega en unos minutos</div>
+              ) : (
                 <>
                   {b > 1 && <div className="mc-barra"><i style={{ width: (100 * a) / b + '%' }} /></div>}
                   {b > 1 && <div className="mc-num">{c.etiqueta ? c.etiqueta(a) : `${a}/${b}`}</div>}
                 </>
-              )}
+              ))}
             </div>
           )
         })}

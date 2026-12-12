@@ -93,14 +93,15 @@ export default function App() {
     sobresPendientes(yo).then(setSobres).catch(() => setSobres([]))
     cargarMedias().then((r) => setMiMedia(r.data?.[yo.id] ?? null))
   }, [yo?.id, tab])
-  const cerrarSobre = (equipar: boolean) => {
+  const cerrarSobre = async (equipar: boolean) => {
     if (!abriendo || !yo) return
-    marcarAbierto(yo.id, abriendo)
-    if (equipar) elegirCarta(yo.id, abriendo)
-    const resto = sobres.filter((x) => x !== abriendo)
+    const id = abriendo
+    marcarAbierto(yo.id, id)
+    const resto = sobres.filter((x) => x !== id)
     setSobres(resto)
     setAbriendo(resto[0] || null)
-    if (equipar) setVuelta((v) => v + 1)
+    // se espera a que quede guardada antes de recargar, para que se vea ya puesta
+    if (equipar) { await elegirCarta(yo.id, id); setVuelta((v) => v + 1) }
   }
 
   const refrescar = () => { invalidar(); setVuelta((v) => v + 1) }
