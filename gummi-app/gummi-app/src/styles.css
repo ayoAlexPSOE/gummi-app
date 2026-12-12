@@ -1043,3 +1043,13 @@ button.ql-op.bien small, button.ql-op.mal small { color:#fff; opacity:.85; }
 .ly-pista { padding:9px 12px; border-radius:12px; background:#ffd24a17; border:1px solid #ffd24a40; font-size:13.5px; font-weight:700; }
 .ly-pista-sig { font-size:12px; text-align:center; }
 .editar-equipos { width:100%; margin-top:10px; }
+/* Pleno al 15 */
+.ql-partido.es15 { background:linear-gradient(135deg,#ffd24a14,transparent 70%); }
+.ql15 { margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+.ql15-tit { font-size:12px; font-weight:800; color:#ffd24a; display:flex; justify-content:space-between; gap:6px; }
+.ql15-tit span { color:var(--mut); font-weight:700; white-space:nowrap; }
+.ql15-fila { display:grid; grid-template-columns:minmax(0,1fr) repeat(4, 44px); gap:5px; align-items:center; }
+.ql15-eq { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+button.ql15-op { padding:8px 0; }
+.ql15-nota { font-size:10.5px; color:var(--mut); text-align:right; }
+.ql15.acierto .ql15-tit::after { content:'✓'; color:#4fd18b; }

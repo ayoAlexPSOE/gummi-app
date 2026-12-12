@@ -43,7 +43,7 @@ with c(script, que, ok) as (values
   ('39_leyenda_pistas',   'pistas de la leyenda',        (select prosrc from pg_proc where oid = to_regprocedure('public.leyenda_hoy()')) like '%v_pistas%'),
   ('40_quiniela_adelantados', 'cierre con adelantados',   (select prosrc from pg_proc where oid = to_regprocedure('public.pronosticar(bigint,text)')) like '%percentile_disc%'),
   ('41_liga_horarios',    'quiniela cada 15 min en partidos', to_regprocedure('public.liga_sync_programada()') is not null),
-  ('42_quiniela_por_partido', 'cierre por partido',      (select prosrc from pg_proc where oid = to_regprocedure('public.pronosticar(bigint,text)')) like '%ya no se puede cambiar%')
+  ('42_quiniela_por_partido', 'por partido y pleno al 15', to_regprocedure('public.pronosticar15(bigint,text,text)') is not null)
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;

@@ -13,6 +13,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
   const [partidos, setPartidos] = useState<any[] | null>(null)
   const [jornada, setJornada] = useState<number | null>(null)
   const [mios, setMios] = useState<Record<number, any>>({})
+  const [mios15, setMios15] = useState<Record<number, any>>({})
   const [falta, setFalta] = useState(false)
 
   const cargar = async () => {
@@ -23,6 +24,8 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
     // la tabla deja ver los de los demás en partidos ya empezados: me quedo solo con los míos
     const q = await supabase.from('quiniela').select('partido_id,pron,resultado').eq('jugador_id', yo)
     setMios(Object.fromEntries((q.data || []).map((x: any) => [x.partido_id, x])))
+    const q15 = await supabase.from('quiniela15').select('partido_id,goles_local,goles_visitante,resultado').eq('jugador_id', yo)
+    setMios15(Object.fromEntries((q15.data || []).map((x: any) => [x.partido_id, x])))
     if (jornada == null && ps.length) {
       // la jornada que toca: la del próximo partido por jugar (por fecha); si no, la última
       const sig = ps.find((p: any) => p.estado !== 'FINISHED' && p.estado !== 'POSTPONED' && p.estado !== 'CANCELLED')
@@ -38,9 +41,10 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
   const jornadas = [...new Set(partidos.map((p) => p.jornada))].sort((a, b) => a - b)
   const j = jornada ?? jornadas[0]
   const lista = partidos.filter((p) => p.jornada === j)
-  const aciertos = lista.filter((p) => mios[p.id]?.resultado === 'acierto').length
-  const decididos = lista.filter((p) => mios[p.id]?.resultado === 'acierto' || mios[p.id]?.resultado === 'fallo').length
-  const puestos = lista.filter((p) => mios[p.id]).length
+  const lista1x2 = lista.filter((p) => !p.pleno15)
+  const aciertos = lista1x2.filter((p) => mios[p.id]?.resultado === 'acierto').length
+  const decididos = lista1x2.filter((p) => mios[p.id]?.resultado === 'acierto' || mios[p.id]?.resultado === 'fallo').length
+  const puestos = lista1x2.filter((p) => mios[p.id]).length + lista.filter((p) => p.pleno15 && mios15[p.id]?.goles_local && mios15[p.id]?.goles_visitante).length
   const idx = jornadas.indexOf(j)
   // la jornada entera se cierra cuando empieza su primer partido
   // (igual que en el servidor: los partidos adelantados semanas antes no cuentan, se cierran solos)
@@ -51,6 +55,20 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
   // cada partido se cierra al empezar él (quien llega tarde puede poner los que quedan, pero ya no hará pleno)
   const abierto = (p: any) => new Date(p.fecha).getTime() > Date.now() && (p.estado === 'SCHEDULED' || p.estado === 'TIMED')
   const quedan = lista.filter(abierto).length
+
+  // Pleno al 15: goles de cada equipo (0, 1, 2 o M)
+  const poner15 = async (p: any, lado: 'goles_local' | 'goles_visitante', v: string) => {
+    if (!abierto(p)) return
+    const act = mios15[p.id] || {}
+    const nuevo = { ...act, partido_id: p.id, [lado]: act[lado] === v ? undefined : v }
+    setMios15((m) => ({ ...m, [p.id]: nuevo }))
+    if (!nuevo.goles_local || !nuevo.goles_visitante) {
+      if (act.goles_local && act.goles_visitante) await supabase.rpc('pronosticar15', { p_partido: p.id, p_local: null, p_visitante: null })
+      return
+    }
+    const r = await supabase.rpc('pronosticar15', { p_partido: p.id, p_local: nuevo.goles_local, p_visitante: nuevo.goles_visitante })
+    if (r.error) { aviso(r.error.message, 'error'); cargar() }
+  }
 
   const poner = async (p: any, v: string) => {
     if (!abierto(p)) return
@@ -100,7 +118,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
               const ab = abierto(p)
               const vivo = p.estado === 'IN_PLAY' || p.estado === 'PAUSED'
               return (
-                <div key={p.id} className={'ql-partido' + (mio?.resultado ? ' ' + mio.resultado : '')}>
+                <div key={p.id} className={'ql-partido' + (p.pleno15 ? ' es15' : '') + (!p.pleno15 && mio?.resultado ? ' ' + mio.resultado : '')}>
                   <div className="ql-enfrentamiento">
                     <div className="ql-equipo">{escudo(p.escudo_local)}<span>{p.local_corto || p.local}</span></div>
                     <div className={'ql-centro' + (vivo ? ' vivo' : '')}>
@@ -112,6 +130,28 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
                     </div>
                     <div className="ql-equipo der"><span>{p.visitante_corto || p.visitante}</span>{escudo(p.escudo_visitante)}</div>
                   </div>
+                  {p.pleno15 ? (() => {
+                    const m = mios15[p.id] || {}
+                    const real = (g: number | null) => g == null ? null : g >= 3 ? 'M' : String(g)
+                    const fila = (lado: 'goles_local' | 'goles_visitante', nombre: string, realG: string | null) => (
+                      <div className="ql15-fila">
+                        <span className="ql15-eq">{nombre}</span>
+                        {(['0', '1', '2', 'M'] as const).map((v) => {
+                          const elegido = m[lado] === v
+                          const cls = 'ql-op ql15-op' + (elegido ? ' sel' : '') + (realG === v ? ' real' : '') + (realG && elegido ? (realG === v ? ' bien' : ' mal') : '')
+                          return <button key={v} disabled={!ab} className={cls} onClick={() => poner15(p, lado, v)}><b>{v}</b></button>
+                        })}
+                      </div>
+                    )
+                    return (
+                      <div className={'ql15' + (m.resultado ? ' ' + m.resultado : '')}>
+                        <div className="ql15-tit">⭐ Pleno al 15 · acierta los goles de cada uno <span>+60 🪙</span></div>
+                        {fila('goles_local', p.local_corto || p.local, real(p.goles_local))}
+                        {fila('goles_visitante', p.visitante_corto || p.visitante, real(p.goles_visitante))}
+                        <div className="ql15-nota">M = 3 goles o más</div>
+                      </div>
+                    )
+                  })() : (
                   <div className="ql-opciones">
                     {(['1', 'X', '2'] as const).map((v) => {
                       const elegido = mio?.pron === v
@@ -123,13 +163,14 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
                       )
                     })}
                   </div>
+                  )}
                 </div>
               )
             })}
           </div>
         </div>
       ))}
-      <div className="mut ql-reglas">Cada partido se cierra al empezar · Cada acierto +20 🪙 · Pleno de jornada +300 🪙</div>
+      <div className="mut ql-reglas">Cada partido se cierra al empezar · Cada acierto +20 🪙 · Pleno al 15 +60 🪙 · Pleno de jornada +300 🪙</div>
     </>
   )
 }
