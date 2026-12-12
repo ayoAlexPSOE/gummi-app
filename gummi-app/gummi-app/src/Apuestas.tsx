@@ -12,7 +12,7 @@ import Avatar from './Avatar'
 import QuinielaLiga from './QuinielaLiga'
 import Leyenda from './Leyenda'
 import Carta from './Carta'
-import EfectoCarta, { EFECTOS, COLORES_AURA, type Efecto } from './EfectoCarta'
+import EfectoCarta, { EFECTOS, COLORES_AURA, VARIANTES_FUEGO, type Efecto, type VarianteFuego } from './EfectoCarta'
 import { medias } from './datos'
 
 type Cuota = { mercado: string; opcion: string; etiqueta: string | null; cuota: number }
@@ -39,6 +39,7 @@ export default function Apuestas({ yo }: { yo: any }) {
   // zona de prueba de efectos de carta (solo admin)
   const [efecto, setEfecto] = useState<Efecto | null>('fuego')
   const [colorAura, setColorAura] = useState(COLORES_AURA[0])
+  const [varFuego, setVarFuego] = useState<VarianteFuego>('brasas')
   const [miMedia, setMiMedia] = useState<number | null>(null)
   useEffect(() => { medias().then((m: any) => setMiMedia((m?.data || m || {})[yo.id] ?? null)).catch(() => {}) }, [yo.id])
 
@@ -126,12 +127,17 @@ export default function Apuestas({ yo }: { yo: any }) {
           <h2>🧪 Efectos de carta (prueba)</h2>
           <div className="card efc-prueba">
             <div className="efc-prueba-carta">
-              <EfectoCarta efecto={efecto} color={colorAura}><Carta p={yo} nota={miMedia} skin={yo.carta} /></EfectoCarta>
+              <EfectoCarta efecto={efecto} color={colorAura} fuego={varFuego}><Carta p={yo} nota={miMedia} skin={yo.carta} /></EfectoCarta>
             </div>
             <div className="efc-prueba-botones">
               <button className={'sec' + (!efecto ? ' on2' : '')} onClick={() => setEfecto(null)}>Sin</button>
               {EFECTOS.map((e) => <button key={e.id} className={'sec' + (efecto === e.id ? ' on2' : '')} onClick={() => setEfecto(e.id)}>{e.nombre}</button>)}
             </div>
+            {efecto === 'fuego' && (
+              <div className="efc-prueba-variantes">
+                {VARIANTES_FUEGO.map(([id, n]) => <button key={id} className={'sec mini' + (varFuego === id ? ' on2' : '')} onClick={() => setVarFuego(id)}>{n}</button>)}
+              </div>
+            )}
             {efecto === 'aura' && (
               <div className="efc-prueba-colores">
                 {COLORES_AURA.map((c) => <button key={c} aria-label={'Color ' + c} className={c === colorAura ? 'on' : ''} style={{ background: c }} onClick={() => setColorAura(c)} />)}

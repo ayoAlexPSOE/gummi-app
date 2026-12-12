@@ -1093,6 +1093,12 @@ button.ql15-op { padding:8px 0; }
   background:#ffd98a; box-shadow:0 0 6px 1px #ff8a1f; opacity:0; animation:efc-brasa 2.6s linear infinite; }
 @keyframes efc-brasa { 0% { bottom:2%; opacity:0; transform:translateX(0); } 10% { opacity:1; } 50% { transform:translateX(6px); } 80% { opacity:.8; } 100% { bottom:115%; opacity:0; transform:translateX(-4px); } }
 
+
+/* Fuego · brasas: el borde de la carta caliente, latiendo, y chispas que suben por delante */
+.efc-calor-brasas { inset:6% 6% 3%; box-shadow:0 0 10px 2px #ff9a3a99, 0 8px 30px 8px #ff5a1a55, 0 20px 60px 14px #ff3d0022; animation:efc-calor-lat 2.2s ease-in-out infinite alternate; }
+@keyframes efc-calor-lat { 0% { opacity:.55; } 35% { opacity:.9; } 55% { opacity:.7; } 100% { opacity:1; } }
+.efc-calor-base { inset:20% 6% 2%; box-shadow:0 10px 24px 4px #ff8a1f88, 0 18px 46px 12px #ff4d0040; }
+
 /* Aura: energía que sube alrededor de la carta, teñida con --aura */
 .efc-au-brillo { position:absolute; inset:10% 7% 6%; z-index:-2; pointer-events:none; border-radius:14%;
   box-shadow:0 0 12px 4px color-mix(in srgb, var(--aura) 60%, white), 0 0 36px 14px var(--aura), 0 0 80px 34px color-mix(in srgb, var(--aura) 45%, transparent);
@@ -1118,5 +1124,6 @@ button.ql15-op { padding:8px 0; }
 .efc-prueba-carta { width:min(230px, 64vw); }
 .efc-prueba-botones { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; width:100%; }
 .efc-prueba-colores { display:flex; gap:8px; }
+.efc-prueba-variantes { display:flex; gap:6px; }
 .efc-prueba-colores button { all:unset; cursor:pointer; width:28px; height:28px; border-radius:50%; border:2px solid #ffffff33; }
 .efc-prueba-colores button.on { border-color:#fff; box-shadow:0 0 0 2px #ffffff55; }
