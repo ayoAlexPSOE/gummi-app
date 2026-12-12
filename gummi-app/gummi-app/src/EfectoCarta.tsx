@@ -1,6 +1,6 @@
 // Efectos animados alrededor de una carta: fuego, aura y rayos.
-// Envuelve a <Carta> sin tocarla. Todo es CSS/SVG (sin imágenes ni librerías).
-import type { ReactNode } from 'react'
+// Envuelve a <Carta> sin tocarla. CSS/SVG + imágenes propias para los rayos.
+import { useEffect, useState, type ReactNode } from 'react'
 
 export type Efecto = 'fuego' | 'aura' | 'rayos'
 export const EFECTOS: { id: Efecto; nombre: string }[] = [
@@ -14,8 +14,31 @@ export const COLORES_AURA = ['#b45cff', '#3ddcff', '#ff4fd8', '#ffc83d', '#4fd18
 const LLAMAS = [[4, 55, 4, 0], [11, 80, 5, .3], [19, 62, 4, .1], [27, 92, 5, .5], [35, 70, 4, .2], [43, 100, 6, .6], [51, 78, 5, .05],
   [59, 96, 6, .4], [67, 66, 4, .25], [75, 88, 5, .55], [83, 60, 4, .15], [91, 82, 5, .45], [97, 52, 3, .35]]
 
-// Rayos: 4 imágenes (public/efectos/rayoN.webp) que se encienden por turnos
-const RAYOS = [1, 2, 3, 4]
+// Rayos: 7 imágenes (public/efectos/rayoN.webp) que se encienden por turnos, en orden salteado
+// para que no parezca que dan la vuelta a la carta. Paso = segundos entre un rayo y el siguiente.
+const RAYOS = [1, 5, 3, 6, 2, 7, 4]
+const PASO = 0.8
+const urlRayo = (n: number) => `${import.meta.env.BASE_URL}efectos/rayo${n}.webp`
+// Se descargan y decodifican todas antes de empezar: si no, el primer rayo
+// se "disparaba" cuando la imagen aún no había llegado y no se veía.
+let rayosListos: Promise<void> | null = null
+function precargarRayos() {
+  if (!rayosListos) rayosListos = Promise.all(RAYOS.map((n) => {
+    const im = new Image(); im.src = urlRayo(n)
+    return im.decode().catch(() => {})
+  })).then(() => {})
+  return rayosListos
+}
+
+function Rayos() {
+  const [listo, setListo] = useState(false)
+  useEffect(() => { let vivo = true; precargarRayos().then(() => vivo && setListo(true)); return () => { vivo = false } }, [])
+  if (!listo) return null
+  return <>{RAYOS.map((n, i) => (
+    <img key={n} className="efc-rayo" src={urlRayo(n)} alt="" aria-hidden="true" decoding="sync"
+      style={{ animationDelay: `${i * PASO + 0.15}s`, animationDuration: `${RAYOS.length * PASO}s` }} />
+  ))}</>
+}
 
 export default function EfectoCarta({ efecto, color, children }: { efecto?: Efecto | null; color?: string; children: ReactNode }) {
   if (!efecto) return <>{children}</>
@@ -35,10 +58,7 @@ export default function EfectoCarta({ efecto, color, children }: { efecto?: Efec
           ))}
         </svg>
       )}
-      {efecto === 'rayos' && RAYOS.map((n) => (
-        <img key={n} className="efc-rayo" src={`${import.meta.env.BASE_URL}efectos/rayo${n}.webp`} alt="" aria-hidden="true"
-          style={{ animationDelay: `${(n - 1) * 0.8}s` }} />
-      ))}
+      {efecto === 'rayos' && <Rayos />}
     </div>
   )
 }
