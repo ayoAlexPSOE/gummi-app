@@ -111,10 +111,10 @@ export const basePorMedia = (m: number | null | undefined) => {
 // Carta elegida (de momento se guarda en este móvil; en la versión final irá a Supabase)
 const CLAVE = 'gummi-carta-'
 export const cartaElegida = (id: string): string | null => { try { return localStorage.getItem(CLAVE + id) } catch { return null } }
-export const elegirCarta = (id: string, c: string) => {
+export const elegirCarta = (id: string, c: string): Promise<void> => {
   try { localStorage.setItem(CLAVE + id, c) } catch { /* sin almacenamiento */ }
   // Si ya está el script 29, se guarda en Supabase para que la vean todos
-  supabase.rpc('equipar_carta', { p_carta: c }).then(() => {}, () => {})
+  return Promise.resolve(supabase.rpc('equipar_carta', { p_carta: c })).then(() => {}, () => {})
 }
 
 // Cartas de un jugador guardadas en Supabase (script 29). null si el script no está.

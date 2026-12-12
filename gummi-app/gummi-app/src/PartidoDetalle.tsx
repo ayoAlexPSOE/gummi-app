@@ -256,10 +256,16 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
       equipo: eq,
       posicion: perfiles.find((x) => x.id === jid)?.posicion ?? null,
     }))
-    const del = await supabase.from('participaciones').delete().eq('partido_id', id)
-    if (del.error) { setBusy(false); return aviso(del.error.message, 'error') }
-    const ins = await supabase.from('participaciones').insert(filas)
-    if (ins.error) { setBusy(false); return aviso(ins.error.message, 'error') }
+    // Solo se toca lo que cambia (así no se pierde nada de lo ya guardado si algo falla a medias)
+    const fallo = async (r: any) => { if (r.error) { setBusy(false); aviso(r.error.message, 'error'); await cargar(); return true } return false }
+    const salen = part.filter((x) => !borrador[x.jugador_id]).map((x) => x.jugador_id)
+    if (salen.length && await fallo(await supabase.from('participaciones').delete().eq('partido_id', id).in('jugador_id', salen))) return
+    for (const x of part) {
+      const eq = borrador[x.jugador_id]
+      if (eq && eq !== x.equipo && await fallo(await supabase.from('participaciones').update({ equipo: eq }).eq('partido_id', id).eq('jugador_id', x.jugador_id))) return
+    }
+    const nuevas = filas.filter((f) => !part.some((x) => x.jugador_id === f.jugador_id))
+    if (nuevas.length && await fallo(await supabase.from('participaciones').insert(nuevas))) return
     const cambios: any = p.estado === 'convocatoria' ? { estado: 'equipos' } : {}
     if (colores) { cambios.color_a = colores[0]; cambios.color_b = colores[1] }
     if (Object.keys(cambios).length) {
@@ -437,7 +443,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const anadirExterno = async (e: any) => {
     e.preventDefault()
     const nombreExt = nuevoExt.trim()
-    if (!nombreExt) return
+    if (!nombreExt || busy) return
     setBusy(true)
     const ins = await supabase.from('perfiles').insert({ nombre: nombreExt, es_externo: true }).select('id').single()
     if (ins.error) { setBusy(false); return aviso(ins.error.message, 'error') }
@@ -731,7 +737,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
           {admin && (
             <div className="card">
               <p className="mut mt0">Marca la respuesta de cada uno (vuelve a tocar para quitarla).</p>
-              {perfiles.map((j) => {
+              {jugadoresP.map((j) => {
                 const r = respDe(j.id)
                 return (
                   <div key={j.id} className="fila conv-admin">
