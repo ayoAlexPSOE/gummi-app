@@ -37,13 +37,15 @@ function Rayos() {
   return <>{RAYOS.map((n, i) => (
     <img key={n} className="efc-rayo" src={urlRayo(n)} alt="" aria-hidden="true" decoding="sync"
       style={{ animationDelay: `${i * PASO + 0.15}s`, animationDuration: `${RAYOS.length * PASO}s` }} />
-  ))}</>
+  ))}<span className="efc-destello" style={{ animationDuration: `${PASO}s`, animationDelay: '0.15s' }} /></>
 }
 
 export default function EfectoCarta({ efecto, color, children }: { efecto?: Efecto | null; color?: string; children: ReactNode }) {
-  if (!efecto) return <>{children}</>
+  // El envoltorio deja hueco alrededor de la carta (la carta se ve algo más pequeña) para que
+  // ningún efecto se salga ni se corte. Con efecto nulo se mantiene el mismo tamaño.
   return (
-    <div className={'efc efc-' + efecto} style={{ ['--aura' as any]: color || COLORES_AURA[0] }}>
+    <div className={'efc' + (efecto ? ' efc-' + efecto : '')} style={{ ['--aura' as any]: color || COLORES_AURA[0] }}>
+     <div className="efc-in">
       {children}
       {efecto === 'fuego' && (
         <svg className="efc-llamas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -59,6 +61,7 @@ export default function EfectoCarta({ efecto, color, children }: { efecto?: Efec
         </svg>
       )}
       {efecto === 'rayos' && <Rayos />}
+     </div>
     </div>
   )
 }

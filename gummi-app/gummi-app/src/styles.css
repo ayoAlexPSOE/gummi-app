@@ -1055,7 +1055,8 @@ button.ql15-op { padding:8px 0; }
 .ql15.acierto .ql15-tit::after { content:'✓'; color:#4fd18b; }
 
 /* ---------- Efectos de carta (fuego, aura, rayos) ---------- */
-.efc { position:relative; display:block; isolation:isolate; }
+.efc { position:relative; display:block; isolation:isolate; padding:18% 15%; }
+.efc-in { position:relative; }
 /* Aura: halo del color elegido que late suavemente (sigue la forma de la carta) */
 .efc-aura { animation:efc-aura 2.6s ease-in-out infinite; }
 @keyframes efc-aura {
@@ -1072,13 +1073,15 @@ button.ql15-op { padding:8px 0; }
 .efc-rayo { position:absolute; z-index:2; pointer-events:none; left:-21.43%; top:-18.03%; width:142.86%; height:136.05%;
   opacity:0; animation:efc-rayo 5.6s steps(1, end) infinite backwards; }
 @keyframes efc-rayo { 0% { opacity:0; } 1.7% { opacity:1; } 2.9% { opacity:.25; } 4% { opacity:1; } 5.7% { opacity:.6; } 7% { opacity:0; } 100% { opacity:0; } }
-.efc-rayos { animation:efc-chispa .8s steps(1, end) infinite; }
-@keyframes efc-chispa { 0%, 16%, 100% { filter:drop-shadow(0 0 6px #6fd3ff77); } 4%, 9% { filter:drop-shadow(0 0 12px #6fd3ff) drop-shadow(0 0 26px #3aa0ff); } }
-@media (prefers-reduced-motion: reduce) { .efc, .efc-llama, .efc-rayo { animation:none !important; } .efc-rayo:first-of-type { opacity:.9; } }
+/* destello azul detrás de la carta, con el mismo ritmo que los rayos (no toca la carta, así no se ven sus bordes) */
+.efc-destello { position:absolute; inset:-6%; z-index:-1; pointer-events:none; border-radius:30%;
+  background:radial-gradient(closest-side, #3aa0ff66, #3aa0ff22 60%, transparent); opacity:0; animation:efc-destello .8s steps(1, end) infinite backwards; }
+@keyframes efc-destello { 0% { opacity:0; } 11.9% { opacity:1; } 20.3% { opacity:.35; } 28% { opacity:1; } 39.9% { opacity:.6; } 49% { opacity:0; } 100% { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .efc, .efc-llama, .efc-rayo, .efc-destello { animation:none !important; } .efc-rayo:first-of-type { opacity:.9; } }
 
 /* Zona de prueba de efectos (solo admin, entorno Apuestas) */
 .efc-prueba { display:flex; flex-direction:column; align-items:center; gap:12px; padding:18px 14px; }
-.efc-prueba-carta { width:min(200px, 55vw); padding:14px 10px 20px; }
+.efc-prueba-carta { width:min(230px, 64vw); }
 .efc-prueba-botones { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; width:100%; }
 .efc-prueba-colores { display:flex; gap:8px; }
 .efc-prueba-colores button { all:unset; cursor:pointer; width:28px; height:28px; border-radius:50%; border:2px solid #ffffff33; }
