@@ -1,4 +1,4 @@
-// Banda de la beta: estilo (Actual/Calle) y, según el estilo, neón y brillo o fondo y letra.
+// Banda de la beta: estilo (Actual/Calle/Pizarra) y, según el estilo, neón y brillo o fondo y letra.
 // Solo existe en la beta; se guarda en este móvil (localStorage).
 import { useEffect, useState } from 'react'
 
@@ -16,6 +16,7 @@ const CLAVE_TEMA = 'gummi-tema-beta'
 const CFONDOS = [['negro', 'Negro'], ['plata', 'Plata'], ['azul', 'Azul']] as const
 const LETRAS = [['barlow', 'Barlow'], ['oswald', 'Oswald']] as const
 const CLAVE_CALLE = 'gummi-calle-beta'
+const TEMAS = [['actual', 'Actual'], ['calle', 'Calle'], ['pizarra', 'Pizarra']] as const
 
 function leer(): [number, number] {
   try {
@@ -26,7 +27,10 @@ function leer(): [number, number] {
 
 export default function BandaBeta() {
   const [[n, b], set] = useState(leer)
-  const [calle, setCalle] = useState(() => { try { return localStorage.getItem(CLAVE_TEMA) === 'calle' } catch { return false } })
+  const [tema, setTema] = useState<string>(() => { try { const t = localStorage.getItem(CLAVE_TEMA); return TEMAS.some((x) => x[0] === t) ? t! : 'actual' } catch { return 'actual' } })
+  const calle = tema === 'calle'
+  const pizarra = tema === 'pizarra'
+  const siguienteTema = () => setTema(TEMAS[(TEMAS.findIndex((x) => x[0] === tema) + 1) % TEMAS.length][0])
   const [[cf, le], setC] = useState<[number, number]>(() => {
     try {
       const [f, l] = (localStorage.getItem(CLAVE_CALLE) || '').split('|')
@@ -48,20 +52,29 @@ export default function BandaBeta() {
       import('@fontsource-variable/archivo/wdth.css')
       import('@fontsource/oswald/700.css')
       import('@fontsource/barlow-condensed/800.css')
+    } else if (pizarra) {
+      d.tema = 'pizarra'
+      // letras de la pizarra: rotulador para los títulos y Barlow para el texto
+      import('@fontsource/permanent-marker/400.css')
+      import('@fontsource/barlow/400.css')
+      import('@fontsource/barlow/500.css')
+      import('@fontsource/barlow/600.css')
+      import('@fontsource/barlow/700.css')
+      import('@fontsource/barlow-condensed/800.css')
     } else delete d.tema
-    try { localStorage.setItem(CLAVE_TEMA, calle ? 'calle' : 'actual') } catch { /* da igual */ }
-  }, [calle])
+    try { localStorage.setItem(CLAVE_TEMA, tema) } catch { /* da igual */ }
+  }, [tema])
   useEffect(() => {
     const d = document.documentElement.dataset
-    if (calle) { delete d.neon; delete d.brillo; return }
+    if (tema !== 'actual') { delete d.neon; delete d.brillo; return }
     d.neon = NEONES[n][0]
     d.brillo = BRILLOS[b][0]
     try { localStorage.setItem(CLAVE, NEONES[n][0] + '|' + BRILLOS[b][0]) } catch { /* sin almacenamiento: da igual */ }
-  }, [n, b, calle])
+  }, [n, b, tema])
   return (
     <div className="beta-banda" style={{ display: 'flex' }}>
-      <span className="clic" style={{ flex: 1, borderRight: '1px solid #0003' }} onClick={() => setCalle(!calle)}>
-        ✨ Estilo: {calle ? 'Calle' : 'Actual'}
+      <span className="clic" style={{ flex: 1, borderRight: pizarra ? 0 : '1px solid #0003' }} onClick={siguienteTema}>
+        ✨ Estilo: {TEMAS.find((x) => x[0] === tema)![1]}
       </span>
       {calle && <>
       <span className="clic" style={{ flex: 1, borderRight: '1px solid #0003' }} onClick={() => setC([(cf + 1) % CFONDOS.length, le])}>
@@ -71,7 +84,7 @@ export default function BandaBeta() {
         🔤 Letra: {LETRAS[le][1]}
       </span>
       </>}
-      {!calle && <>
+      {tema === 'actual' && <>
       <span className="clic" style={{ flex: 1, borderRight: '1px solid #0003' }} onClick={() => set([(n + 1) % NEONES.length, b])}>
         🎨 Neón: {NEONES[n][1]}
       </span>
