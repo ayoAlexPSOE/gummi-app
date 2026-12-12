@@ -51,13 +51,15 @@ function Rayos() {
 
 /* ---------- Fuego ---------- */
 // Versiones para probar (en la zona de prueba se elige cuál):
+//  marco:      fuego constante que abraza la carta: por detrás asoma alrededor y por delante lame el borde
 //  llamaradas: como los rayos, ráfagas de fuego que saltan por turnos en distintos sitios de la carta
 //  hoguera: la carta sobre una franja de fuego (imagen de Alex) que tiembla; por delante solo asoma abajo
 //  brasas:  sin llamas; el borde caliente que late y chispas que suben
-export const VARIANTES_FUEGO = [['llamaradas', 'Llamaradas'], ['hoguera', 'Hoguera'], ['brasas', 'Brasas']] as const
+export const VARIANTES_FUEGO = [['marco', 'Marco'], ['llamaradas', 'Llamaradas'], ['hoguera', 'Hoguera'], ['brasas', 'Brasas']] as const
 export type VarianteFuego = typeof VARIANTES_FUEGO[number][0]
 const BRASAS: Record<VarianteFuego, number[][]> = {
   // [x%, retraso s, duración s, tamaño px]
+  marco: [[14, 0, 2.6, 3], [36, 1.2, 3, 2], [58, .6, 2.8, 3], [82, 1.8, 3.2, 2]],
   llamaradas: [[20, 0, 2.6, 3], [50, 1.2, 3, 2], [78, .6, 2.8, 3]],
   hoguera: [[12, 0, 2.6, 3], [31, 1.1, 3, 2], [52, .5, 2.8, 3], [70, 1.7, 3.2, 2], [88, .9, 2.7, 3]],
   brasas: [[8, 0, 2.8, 3], [18, 1.3, 3.4, 2], [27, .6, 2.6, 4], [39, 2.1, 3.1, 2], [48, .2, 2.9, 3], [57, 1.7, 3.6, 2],
@@ -74,11 +76,19 @@ function Hoguera({ delante }: { delante?: boolean }) {
 // 6 ráfagas (public/efectos/fuegoN.webp), en orden salteado; PASO_F = segundos entre una y otra
 const FUEGOS = [1, 4, 2, 5, 3, 6]
 const PASO_F = 0.8
-const FICH_FUEGO = ['hoguera', ...FUEGOS.map((n) => 'fuego' + n)]
+// marco: 3 versiones del mismo fuego (detrás y delante) que se funden entre sí sin parar → las llamas cambian de forma
+const MARCOS = [1, 2, 3]
+const FICH_FUEGO = ['hoguera', ...FUEGOS.map((n) => 'fuego' + n), ...MARCOS.flatMap((n) => [`marco${n}_atras`, `marco${n}_delante`])]
 function Fuego({ variante }: { variante: VarianteFuego }) {
   if (!usePrecarga(FICH_FUEGO)) return null
   return <>
-    {variante === 'llamaradas' ? (
+    {variante === 'marco' && MARCOS.map((n, i) => (
+      <span key={n} style={{ ['--r' as any]: `-${i * 0.6}s` }}>
+        <img className="efc-marco" src={url(`marco${n}_atras`)} alt="" aria-hidden="true" />
+        <img className="efc-marco delante" src={url(`marco${n}_delante`)} alt="" aria-hidden="true" />
+      </span>
+    ))}
+    {variante === 'marco' ? null : variante === 'llamaradas' ? (
       <>
         {/* el brillo y las ráfagas se montan a la vez y comparten ritmo */}
         <span className="efc-destello efc-destello-fuego" style={{ animationDuration: `${PASO_F}s`, animationDelay: '0.15s' }} />
@@ -112,7 +122,7 @@ function Aura() {
   </>
 }
 
-export default function EfectoCarta({ efecto, color, fuego = 'llamaradas', children }: { efecto?: Efecto | null; color?: string; fuego?: VarianteFuego; children: ReactNode }) {
+export default function EfectoCarta({ efecto, color, fuego = 'marco', children }: { efecto?: Efecto | null; color?: string; fuego?: VarianteFuego; children: ReactNode }) {
   // El envoltorio deja hueco alrededor de la carta (la carta se ve algo más pequeña) para que
   // ningún efecto se salga ni se corte. Con efecto nulo se mantiene el mismo tamaño.
   return (

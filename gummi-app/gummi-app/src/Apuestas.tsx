@@ -39,7 +39,7 @@ export default function Apuestas({ yo }: { yo: any }) {
   // zona de prueba de efectos de carta (solo admin)
   const [efecto, setEfecto] = useState<Efecto | null>('fuego')
   const [colorAura, setColorAura] = useState(COLORES_AURA[0])
-  const [varFuego, setVarFuego] = useState<VarianteFuego>('llamaradas')
+  const [varFuego, setVarFuego] = useState<VarianteFuego>('marco')
   const [miMedia, setMiMedia] = useState<number | null>(null)
   useEffect(() => { medias().then((m: any) => setMiMedia((m?.data || m || {})[yo.id] ?? null)).catch(() => {}) }, [yo.id])
 

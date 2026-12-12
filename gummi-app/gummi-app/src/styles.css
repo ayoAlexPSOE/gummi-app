@@ -1089,6 +1089,11 @@ button.ql15-op { padding:8px 0; }
 .efc-hog.delante img.a { animation-delay:-.6s; } .efc-hog.delante img.b { animation-delay:-.9s; }
 @keyframes efc-hog-a { 0% { transform:scale(1, .9) skewX(-2deg); opacity:1; } 50% { transform:scale(1.02, 1.06) skewX(1.5deg); opacity:.6; } 100% { transform:scale(.99, .96) skewX(2.5deg); opacity:.9; } }
 @keyframes efc-hog-b { 0% { transform:scale(-1, 1.05) skewX(2deg); opacity:.25; } 50% { transform:scale(-1.02, .92) skewX(-1.5deg); opacity:.85; } 100% { transform:scale(-.99, 1.08) skewX(-2.5deg); opacity:.45; } }
+/* marco: fuego constante pegado a la carta (lienzo 600×750 con la carta en 142,154–457,595) */
+.efc-marco { position:absolute; z-index:-1; pointer-events:none; left:-45.24%; top:-35.03%; width:190.48%; height:170.07%;
+  transform-origin:50% 75%; animation:efc-marco 1.8s ease-in-out infinite; animation-delay:var(--r); }
+.efc-marco.delante { z-index:2; }
+@keyframes efc-marco { 0%, 100% { opacity:.25; transform:scaleY(.985); } 33% { opacity:1; transform:scaleY(1.01); } 66% { opacity:.4; transform:scaleY(1); } }
 /* llamaradas: como los rayos, una ráfaga de fuego por turno (detrás de la carta, asoma por fuera) */
 .efc-llamarada { position:absolute; z-index:-1; pointer-events:none; left:-21.43%; top:-18.03%; width:142.86%; height:136.05%;
   opacity:0; transform-origin:50% 55%; animation:efc-llamarada 4.8s ease-out infinite backwards; }
