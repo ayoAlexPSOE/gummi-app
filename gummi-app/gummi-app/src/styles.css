@@ -1077,7 +1077,7 @@ button.ql15-op { padding:8px 0; }
 
 /* Fuego: llamas reales (imagen) que tiemblan y cambian de forma; brasas que suben y calor detrás */
 .efc-calor { position:absolute; inset:10% 7% 6%; z-index:-2; pointer-events:none; border-radius:14%;
-  box-shadow:0 0 18px 6px #ff8a1fcc, 0 0 50px 22px #ff4d0077; animation:efc-calor 1.6s ease-in-out infinite alternate; }
+  box-shadow:0 6px 16px 2px #ff8a1f88, 0 10px 36px 10px #ff4d0044; animation:efc-calor 1.6s ease-in-out infinite alternate; }
 @keyframes efc-calor { 0% { opacity:.55; transform:scale(.96); } 40% { opacity:.85; } 100% { opacity:1; transform:scale(1.04); } }
 .efc-fl { position:absolute; z-index:-1; pointer-events:none; aspect-ratio:286 / 346; transform:translateY(-100%); }
 .efc-fl.delante { z-index:2; }

@@ -52,14 +52,12 @@ function Rayos() {
 /* ---------- Fuego ---------- */
 // [x%, y%, ancho%, delante?, espejo?, retraso s]  (x/y respecto a la carta; y = parte de abajo de la llama)
 const LLAMAS: [number, number, number, boolean, boolean, number][] = [
-  // detrás: lamen los laterales y asoman por arriba
-  [-24, 96, 58, false, false, 0], [66, 96, 58, false, true, .35],
-  [-16, 52, 48, false, false, .6], [68, 50, 48, false, true, .15],
-  [-2, 26, 40, false, true, .5], [60, 24, 40, false, false, .25], [28, 18, 42, false, false, .75],
+  // detrás: dos llamas que asoman por los lados de abajo
+  [-18, 98, 44, false, false, 0], [74, 98, 44, false, true, .35],
   // delante: llamas bajas en el borde de abajo (no tapan el nombre)
-  [-12, 108, 34, true, false, .2], [14, 110, 32, true, true, .55], [40, 109, 32, true, false, .05], [66, 108, 34, true, true, .4],
+  [2, 107, 28, true, false, .2], [36, 108, 28, true, true, .55], [70, 107, 28, true, false, .05],
 ]
-const BRASAS = [[12, 0], [27, .9], [41, 1.7], [55, .4], [68, 1.2], [83, 2], [20, 2.4], [74, .7]]
+const BRASAS = [[18, 0], [44, 1.1], [63, .5], [82, 1.7]]
 function Fuego() {
   if (!usePrecarga(['llama'])) return null
   return <>
