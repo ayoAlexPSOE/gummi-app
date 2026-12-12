@@ -334,6 +334,11 @@ button, nav, .chip, .avatar { -webkit-user-select:none; user-select:none; }
 
 /* Detalle de partido */
 .barra-detalle { margin:12px 0 6px; flex-wrap:nowrap; }
+.barra-detalle { gap:6px; }
+.barra-detalle > button { white-space:nowrap; flex-shrink:0; }
+.barra-detalle > button.mini:not(.ico) { padding:4px 10px; }
+.barra-detalle > button.ico { padding:0 6px; min-width:38px; width:38px; }
+.barra-detalle > .tag { letter-spacing:.02em; white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis; }
 h2.titulo-partido { display:block; margin:8px 0 4px; font-size:21px; text-transform:none; letter-spacing:0; }
 h2.titulo-partido::first-letter { text-transform:uppercase; }
 h2.titulo-partido::before, h2.titulo-partido::after { display:none; }
@@ -778,6 +783,7 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .mc-barra { height:4px; border-radius:4px; background:#ffffff1a; margin:5px 8px 0; overflow:hidden; }
 .mc-barra i { display:block; height:100%; background:linear-gradient(90deg, #3ddcff, #a77bff); }
 .mc-num { font-size:10px; opacity:.6; margin-top:2px; }
+.mc-num.mc-llega { opacity:1; color:#ffd76a; font-weight:700; }
 
 /* Tipografía de las cartas (estilo FIFA) */
 .carta { font-family:'Barlow Condensed', Inter, sans-serif; }
