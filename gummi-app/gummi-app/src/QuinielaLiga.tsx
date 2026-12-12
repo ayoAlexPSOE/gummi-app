@@ -82,11 +82,14 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
 
   // agrupar por día
   const dias: [string, any[]][] = []
-  for (const p of lista) {
+  // el pleno al 15 va siempre el último, en su propio bloque (como en la quiniela real)
+  for (const p of lista.filter((x) => !x.pleno15)) {
     const d = new Date(p.fecha).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
     const g = dias.find((x) => x[0] === d)
     if (g) g[1].push(p); else dias.push([d, [p]])
   }
+  const p15 = lista.find((x) => x.pleno15)
+  if (p15) dias.push(['⭐ Pleno al 15 · ' + new Date(p15.fecha).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }), [p15]])
   const escudo = (src: string | null) => src
     ? <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
     : <span className="ql-sin-escudo" />
