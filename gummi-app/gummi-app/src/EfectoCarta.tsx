@@ -50,43 +50,30 @@ function Rayos() {
 }
 
 /* ---------- Fuego ---------- */
-// Tres versiones para probar (en la zona de prueba se elige cuál):
-//  brasas: sin llamas; brillo caliente que late y chispas que suben
-//  base:   llamas pequeñas solo por detrás, asomando por abajo y por los lados (la carta "sobre el fuego")
-//  llamas: llamas bajas también por delante, en el borde de abajo
-export const VARIANTES_FUEGO = [['brasas', 'Brasas'], ['base', 'Base'], ['llamas', 'Llamas']] as const
+// Dos versiones para probar (en la zona de prueba se elige cuál):
+//  hoguera: la carta sobre una franja de fuego (imagen de Alex) que tiembla; por delante solo asoma abajo
+//  brasas:  sin llamas; el borde caliente que late y chispas que suben
+export const VARIANTES_FUEGO = [['hoguera', 'Hoguera'], ['brasas', 'Brasas']] as const
 export type VarianteFuego = typeof VARIANTES_FUEGO[number][0]
-// [x%, y%, ancho%, delante?, espejo?, retraso s]  (x/y respecto a la carta; y = parte de abajo de la llama)
-const LLAMAS: Record<VarianteFuego, [number, number, number, boolean, boolean, number][]> = {
-  brasas: [],
-  base: [
-    [-10, 101, 30, false, false, 0], [12, 104, 30, false, true, .45], [36, 105, 30, false, false, .2],
-    [58, 104, 30, false, true, .65], [80, 101, 30, false, false, .3],
-    [-14, 80, 24, false, true, .55], [90, 78, 24, false, false, .1],
-  ],
-  llamas: [
-    [-18, 98, 44, false, false, 0], [74, 98, 44, false, true, .35],
-    [2, 107, 28, true, false, .2], [36, 108, 28, true, true, .55], [70, 107, 28, true, false, .05],
-  ],
-}
 const BRASAS: Record<VarianteFuego, number[][]> = {
   // [x%, retraso s, duración s, tamaño px]
+  hoguera: [[12, 0, 2.6, 3], [31, 1.1, 3, 2], [52, .5, 2.8, 3], [70, 1.7, 3.2, 2], [88, .9, 2.7, 3]],
   brasas: [[8, 0, 2.8, 3], [18, 1.3, 3.4, 2], [27, .6, 2.6, 4], [39, 2.1, 3.1, 2], [48, .2, 2.9, 3], [57, 1.7, 3.6, 2],
     [66, .9, 2.7, 4], [75, 2.4, 3.2, 2], [86, .4, 3, 3], [94, 1.5, 2.6, 2], [33, 2.8, 3.3, 3], [71, 3.1, 2.8, 3]],
-  base: [[14, 0, 2.6, 3], [38, 1.1, 3, 2], [61, .5, 2.8, 3], [84, 1.7, 3.2, 2]],
-  llamas: [[18, 0, 2.6, 3], [44, 1.1, 2.6, 3], [63, .5, 2.6, 3], [82, 1.7, 2.6, 3]],
+}
+function Hoguera({ delante }: { delante?: boolean }) {
+  return (
+    <span className={'efc-hog' + (delante ? ' delante' : '')}>
+      <img className="a" src={url('hoguera')} alt="" aria-hidden="true" />
+      <img className="b" src={url('hoguera')} alt="" aria-hidden="true" />
+    </span>
+  )
 }
 function Fuego({ variante }: { variante: VarianteFuego }) {
-  if (!usePrecarga(['llama'])) return null
+  if (!usePrecarga(['hoguera'])) return null
   return <>
     <span className={'efc-calor efc-calor-' + variante} />
-    {LLAMAS[variante].map(([x, y, w, delante, espejo, r], i) => (
-      <span key={variante + i} className={'efc-fl' + (delante ? ' delante' : '') + (espejo ? ' espejo' : '')}
-        style={{ left: x + '%', top: y + '%', width: w + '%', ['--r' as any]: `-${r}s` }}>
-        <img className="a" src={url('llama')} alt="" aria-hidden="true" />
-        <img className="b" src={url('llama')} alt="" aria-hidden="true" />
-      </span>
-    ))}
+    {variante === 'hoguera' && <><Hoguera /><Hoguera delante /></>}
     {BRASAS[variante].map(([x, r, d, t], i) => <span key={variante + 'b' + i} className="efc-brasa" style={{ left: x + '%', width: t, height: t, animationDelay: `-${r}s`, animationDuration: d + 's' }} />)}
   </>
 }
@@ -110,7 +97,7 @@ function Aura() {
   </>
 }
 
-export default function EfectoCarta({ efecto, color, fuego = 'brasas', children }: { efecto?: Efecto | null; color?: string; fuego?: VarianteFuego; children: ReactNode }) {
+export default function EfectoCarta({ efecto, color, fuego = 'hoguera', children }: { efecto?: Efecto | null; color?: string; fuego?: VarianteFuego; children: ReactNode }) {
   // El envoltorio deja hueco alrededor de la carta (la carta se ve algo más pequeña) para que
   // ningún efecto se salga ni se corte. Con efecto nulo se mantiene el mismo tamaño.
   return (
