@@ -16,6 +16,8 @@ const CLAVE_TEMA = 'gummi-tema-beta'
 const CFONDOS = [['negro', 'Negro'], ['plata', 'Plata'], ['azul', 'Azul']] as const
 const LETRAS = [['barlow', 'Barlow'], ['oswald', 'Oswald']] as const
 const CLAVE_CALLE = 'gummi-calle-beta'
+const LETRAS_ESTADIO = [['archivo', 'Archivo'], ['actual', 'Actual']] as const
+const CLAVE_LETRA_ESTADIO = 'gummi-estadio-letra-beta'
 const TEMAS = [['actual', 'Actual'], ['calle', 'Calle'], ['estadio', 'Estadio']] as const
 
 function leer(): [number, number] {
@@ -44,6 +46,14 @@ export default function BandaBeta() {
     d.letra = LETRAS[le][0]
     try { localStorage.setItem(CLAVE_CALLE, CFONDOS[cf][0] + '|' + LETRAS[le][0]) } catch { /* da igual */ }
   }, [calle, cf, le])
+  // Estadio: letra Archivo (la del estilo) o la actual de la app (Inter)
+  const [lEst, setLEst] = useState(() => { try { return Math.max(0, LETRAS_ESTADIO.findIndex((x) => x[0] === localStorage.getItem(CLAVE_LETRA_ESTADIO))) } catch { return 0 } })
+  useEffect(() => {
+    const d = document.documentElement.dataset
+    if (!estadio) { delete d.eletra; return }
+    d.eletra = LETRAS_ESTADIO[lEst][0]
+    try { localStorage.setItem(CLAVE_LETRA_ESTADIO, LETRAS_ESTADIO[lEst][0]) } catch { /* da igual */ }
+  }, [estadio, lEst])
   useEffect(() => {
     const d = document.documentElement.dataset
     if (calle) {
@@ -68,9 +78,14 @@ export default function BandaBeta() {
   }, [n, b, tema])
   return (
     <div className="beta-banda" style={{ display: 'flex' }}>
-      <span className="clic" style={{ flex: 1, borderRight: estadio ? 0 : '1px solid #0003' }} onClick={siguienteTema}>
+      <span className="clic" style={{ flex: 1, borderRight: '1px solid #0003' }} onClick={siguienteTema}>
         ✨ Estilo: {TEMAS.find((x) => x[0] === tema)![1]}
       </span>
+      {estadio && (
+        <span className="clic" style={{ flex: 1 }} onClick={() => setLEst((lEst + 1) % LETRAS_ESTADIO.length)}>
+          🔤 Letra: {LETRAS_ESTADIO[lEst][1]}
+        </span>
+      )}
       {calle && <>
       <span className="clic" style={{ flex: 1, borderRight: '1px solid #0003' }} onClick={() => setC([(cf + 1) % CFONDOS.length, le])}>
         🌌 Fondo: {CFONDOS[cf][1]}

@@ -1352,6 +1352,14 @@ html[data-tema=estadio] .card.mvp { background:#15140f; border-color:#d9b45a40; 
 html[data-tema=estadio] .beta-banda { background:#edf1f7; color:#0b1019; }
 html[data-tema=estadio] .beta-banda span { font-family:Inter,system-ui,sans-serif; font-weight:700; }
 
+/* Estadio con la letra actual de la app (Inter) en vez de Archivo: misma jerarquía, sin cambiar anchos */
+html[data-tema=estadio][data-eletra=actual] { --titulo:Inter,system-ui,-apple-system,sans-serif; }
+html[data-tema=estadio][data-eletra=actual] :is(h2,.hero-t,.perfil-nombre,.once-t,.titulo-partido,.bienv-card h1,button.gen-equipos,.tile b,.marcador-mini b,.top-fila b,.marcador-num,.perfil-info .dorsal,.chip,.nota-chips button.nc,.rank-val,.podio-v,.premio-v b,.equipo-cab b) { font-variation-settings:normal; }
+html[data-tema=estadio][data-eletra=actual] h2 { font-weight:800; letter-spacing:-.3px; }
+html[data-tema=estadio][data-eletra=actual] .hero-t { font-weight:800; letter-spacing:-.6px; }
+html[data-tema=estadio][data-eletra=actual] .perfil-nombre { font-weight:800; letter-spacing:-.8px; }
+html[data-tema=estadio][data-eletra=actual] :is(.tile b,.marcador-num,.top-fila b,.perfil-info .dorsal) { letter-spacing:-.6px; }
+
 /* barra de abajo: sólida, pegada al borde; la pestaña activa en blanco con una raya arriba */
 html[data-tema=estadio] nav { left:0; right:0; bottom:0; max-width:none; border-radius:0; border:0; border-top:1px solid #182030; background:var(--nav-fondo); backdrop-filter:none; -webkit-backdrop-filter:none; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow:none; }
 html[data-tema=estadio] nav button { color:#6f7a8e; font-family:Inter,system-ui,sans-serif; font-weight:600; font-size:10.5px; }
