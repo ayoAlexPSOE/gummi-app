@@ -16,7 +16,16 @@ const CLAVE_TEMA = 'gummi-tema-beta'
 const CFONDOS = [['negro', 'Negro'], ['plata', 'Plata'], ['azul', 'Azul']] as const
 const LETRAS = [['barlow', 'Barlow'], ['oswald', 'Oswald']] as const
 const CLAVE_CALLE = 'gummi-calle-beta'
-const LETRAS_ESTADIO = [['archivo', 'Archivo'], ['actual', 'Actual']] as const
+// Letras para títulos y números de Estadio (el texto normal sigue en Inter). Cada una se descarga solo si se elige.
+const LETRAS_ESTADIO = [['archivo', 'Archivo'], ['actual', 'Actual'], ['montserrat', 'Montserrat'], ['barlow', 'Barlow'], ['saira', 'Saira'], ['outfit', 'Outfit']] as const
+const CARGAR_LETRA: Record<string, () => Promise<unknown>> = {
+  archivo: () => import('@fontsource-variable/archivo/wdth.css'),
+  actual: () => Promise.resolve(),
+  montserrat: () => Promise.all([import('@fontsource/montserrat/700.css'), import('@fontsource/montserrat/800.css')]),
+  barlow: () => Promise.all([import('@fontsource/barlow-semi-condensed/700.css'), import('@fontsource/barlow-semi-condensed/800.css')]),
+  saira: () => Promise.all([import('@fontsource/saira/700.css'), import('@fontsource/saira/800.css')]),
+  outfit: () => Promise.all([import('@fontsource/outfit/700.css'), import('@fontsource/outfit/800.css')]),
+}
 const CLAVE_LETRA_ESTADIO = 'gummi-estadio-letra-beta'
 const TEMAS = [['actual', 'Actual'], ['calle', 'Calle'], ['estadio', 'Estadio']] as const
 
@@ -52,6 +61,7 @@ export default function BandaBeta() {
     const d = document.documentElement.dataset
     if (!estadio) { delete d.eletra; return }
     d.eletra = LETRAS_ESTADIO[lEst][0]
+    CARGAR_LETRA[LETRAS_ESTADIO[lEst][0]]()
     try { localStorage.setItem(CLAVE_LETRA_ESTADIO, LETRAS_ESTADIO[lEst][0]) } catch { /* da igual */ }
   }, [estadio, lEst])
   useEffect(() => {
