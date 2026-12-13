@@ -1168,19 +1168,20 @@ html[data-tema=calle] nav button.on::before { content:''; position:absolute; top
 
 /* =====================================================================
    ESTILO "ESTADIO" (prueba en beta; lo activa BandaBeta con data-tema=estadio)
-   Noche de Champions, sobrio: azul marino profundo, balones de estrellas en
-   plata, Archivo para títulos y números, Inter para el texto. Blanco para la
-   acción principal, cian para lo elegido, morado de apoyo y oro solo para premios.
+   Noche de partido, sobrio: negro azulado, balones de estrellas en plata
+   muy apagada, Archivo para títulos y números, Inter para el texto.
+   Blanco para la acción principal, azul hielo para lo elegido y oro solo
+   para premios. Sin neones, sin degradados, sin brillos.
    ===================================================================== */
 html[data-tema=estadio] {
-  --bg:#040a2b; --card:#0a1340; --card2:#0f1a52; --line:#1b2a6b; --line2:#3ddcff55;
-  --txt:#f2f5ff; --mut:#8f9cc9; --acc:#3ddcff; --acc-t:#021033; --acc2:#c45bff; --oro:#d9b45a;
+  --bg:#090c13; --card:#11161f; --card2:#171e2a; --line:#212a38; --line2:#9cc2ff55;
+  --txt:#edf1f7; --mut:#8b95a7; --acc:#9cc2ff; --acc-t:#08111f; --acc2:#d9b45a; --oro:#d9b45a;
   --rojo:#ef6b6b; --verde:#5fca8e;
-  --grad:linear-gradient(#3ddcff,#3ddcff); --grad-suave:none;
-  --cristal:#0a1340; --sombra:none; --r:14px;
+  --grad:linear-gradient(#9cc2ff,#9cc2ff); --grad-suave:none;
+  --cristal:#11161f; --sombra:none; --r:14px;
   --titulo:'Archivo Variable','Archivo',Inter,system-ui,sans-serif;
   --eti:Inter,system-ui,sans-serif;
-  --nav-fondo:#030826;
+  --nav-fondo:#0b0f17;
 }
 /* fondo: el mismo de la app (balones de estrellas), algo más apagado para que mande el contenido */
 html[data-tema=estadio] body::after { background:linear-gradient(180deg,#050a2659,#050a26a6); }
@@ -1191,7 +1192,7 @@ html[data-tema=estadio] .card, html[data-tema=estadio] .tile, html[data-tema=est
 /* cabecera y menú */
 html[data-tema=estadio] header { background:#050a26e8; backdrop-filter:none; -webkit-backdrop-filter:none; border-bottom:1px solid #ffffff12; }
 html[data-tema=estadio] header .quien .avatar { box-shadow:none; border:1px solid #2c3a78; }
-html[data-tema=estadio] .aviso-sobre { background:#c45bff14; border:1px solid #c45bff40; border-radius:20px; }
+html[data-tema=estadio] .aviso-sobre { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:20px; }
 html[data-tema=estadio] .aviso-sobre-btn { border-radius:999px; }
 html[data-tema=estadio] .badge { background:var(--acc); color:var(--acc-t); box-shadow:none; }
 
@@ -1211,7 +1212,7 @@ html[data-tema=estadio] .tag { background:#13205a; border:1px solid #ffffff1f; b
 html[data-tema=estadio] .tag.pos-portero, html[data-tema=estadio] .tag.pos-defensa, html[data-tema=estadio] .tag.pos-medio, html[data-tema=estadio] .tag.pos-banda, html[data-tema=estadio] .tag.pos-delantero { background:#13205a; border-color:#ffffff1f; }
 html[data-tema=estadio] .tag.pos-portero { color:#ffb020; } html[data-tema=estadio] .tag.pos-defensa { color:#6fb1ff; } html[data-tema=estadio] .tag.pos-medio { color:#4fd18b; }
 html[data-tema=estadio] .tag.pos-banda { color:#c39bff; } html[data-tema=estadio] .tag.pos-delantero { color:#ff7a5c; }
-html[data-tema=estadio] .tag.estado-convocatoria { background:#c45bff1f; border-color:#c45bff55; color:#ff8a70; }
+html[data-tema=estadio] .tag.estado-convocatoria { background:#ff4d2e1f; border-color:#ff4d2e55; color:#ff8a70; }
 
 /* botones: píldoras planas */
 html[data-tema=estadio] input, html[data-tema=estadio] select { background:#081038; border:1px solid #ffffff1f; border-radius:14px; }
@@ -1227,7 +1228,7 @@ html[data-tema=estadio] button.grande.sel > div { transform:none; }
 html[data-tema=estadio] button.mini { border-radius:999px; }
 html[data-tema=estadio] .cats button { font-size:10px; text-transform:uppercase; border-radius:16px; }
 html[data-tema=estadio] .pos-grid button { border-radius:14px; font-size:10px; text-transform:uppercase; }
-html[data-tema=estadio] button.admin-tag { background:#c45bff1f; color:var(--acc); border:1px solid #c45bff55; }
+html[data-tema=estadio] button.admin-tag { background:#ff4d2e1f; color:var(--acc); border:1px solid #ff4d2e55; }
 html[data-tema=estadio] button.gen-equipos { background:var(--acc); color:var(--acc-t); box-shadow:none; border-radius:22px; font-family:var(--titulo); font-weight:400; font-size:26px; letter-spacing:.3px; }
 html[data-tema=estadio] button.gen-equipos::after { display:none; }
 html[data-tema=estadio] .nota-chips button.nc { border-radius:12px; background:#0c1544f2; border-color:#ffffff1f; font-family:var(--titulo); font-weight:400; font-size:20px; }
@@ -1239,7 +1240,7 @@ html[data-tema=estadio] .hero::before, html[data-tema=estadio] .hero::after { di
 html[data-tema=estadio] .hero-h { background:none; color:var(--acc); -webkit-background-clip:border-box; background-clip:border-box; }
 html[data-tema=estadio] .hero .tile { background:#07102f; border:1px solid #ffffff17; box-shadow:none; }
 html[data-tema=estadio] .tile::before { display:none; }
-html[data-tema=estadio] .aviso { background:#c45bff14; border:1px solid #c45bff40; border-radius:18px; }
+html[data-tema=estadio] .aviso { background:#ff4d2e14; border:1px solid #ff4d2e40; border-radius:18px; }
 html[data-tema=estadio] .card.alerta { background:#1d1a2e; border-color:#ffb02040; }
 html[data-tema=estadio] .card.alerta::before { display:none; }
 html[data-tema=estadio] .card.hecho { background:#0b2232; border-color:#4fd18b40; }
@@ -1281,10 +1282,10 @@ html[data-tema=estadio] nav button.on::before { content:''; position:absolute; t
 /* ---------- Estadio: lo propio ---------- */
 html[data-tema=estadio] body { font-family:Inter,system-ui,sans-serif; font-feature-settings:'tnum' 1, 'cv11' 1; }
 html[data-tema=estadio] body::before { background:url('./fondos/estadio.svg') center / cover no-repeat; }
-html[data-tema=estadio] body::after { background:radial-gradient(120% 60% at 50% -10%, #1f3fd833, transparent 60%), linear-gradient(180deg,#040a2b22,#040a2ba8); }
+html[data-tema=estadio] body::after { background:linear-gradient(180deg,#090c1333,#090c13b3); }
 html[data-tema=estadio] .card, html[data-tema=estadio] .tile, html[data-tema=estadio] .jug, html[data-tema=estadio] .once, html[data-tema=estadio] .perfil-cab {
   background:var(--card); border:1px solid var(--line); border-radius:14px; }
-html[data-tema=estadio] header { background:#040a2bf2; border-bottom:1px solid #14205a; }
+html[data-tema=estadio] header { background:#090c13f2; border-bottom:1px solid #161d29; }
 html[data-tema=estadio] header .quien b { font-weight:600; }
 
 /* títulos: Archivo algo ancha, en minúsculas normales, con una línea fina que corre hasta el borde */
@@ -1302,58 +1303,58 @@ html[data-tema=estadio] .once-t { font-weight:700; font-size:17px; }
 html[data-tema=estadio] :is(.tile b, .marcador-mini b, .top-fila b, .marcador-num, .perfil-info .dorsal, .chip, .nota-chips button.nc, .rank-val, .podio-v, .premio-v b, .voto-admin-media, .marcador.editable input) {
   font-family:var(--titulo); font-variation-settings:'wdth' 88; font-weight:800; letter-spacing:-.3px; font-feature-settings:'tnum' 1; }
 html[data-tema=estadio] .perfil-info .dorsal { color:var(--txt); -webkit-text-stroke:0; }
-html[data-tema=estadio] .avatar { font-family:Inter,system-ui,sans-serif; font-weight:700; background:#13205a; color:#d0d8f5; border:1px solid #2c3a78; }
+html[data-tema=estadio] .avatar { font-family:Inter,system-ui,sans-serif; font-weight:700; background:#1d2533; color:#c9d3e3; border:1px solid #2a3445; }
 html[data-tema=estadio] .equipo-cab b { font-family:var(--titulo); font-variation-settings:'wdth' 112; font-weight:700; letter-spacing:0; text-transform:none; font-size:14px; }
 
 /* etiquetas: discretas, sin mayúsculas espaciadas */
 html[data-tema=estadio] :is(.tag, .mut.eti, .hero > .mut:first-child, .cats button, .pos-grid button, button.admin-tag) { font-family:Inter,system-ui,sans-serif; font-stretch:100%; letter-spacing:0; text-transform:none; }
 html[data-tema=estadio] .hero > .mut:first-child { font-size:13px !important; text-transform:none !important; letter-spacing:0 !important; }
-html[data-tema=estadio] .tag { background:#0e1a50; border:1px solid #22337a; border-radius:6px; padding:2px 8px; font-size:11.5px; font-weight:600; color:#c9d3f5; }
-html[data-tema=estadio] :is(.tag.pos-portero,.tag.pos-defensa,.tag.pos-medio,.tag.pos-banda,.tag.pos-delantero) { background:#0e1a50; border-color:#22337a; }
-html[data-tema=estadio] .tag.estado-convocatoria { background:#3ddcff14; border-color:#3ddcff40; color:var(--acc); }
+html[data-tema=estadio] .tag { background:#1a2130; border:1px solid #273142; border-radius:6px; padding:2px 8px; font-size:11.5px; font-weight:600; color:#c4cddc; }
+html[data-tema=estadio] :is(.tag.pos-portero,.tag.pos-defensa,.tag.pos-medio,.tag.pos-banda,.tag.pos-delantero) { background:#1a2130; border-color:#273142; }
+html[data-tema=estadio] .tag.estado-convocatoria { background:#9cc2ff14; border-color:#9cc2ff40; color:var(--acc); }
 html[data-tema=estadio] .tag.estado-equipos { background:#5fca8e14; border-color:#5fca8e40; color:var(--verde); }
 
 /* botones: la acción principal en blanco; secundarios con borde fino; lo elegido en azul hielo */
-:where(html[data-tema=estadio]) button { border-radius:10px; box-shadow:none; font-family:Inter,system-ui,sans-serif; font-weight:700; letter-spacing:0; background:var(--txt); color:#061038; }
-html[data-tema=estadio] button.sec { background:#0b1546; color:var(--txt); border:1px solid #24357a; }
-html[data-tema=estadio] button.sec:active { background:#12205e; }
+:where(html[data-tema=estadio]) button { border-radius:10px; box-shadow:none; font-family:Inter,system-ui,sans-serif; font-weight:700; letter-spacing:0; background:var(--txt); color:#0b1019; }
+html[data-tema=estadio] button.sec { background:#141a24; color:var(--txt); border:1px solid #262f3e; }
+html[data-tema=estadio] button.sec:active { background:#1b2331; }
 html[data-tema=estadio] button.on2, html[data-tema=estadio] button.sec.on2 { background:var(--acc); color:var(--acc-t); border-color:var(--acc); }
 html[data-tema=estadio] button.mini { border-radius:8px; }
-html[data-tema=estadio] button.gen-equipos { background:var(--txt); color:#061038; border-radius:14px; font-weight:800; font-size:19px; letter-spacing:-.2px; }
-html[data-tema=estadio] button.gen-equipos span { font-family:Inter,system-ui,sans-serif; font-weight:500; color:#3a4a8a; }
+html[data-tema=estadio] button.gen-equipos { background:var(--txt); color:#0b1019; border-radius:14px; font-weight:800; font-size:19px; letter-spacing:-.2px; }
+html[data-tema=estadio] button.gen-equipos span { font-family:Inter,system-ui,sans-serif; font-weight:500; color:#4a5568; }
 html[data-tema=estadio] .respuesta button.sel, html[data-tema=estadio] .seg button.on { background:var(--acc); color:var(--acc-t); border-color:var(--acc); }
-html[data-tema=estadio] .nota-chips button.nc { border-radius:8px; background:#0b1546; border:1px solid #24357a; font-size:18px; color:var(--txt); }
-html[data-tema=estadio] .nota-chips button.nc.on { background:var(--c); border-color:var(--c); color:#061038; }
-html[data-tema=estadio] input, html[data-tema=estadio] select { background:#07103a; border:1px solid #24357a; border-radius:10px; color:var(--txt); }
+html[data-tema=estadio] .nota-chips button.nc { border-radius:8px; background:#141a24; border:1px solid #262f3e; font-size:18px; color:var(--txt); }
+html[data-tema=estadio] .nota-chips button.nc.on { background:var(--c); border-color:var(--c); color:#0b1019; }
+html[data-tema=estadio] input, html[data-tema=estadio] select { background:#0d121a; border:1px solid #262f3e; border-radius:10px; color:var(--txt); }
 html[data-tema=estadio] input:focus, html[data-tema=estadio] select:focus { border-color:var(--acc); }
 
 /* inicio y avisos */
 html[data-tema=estadio] .hero { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; }
-html[data-tema=estadio] .hero .tile { background:#07103a; border:1px solid #1a2868; }
-html[data-tema=estadio] .aviso { background:#3ddcff0f; border:1px solid #3ddcff30; border-radius:12px; }
+html[data-tema=estadio] .hero .tile { background:#0d121a; border:1px solid #1e2634; }
+html[data-tema=estadio] .aviso { background:#9cc2ff0f; border:1px solid #9cc2ff30; border-radius:12px; }
 html[data-tema=estadio] .aviso-sobre { background:#d9b45a12; border:1px solid #d9b45a45; border-radius:14px; }
 html[data-tema=estadio] .aviso-sobre-btn { background:var(--oro); color:#1a1405; border-radius:8px; }
-html[data-tema=estadio] .card.alerta { background:#191436; border-color:#d9b45a45; }
-html[data-tema=estadio] .card.hecho { background:#06203a; border-color:#5fca8e40; }
+html[data-tema=estadio] .card.alerta { background:#1a1810; border-color:#d9b45a45; }
+html[data-tema=estadio] .card.hecho { background:#0f1a16; border-color:#5fca8e40; }
 html[data-tema=estadio] .card.unread { border-left:3px solid var(--acc); }
 html[data-tema=estadio] .chip { border-radius:6px; }
 html[data-tema=estadio] .chip.V { background:#2f8a5b; } html[data-tema=estadio] .chip.E { background:#4b5466; } html[data-tema=estadio] .chip.D { background:#b4464a; }
 html[data-tema=estadio] .badge { background:#ef6b6b; color:#fff; }
-html[data-tema=estadio] header .quien .avatar { border:1px solid #2f45a0; }
-html[data-tema=estadio] .perfil-cab .avatar { box-shadow:0 0 0 3px var(--bg), 0 0 0 4px #2f45a0; }
-html[data-tema=estadio] .toast { background:var(--txt); color:#061038; border-radius:12px; }
+html[data-tema=estadio] header .quien .avatar { border:1px solid #34405a; }
+html[data-tema=estadio] .perfil-cab .avatar { box-shadow:0 0 0 3px var(--bg), 0 0 0 4px #34405a; }
+html[data-tema=estadio] .toast { background:var(--txt); color:#0b1019; border-radius:12px; }
 html[data-tema=estadio] .campo { border:1px solid #263040; background:repeating-linear-gradient(0deg,#16301f 0 34px,#132a1b 34px 68px); }
-html[data-tema=estadio] .tirar { background:var(--card); border-color:#24357a; }
+html[data-tema=estadio] .tirar { background:var(--card); border-color:#262f3e; }
 html[data-tema=estadio] .mc-barra i, html[data-tema=estadio] .mvp-barra-fondo span { background:var(--acc); }
 html[data-tema=estadio] .top-fila.yo { color:var(--acc); }
 html[data-tema=estadio] .mvp-corona, html[data-tema=estadio] .card.mvp b { color:var(--oro); }
 html[data-tema=estadio] .card.mvp { background:#15140f; border-color:#d9b45a40; }
-html[data-tema=estadio] .beta-banda { background:#f2f5ff; color:#061038; }
+html[data-tema=estadio] .beta-banda { background:#edf1f7; color:#0b1019; }
 html[data-tema=estadio] .beta-banda span { font-family:Inter,system-ui,sans-serif; font-weight:700; }
 
 /* barra de abajo: sólida, pegada al borde; la pestaña activa en blanco con una raya arriba */
-html[data-tema=estadio] nav { left:0; right:0; bottom:0; max-width:none; border-radius:0; border:0; border-top:1px solid #14205a; background:var(--nav-fondo); backdrop-filter:none; -webkit-backdrop-filter:none; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow:none; }
-html[data-tema=estadio] nav button { color:#7d8ac0; font-family:Inter,system-ui,sans-serif; font-weight:600; font-size:10.5px; }
+html[data-tema=estadio] nav { left:0; right:0; bottom:0; max-width:none; border-radius:0; border:0; border-top:1px solid #182030; background:var(--nav-fondo); backdrop-filter:none; -webkit-backdrop-filter:none; padding:6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow:none; }
+html[data-tema=estadio] nav button { color:#6f7a8e; font-family:Inter,system-ui,sans-serif; font-weight:600; font-size:10.5px; }
 html[data-tema=estadio] nav button.on { color:var(--txt); }
 html[data-tema=estadio] nav button.on::before { background:var(--acc); }
 
