@@ -2,7 +2,16 @@
 // galaxia, campeón, focos, balones, diamante y sombra.
 // Igual que los demás: capas por detrás o por delante de la carta, sin filtros sobre ella.
 // Geometría común de las texturas: lienzo 600×750 con la carta en 142,154–457,595 (.efc-caja).
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { useEffect, useId, useRef, type CSSProperties } from 'react'
+
+// Ids únicos para los degradados y filtros de cada carta: si dos cartas con el mismo efecto
+// compartieran id, al quedar una fuera de pantalla la otra podía perder el degradado (se veía roja).
+function useK() {
+  const u = useId().replace(/:/g, '')
+  const k = (n: string) => `${n}-${u}`
+  k.url = (n: string) => `url(#${n}-${u})`
+  return k
+}
 
 // ?v=… obliga al móvil a bajar la versión nueva cuando cambian las imágenes (súbelo al cambiarlas)
 export const V_EFECTOS = '8'
@@ -20,6 +29,7 @@ const az = (i: number, s = 1) => { const x = Math.sin(i * 12.9898 + s * 78.233) 
 // el purpurina y el reflejo de luz se mueven con la inclinación, como una carta holo de verdad.
 // Además: aura arcoíris detrás y un borde holográfico que cambia de color.
 export function Holo() {
+  const k = useK()
   const ref = useRef<SVGSVGElement>(null)
   useEffect(() => {
     const yo = ref.current
@@ -67,11 +77,11 @@ export function Holo() {
     <span className="efc-hl-reflejo" style={mascara('mascara_carta')} />
     <svg ref={ref} className="efc-borde efc-hl-borde" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id="efc-hl-g" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={k('efc-hl-g')} x1="0" y1="0" x2="1" y2="1">
           {['#ff3d9a', '#ffd23f', '#3dff9a', '#3ddcff', '#9b5cff', '#ff3d9a'].map((c, i) => <stop key={i} offset={i / 5} stopColor={c} />)}
         </linearGradient>
       </defs>
-      <path d={CONTORNO} fill="none" stroke="url(#efc-hl-g)" strokeWidth="5" />
+      <path d={CONTORNO} fill="none" stroke={k.url('efc-hl-g')} strokeWidth="5" />
     </svg>
   </>
 }
@@ -148,18 +158,19 @@ export function Electricidad() {
 
 /* ---------- Arcoíris: un borde de luz que cambia de color dando la vuelta ---------- */
 export function Arcoiris() {
+  const k = useK()
   return <>
     <span className="efc-arco-halo" />
     <svg className="efc-borde efc-arco" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id="efc-arco-g" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={k('efc-arco-g')} x1="0" y1="0" x2="1" y2="1">
           {['#ff3b6b', '#ffb03b', '#fff23b', '#3bff8a', '#3bd5ff', '#7a5cff', '#ff3bd5', '#ff3b6b'].map((c, i) => <stop key={i} offset={i / 7} stopColor={c} />)}
           <animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="4s" repeatCount="indefinite" />
         </linearGradient>
-        <filter id="efc-arco-f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
+        <filter id={k('efc-arco-f')} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
       </defs>
-      <path d={CONTORNO} stroke="url(#efc-arco-g)" strokeWidth="22" fill="none" filter="url(#efc-arco-f)" opacity=".9" />
-      <path d={CONTORNO} stroke="url(#efc-arco-g)" strokeWidth="5" fill="none" />
+      <path d={CONTORNO} stroke={k.url('efc-arco-g')} strokeWidth="22" fill="none" filter={k.url('efc-arco-f')} opacity=".9" />
+      <path d={CONTORNO} stroke={k.url('efc-arco-g')} strokeWidth="5" fill="none" />
       <path d={CONTORNO} className="luz" pathLength="1000" />
       <path d={CONTORNO} className="luz dos" pathLength="1000" />
     </svg>
@@ -204,23 +215,25 @@ const LAUREL = (() => {
   const [xf, yf] = P(1)
   return { hojas, rama: `M196 600 Q-10 590 26 440`, punta: [xf, yf] }
 })()
-const Laurel = () => (
+const Laurel = () => {
+  const k = useK()
+  return (
   <svg className="efc-borde efc-laurel" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
     <defs>
-      <linearGradient id="efc-laurel-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff1b0" /><stop offset=".45" stopColor="#f2c14e" /><stop offset="1" stopColor="#a86b12" /></linearGradient>
+      <linearGradient id={k('efc-laurel-g')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff1b0" /><stop offset=".45" stopColor="#f2c14e" /><stop offset="1" stopColor="#a86b12" /></linearGradient>
     </defs>
     {[0, 1].map((lado) => (
       <g key={lado} transform={lado ? 'translate(420 0) scale(-1 1)' : undefined}>
         <path d={LAUREL.rama} fill="none" stroke="#b07a1a" strokeWidth="3" />
         {LAUREL.hojas.map((h, i) => (
           <path key={i} transform={`translate(${h.x.toFixed(1)} ${h.y.toFixed(1)}) rotate(${h.r.toFixed(1)}) scale(${h.s.toFixed(2)})`}
-            d="M0 0 C6 -7 20 -8 30 0 C20 8 6 7 0 0 Z" fill="url(#efc-laurel-g)" stroke="#8a5a0e" strokeWidth="1" />
+            d="M0 0 C6 -7 20 -8 30 0 C20 8 6 7 0 0 Z" fill={k.url('efc-laurel-g')} stroke="#8a5a0e" strokeWidth="1" />
         ))}
-        <circle cx="196" cy="600" r="7" fill="url(#efc-laurel-g)" stroke="#8a5a0e" />
+        <circle cx="196" cy="600" r="7" fill={k.url('efc-laurel-g')} stroke="#8a5a0e" />
       </g>
     ))}
   </svg>
-)
+) }
 export function Campeon() {
   return <>
     <span className="efc-gloria" />
@@ -292,22 +305,26 @@ const Magen = ({ className, color = '#0038b8', grosor = 6 }: { className?: strin
   </svg>
 )
 // Estrella de David dorada (dos triángulos entrelazados con relieve y un destello)
-const MagenOro = () => (
+const MagenOro = () => {
+  const k = useK()
+  return (
   <svg viewBox="0 0 100 100" className="efc-magen-oro" aria-hidden="true">
     <defs>
-      <linearGradient id="efc-oro-s" x1="0" y1="0" x2="1" y2="1">
+      <linearGradient id={k('efc-oro-s')} x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#fff1a8" /><stop offset=".35" stopColor="#f2c14e" /><stop offset=".65" stopColor="#b9791a" /><stop offset="1" stopColor="#f7d774" />
       </linearGradient>
     </defs>
-    {triangulos(50, 52, 44).map((d, i) => <path key={i} d={d} fill="none" stroke="url(#efc-oro-s)" strokeWidth="9" strokeLinejoin="miter" />)}
+    {triangulos(50, 52, 44).map((d, i) => <path key={i} d={d} fill="none" stroke={k.url('efc-oro-s')} strokeWidth="9" strokeLinejoin="miter" />)}
     {triangulos(50, 52, 44).map((d, i) => <path key={'l' + i} d={d} fill="none" stroke="#8a5a0e" strokeWidth="1.4" opacity=".55" />)}
     <path d="M28 41 l2.5 -6 2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5z" fill="#fff" className="efc-guino" />
   </svg>
-)
-const BanderaIsrael = () => (
+) }
+const BanderaIsrael = () => {
+  const k = useK()
+  return (
   <svg viewBox="0 0 220 160" className="efc-bandera-svg" aria-hidden="true">
     <defs>
-      <linearGradient id="efc-ondas" x1="0" x2="1">
+      <linearGradient id={k('efc-ondas')} x1="0" x2="1">
         <stop offset="0" stopColor="#000" stopOpacity=".18" /><stop offset=".25" stopColor="#fff" stopOpacity=".15" />
         <stop offset=".5" stopColor="#000" stopOpacity=".16" /><stop offset=".75" stopColor="#fff" stopOpacity=".14" /><stop offset="1" stopColor="#000" stopOpacity=".18" />
         <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="2.2s" repeatCount="indefinite" />
@@ -317,13 +334,15 @@ const BanderaIsrael = () => (
     <rect y="15" width="220" height="25" fill="#0038b8" />
     <rect y="120" width="220" height="25" fill="#0038b8" />
     {triangulos(110, 80, 31).map((d, i) => <path key={i} d={d} fill="none" stroke="#0038b8" strokeWidth="5.5" />)}
-    <rect width="220" height="160" fill="url(#efc-ondas)" />
+    <rect width="220" height="160" fill={k.url('efc-ondas')} />
   </svg>
-)
-const Menora = () => (
+) }
+const Menora = () => {
+  const k = useK()
+  return (
   <svg viewBox="0 0 140 120" className="efc-menora-svg" aria-hidden="true">
-    <g fill="none" stroke="url(#efc-oro-m)" strokeWidth="4.5" strokeLinecap="round">
-      <defs><linearGradient id="efc-oro-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff2b3" /><stop offset="1" stopColor="#d49a1e" /></linearGradient></defs>
+    <g fill="none" stroke={k.url('efc-oro-m')} strokeWidth="4.5" strokeLinecap="round">
+      <defs><linearGradient id={k('efc-oro-m')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff2b3" /><stop offset="1" stopColor="#d49a1e" /></linearGradient></defs>
       <path d="M70 40 V100" />
       {[20, 40, 60].map((r) => <path key={r} d={`M${70 - r} 40 Q${70 - r} ${40 + r * 1.05} 70 ${40 + r * 1.05} Q${70 + r} ${40 + r * 1.05} ${70 + r} 40`} />)}
       <path d="M50 112 H90 M58 104 H82" />
@@ -331,12 +350,12 @@ const Menora = () => (
     {[10, 30, 50, 70, 90, 110, 130].map((x, i) => (
       <g key={x}>
         <rect x={x - 5} y="36" width="10" height="5" rx="1.5" fill="#e8b84a" />
-        <ellipse className="efc-llamita" cx={x} cy="28" rx="3.6" ry="8" fill="url(#efc-llama-g)" style={{ animationDelay: `-${(i * 0.17).toFixed(2)}s` }} />
+        <ellipse className="efc-llamita" cx={x} cy="28" rx="3.6" ry="8" fill={k.url('efc-llama-g')} style={{ animationDelay: `-${(i * 0.17).toFixed(2)}s` }} />
       </g>
     ))}
-    <defs><radialGradient id="efc-llama-g" cx="50%" cy="70%" r="60%"><stop offset="0" stopColor="#fff" /><stop offset=".45" stopColor="#ffd34d" /><stop offset="1" stopColor="#ff7a1a" stopOpacity="0" /></radialGradient></defs>
+    <defs><radialGradient id={k('efc-llama-g')} cx="50%" cy="70%" r="60%"><stop offset="0" stopColor="#fff" /><stop offset=".45" stopColor="#ffd34d" /><stop offset="1" stopColor="#ff7a1a" stopOpacity="0" /></radialGradient></defs>
   </svg>
-)
+) }
 export function FeJudia() {
   return <>
     <span className="efc-caja efc-halo efc-halo-judia" style={mascara('brillo_carta')} />
@@ -356,16 +375,17 @@ export function FeJudia() {
 
 /* ---------- Fe cristiana: cruz de luz, rayos de gloria, aureola, paloma y luz dorada que cae ---------- */
 export function FeCristiana() {
+  const k = useK()
   return <>
     <span className="efc-rayos-luz" />
     <span className="efc-caja efc-halo efc-halo-cristiana" style={mascara('brillo_carta')} />
     <svg className="efc-cruz" viewBox="0 0 100 140" aria-hidden="true">
       <defs>
-        <linearGradient id="efc-cruz-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffbe6" /><stop offset=".5" stopColor="#ffe08a" /><stop offset="1" stopColor="#e8a92a" /></linearGradient>
-        <filter id="efc-cruz-f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
+        <linearGradient id={k('efc-cruz-g')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffbe6" /><stop offset=".5" stopColor="#ffe08a" /><stop offset="1" stopColor="#e8a92a" /></linearGradient>
+        <filter id={k('efc-cruz-f')} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
       </defs>
-      <path d="M42 0 H58 V38 H100 V54 H58 V140 H42 V54 H0 V38 H42 Z" fill="#fff3c4" filter="url(#efc-cruz-f)" opacity=".9" />
-      <path d="M44.5 3 H55.5 V40.5 H97 V51.5 H55.5 V137 H44.5 V51.5 H3 V40.5 H44.5 Z" fill="url(#efc-cruz-g)" />
+      <path d="M42 0 H58 V38 H100 V54 H58 V140 H42 V54 H0 V38 H42 Z" fill="#fff3c4" filter={k.url('efc-cruz-f')} opacity=".9" />
+      <path d="M44.5 3 H55.5 V40.5 H97 V51.5 H55.5 V137 H44.5 V51.5 H3 V40.5 H44.5 Z" fill={k.url('efc-cruz-g')} />
     </svg>
     <span className="efc-aureola" />
     <span className="efc-paloma">🕊️</span>
@@ -436,6 +456,7 @@ const Acebo = () => (
   </svg>
 )
 export function Navidad() {
+  const k = useK()
   return <>
     <span className="efc-caja efc-halo efc-halo-navidad" style={mascara('brillo_carta')} />
     <svg className="efc-borde efc-luces" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
@@ -451,8 +472,8 @@ export function Navidad() {
     </svg>
     <svg className="efc-borde efc-nieve-arriba" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id="efc-nieve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#f4f8ff" /><stop offset="1" stopColor="#dfeafa" /></linearGradient>
-        <filter id="efc-nieve-goo" x="-5%" y="-20%" width="110%" height="140%">
+        <linearGradient id={k('efc-nieve-g')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#f4f8ff" /><stop offset="1" stopColor="#dfeafa" /></linearGradient>
+        <filter id={k('efc-nieve-goo')} x="-5%" y="-20%" width="110%" height="140%">
           <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="b" />
           <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
           <feGaussianBlur in="goo" stdDeviation=".7" result="suave" />
@@ -465,7 +486,7 @@ export function Navidad() {
           <feMerge><feMergeNode in="suave" /><feMergeNode in="sombra2" /></feMerge>
         </filter>
       </defs>
-      <g filter="url(#efc-nieve-goo)" fill="#f7faff">
+      <g filter={k.url('efc-nieve-goo')} fill="#f7faff">
         <path d={NIEVE_ARRIBA} />
         {GOTAS.map((g, i) => <path key={i} d={g.d} />)}
       </g>
@@ -492,22 +513,24 @@ export function Navidad() {
 }
 
 /* ---------- Halloween: niebla morada, calabaza que brilla, murciélagos y una araña colgando ---------- */
-const Calabaza = () => (
+const Calabaza = () => {
+  const k = useK()
+  return (
   <svg viewBox="0 0 100 90" className="efc-calabaza" aria-hidden="true">
     <defs>
-      <radialGradient id="efc-cal-g" cx="40%" cy="35%" r="70%"><stop offset="0" stopColor="#ffb347" /><stop offset=".6" stopColor="#f07812" /><stop offset="1" stopColor="#a8440a" /></radialGradient>
-      <radialGradient id="efc-cal-luz" cx="50%" cy="55%" r="50%"><stop offset="0" stopColor="#fff6a0" /><stop offset=".5" stopColor="#ffd23f" /><stop offset="1" stopColor="#ff8a00" /></radialGradient>
+      <radialGradient id={k('efc-cal-g')} cx="40%" cy="35%" r="70%"><stop offset="0" stopColor="#ffb347" /><stop offset=".6" stopColor="#f07812" /><stop offset="1" stopColor="#a8440a" /></radialGradient>
+      <radialGradient id={k('efc-cal-luz')} cx="50%" cy="55%" r="50%"><stop offset="0" stopColor="#fff6a0" /><stop offset=".5" stopColor="#ffd23f" /><stop offset="1" stopColor="#ff8a00" /></radialGradient>
     </defs>
     <path d="M48 14 C46 6 50 2 56 1 C55 5 53 9 53 15 Z" fill="#4b6b1f" stroke="#2c4210" strokeWidth="1.5" />
-    <g stroke="#7a3008" strokeWidth="1.5" fill="url(#efc-cal-g)">
+    <g stroke="#7a3008" strokeWidth="1.5" fill={k.url('efc-cal-g')}>
       <ellipse cx="28" cy="52" rx="24" ry="33" /><ellipse cx="72" cy="52" rx="24" ry="33" /><ellipse cx="50" cy="52" rx="26" ry="36" />
     </g>
-    <g className="cara" fill="url(#efc-cal-luz)">
+    <g className="cara" fill={k.url('efc-cal-luz')}>
       <path d="M30 42 L40 30 L46 44 Z" /><path d="M70 42 L60 30 L54 44 Z" /><path d="M47 52 L50 46 L53 52 Z" />
       <path d="M24 60 C34 74 66 74 76 60 L70 62 L66 58 L60 64 L54 60 L50 66 L46 60 L40 64 L34 58 L30 62 Z" />
     </g>
   </svg>
-)
+) }
 const Murcielago = () => (
   <svg viewBox="-30 -14 60 28" className="efc-murci-svg" aria-hidden="true">
     <path className="ala izq" d="M-3 0 C-10 -10 -20 -12 -29 -6 C-24 -4 -22 0 -24 4 C-20 1 -16 2 -14 6 C-12 2 -8 2 -3 4 Z" />
@@ -554,14 +577,16 @@ export function Matrix() {
 }
 
 /* ---------- Rico: monedas de Gummi girando y billetes cayendo ---------- */
-const Moneda = () => (
+const Moneda = () => {
+  const k = useK()
+  return (
   <svg viewBox="0 0 40 40" className="efc-moneda-svg" aria-hidden="true">
-    <defs><radialGradient id="efc-mon-g" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#fff3b0" /><stop offset=".55" stopColor="#f2c14e" /><stop offset="1" stopColor="#a86b12" /></radialGradient></defs>
-    <circle cx="20" cy="20" r="18.5" fill="url(#efc-mon-g)" stroke="#8a5a0e" strokeWidth="1.5" />
+    <defs><radialGradient id={k('efc-mon-g')} cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#fff3b0" /><stop offset=".55" stopColor="#f2c14e" /><stop offset="1" stopColor="#a86b12" /></radialGradient></defs>
+    <circle cx="20" cy="20" r="18.5" fill={k.url('efc-mon-g')} stroke="#8a5a0e" strokeWidth="1.5" />
     <circle cx="20" cy="20" r="14" fill="none" stroke="#fff3b0" strokeWidth="1" opacity=".7" />
     <text x="20" y="26.5" textAnchor="middle" fontSize="18" fontWeight="900" fill="#8a5a0e" fontFamily="Arial, sans-serif">G</text>
   </svg>
-)
+) }
 export function Rico() {
   return <>
     <span className="efc-caja efc-halo efc-halo-oro" style={mascara('brillo_carta')} />
@@ -575,14 +600,16 @@ export function Rico() {
 
 /* ---------- Rey: corona real flotando, capa roja detrás y brillos dorados ---------- */
 // Corona real heráldica dibujada aquí (aro con piedras, arcos con perlas, gorro rojo y cruz)
-const Corona = () => (
+const Corona = () => {
+  const k = useK()
+  return (
   <svg viewBox="0 0 120 100" className="efc-corona-svg" aria-hidden="true">
     <defs>
-      <linearGradient id="efc-cor-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff1a8" /><stop offset=".5" stopColor="#f2b705" /><stop offset="1" stopColor="#b77a06" /></linearGradient>
-      <linearGradient id="efc-cor-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff4d5e" /><stop offset="1" stopColor="#a80f22" /></linearGradient>
+      <linearGradient id={k('efc-cor-o')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff1a8" /><stop offset=".5" stopColor="#f2b705" /><stop offset="1" stopColor="#b77a06" /></linearGradient>
+      <linearGradient id={k('efc-cor-r')} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff4d5e" /><stop offset="1" stopColor="#a80f22" /></linearGradient>
     </defs>
-    <path d="M22 70 C18 40 40 26 60 26 C80 26 102 40 98 70 Z" fill="url(#efc-cor-r)" />
-    <g fill="none" stroke="url(#efc-cor-o)" strokeWidth="5" strokeLinecap="round">
+    <path d="M22 70 C18 40 40 26 60 26 C80 26 102 40 98 70 Z" fill={k.url('efc-cor-r')} />
+    <g fill="none" stroke={k.url('efc-cor-o')} strokeWidth="5" strokeLinecap="round">
       <path d="M20 72 C14 44 34 28 60 26 C86 28 106 44 100 72" />
       <path d="M40 72 C36 48 46 32 60 26 C74 32 84 48 80 72" />
       <path d="M60 26 V72" />
@@ -590,19 +617,20 @@ const Corona = () => (
     {[[17, 62], [17, 48], [24, 36], [36, 29], [48, 26], [72, 26], [84, 29], [96, 36], [103, 48], [103, 62], [39, 60], [38, 46], [45, 35], [81, 60], [82, 46], [75, 35], [60, 38], [60, 52], [60, 64]].map(([x, y], i) => (
       <circle key={i} cx={x} cy={y} r="3.4" fill="#fffaf0" stroke="#c99a2e" strokeWidth=".8" />
     ))}
-    <path d="M60 4 V22 M53 11 H67" stroke="url(#efc-cor-o)" strokeWidth="5" strokeLinecap="round" />
-    <circle cx="60" cy="24" r="4.5" fill="url(#efc-cor-o)" />
-    <rect x="14" y="70" width="92" height="17" rx="4" fill="url(#efc-cor-o)" stroke="#8a5a0e" strokeWidth="1" />
+    <path d="M60 4 V22 M53 11 H67" stroke={k.url('efc-cor-o')} strokeWidth="5" strokeLinecap="round" />
+    <circle cx="60" cy="24" r="4.5" fill={k.url('efc-cor-o')} />
+    <rect x="14" y="70" width="92" height="17" rx="4" fill={k.url('efc-cor-o')} stroke="#8a5a0e" strokeWidth="1" />
     <path d="M34 78.5 l6 -5 6 5 -6 5z M74 78.5 l6 -5 6 5 -6 5z" fill="#1f4fbf" />
     <path d="M54 78.5 l6 -6 6 6 -6 6z" fill="#d62839" />
     {[24, 50, 70, 96].map((x) => <circle key={x} cx={x} cy="78.5" r="2.8" fill="#fffaf0" />)}
   </svg>
-)
+) }
 export function Rey() {
+  const k = useK()
   return <>
     <svg className="efc-capa" viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="efc-capa-g" x1="0" x2="1"><stop offset="0" stopColor="#5a0010" /><stop offset=".5" stopColor="#b3122e" /><stop offset="1" stopColor="#5a0010" /></linearGradient></defs>
-      <path d="M40 0 H160 C175 70 190 150 200 240 C170 225 150 238 130 228 C110 240 90 240 70 228 C50 238 30 225 0 240 C10 150 25 70 40 0Z" fill="url(#efc-capa-g)" />
+      <defs><linearGradient id={k('efc-capa-g')} x1="0" x2="1"><stop offset="0" stopColor="#5a0010" /><stop offset=".5" stopColor="#b3122e" /><stop offset="1" stopColor="#5a0010" /></linearGradient></defs>
+      <path d="M40 0 H160 C175 70 190 150 200 240 C170 225 150 238 130 228 C110 240 90 240 70 228 C50 238 30 225 0 240 C10 150 25 70 40 0Z" fill={k.url('efc-capa-g')} />
       <path d="M0 240 C30 225 50 238 70 228 C90 240 110 240 130 228 C150 238 170 225 200 240" fill="none" stroke="#f2c14e" strokeWidth="6" />
       <path d="M40 0 C25 70 10 150 0 240 M160 0 C175 70 190 150 200 240" fill="none" stroke="#f2c14e" strokeWidth="4" />
     </svg>
