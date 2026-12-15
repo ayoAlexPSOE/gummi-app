@@ -355,6 +355,19 @@ const suave = (pts: [number, number][]) => {
 }
 // La nieve rellena las muescas del borde (se apoya en la "envolvente" del borde, no en cada pico)
 const yEnv = (x: number) => { let m = Infinity; for (let dx = -34; dx <= 34; dx += 2) m = Math.min(m, yBorde(Math.max(0, Math.min(420, x + dx)))); return m }
+// Goterones de nieve que caen por la cara de la carta: [x centro, ancho, largo]
+const GOTERONES: [number, number, number][] = [[34, 16, 22], [70, 22, 44], [112, 14, 18], [150, 26, 58], [196, 16, 26],
+  [238, 20, 40], [282, 14, 16], [318, 24, 50], [360, 16, 28], [392, 12, 14]]
+const caida = (x: number) => {
+  let m = 0
+  for (const [c, w, l] of GOTERONES) {
+    const u = Math.abs(x - c) / w
+    if (u < 1) m = Math.max(m, l * Math.sqrt(1 - u * u) ** 0.8)                 // punta redondeada
+    else if (u < 1.6) m = Math.max(m, 3 * (1 - (u - 1) / 0.6) ** 2)            // hombro suave donde nace la gota
+  }
+  return m
+}
+const yBase = (x: number) => Math.max(yBorde(x), yEnv(x))
 const NIEVE_ARRIBA = (() => {
   const xs: number[] = []
   for (let x = 6; x <= 414; x += 6) xs.push(x)
@@ -362,17 +375,17 @@ const NIEVE_ARRIBA = (() => {
   const arriba = xs.map((x, i) => {
     const t = (x - 6) / 408, punta = Math.sin(Math.PI * t) ** 0.5
     const pendiente = Math.abs((base[Math.min(i + 1, base.length - 1)] - base[Math.max(i - 1, 0)]) / 12)
-    const plano = Math.max(0.25, 1 - pendiente * 1.4)                         // en los hombros inclinados, menos nieve
+    const plano = Math.max(0.25, 1 - pendiente * 1.4)
     const bultos = 0.7 + 0.3 * Math.sin(t * Math.PI * 6 + 0.8)
-    return [x, base[i] - (4 + 12 * punta * plano * bultos)] as [number, number]
+    return [x, base[i] - (5 + 13 * punta * plano * bultos)] as [number, number]
   })
-  const abajo = [...xs].reverse().map((x) => [x, Math.max(yBorde(x), yEnv(x)) + 4] as [number, number])
+  const xb: number[] = []
+  for (let x = 414; x >= 6; x -= 2) xb.push(x)
+  const abajo = xb.map((x) => [x, yBase(x) + 9 * Math.sin(Math.PI * (x - 6) / 408) ** 0.4 + caida(x)] as [number, number])
   return suave(arriba) + ' L' + suave(abajo).slice(1) + ' Z'
 })()
-const CARAMBANOS = [96, 150, 268, 322].map((x, i) => {
-  const y = Math.max(yBorde(x), yEnv(x)) + 3, l = 10 + (i % 2) * 7
-  return `M${x - 4},${y} Q${x},${y + l * 1.15} ${x + 4},${y} Z`
-})
+// Brillo en la punta de cada goterón y sombra azulada por dentro
+const BRILLOS_GOTA = GOTERONES.map(([c, w, l]) => [c - w * 0.25, yBase(c) + 9 + l - Math.min(9, w * 0.45), Math.max(2, w * 0.16)])
 const Acebo = () => (
   <svg viewBox="0 0 80 60" className="efc-acebo" aria-hidden="true">
     {[[-28, '#1e7a3a'], [18, '#239044'], [-4, '#1a6b33']].map(([r, c], i) => (
@@ -397,18 +410,22 @@ export function Navidad() {
       ))}
     </svg>
     <svg className="efc-borde efc-nieve-arriba" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="efc-nieve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#f2f7ff" /><stop offset="1" stopColor="#c9ddf7" /></linearGradient></defs>
-      {CARAMBANOS.map((d, i) => <path key={i} d={d} fill="#e6f2ff" opacity=".9" />)}
+      <defs><linearGradient id="efc-nieve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#f2f7ff" /><stop offset="1" stopColor="#c9ddf7" /></linearGradient>
+        <linearGradient id="efc-nieve-sombra" x1="0" y1="0" x2="0" y2="588" gradientUnits="userSpaceOnUse"><stop offset=".06" stopColor="#9fc0ea" stopOpacity="0" /><stop offset=".12" stopColor="#9fc0ea" stopOpacity=".45" /><stop offset=".18" stopColor="#7fa6dc" stopOpacity=".6" /></linearGradient></defs>
       <path d={NIEVE_ARRIBA} fill="url(#efc-nieve-g)" />
-      <path d={NIEVE_ARRIBA} fill="none" stroke="#b8d3f5" strokeWidth="1" opacity=".6" />
+      <path d={NIEVE_ARRIBA} fill="url(#efc-nieve-sombra)" />
+      {BRILLOS_GOTA.map(([x, y, r], i) => <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 1.6} fill="#fff" opacity=".85" />)}
     </svg>
-    <svg className="efc-gorro" viewBox="0 0 100 90" aria-hidden="true">
-      <defs><linearGradient id="efc-gorro-g" x1="0" x2="1"><stop offset="0" stopColor="#a5121c" /><stop offset=".5" stopColor="#e3262f" /><stop offset="1" stopColor="#a5121c" /></linearGradient></defs>
-      <path d="M12 70 C20 30 50 8 82 20 C70 28 66 40 64 70 Z" fill="url(#efc-gorro-g)" />
-      <path d="M82 20 C88 24 90 32 86 38" fill="none" stroke="#c81d25" strokeWidth="6" strokeLinecap="round" />
-      <circle cx="86" cy="40" r="9" fill="#fff" /><circle cx="83" cy="37" r="3" fill="#e8f1ff" />
-      <rect x="4" y="64" width="68" height="16" rx="8" fill="#fff" />
-      <path d="M8 72 h60" stroke="#dbe8ff" strokeWidth="3" strokeDasharray="2 5" strokeLinecap="round" />
+    <svg className="efc-gorro" viewBox="0 0 124 70" aria-hidden="true">
+      <g stroke="#141414" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M10 46 C20 22 36 4 56 4 C76 4 92 18 100 30 C104 36 106 40 106 44 C98 42 90 36 80 30 C76 36 73 42 72 48 Z" fill="#f40d0d" />
+        <path d="M80 30 C90 33 99 40 107 44 C100 38 92 32 84 28 Z" fill="#b90b12" stroke="none" />
+        <path d="M74 22 C80 25 86 28 92 33" fill="none" stroke="#b90b12" strokeWidth="2.2" />
+        <path d="M4 50 C6 46 10 45 14 46 L20 42 L24 46 L34 43 L38 46 L48 42 L54 46 L62 44 L66 47 L74 46 C78 50 78 60 74 64 C54 60 30 61 8 68 C3 64 2 56 4 50 Z" fill="#fff" />
+        <path d="M8 64 C30 57 54 56 74 60 C73 62 74 63 74 64 C54 60 30 61 8 68 Z" fill="#e4e4e4" stroke="none" />
+        <path d="M119.8 50.0 L117.0 52.0 L117.9 54.8 L115.2 55.7 L115.4 59.2 L112.0 58.3 L110.4 60.7 L108.0 59.2 L105.4 61.5 L104.0 58.3 L101.1 58.6 L100.8 55.7 L97.4 55.1 L99.0 52.0 L97.0 50.0 L99.0 48.0 L97.4 44.9 L100.8 44.3 L101.1 41.4 L104.0 41.7 L105.4 38.5 L108.0 40.8 L110.4 39.3 L112.0 41.7 L115.4 40.8 L115.2 44.3 L117.9 45.2 L117.0 48.0 Z" fill="#fff" />
+      </g>
+      <path d="M101 52 C103 57 108 59 113 57" fill="none" stroke="#d6d6d6" strokeWidth="2" strokeLinecap="round" />
     </svg>
     <span className="efc-acebo-pos"><Acebo /></span>
     {Array.from({ length: 22 }, (_, i) => (

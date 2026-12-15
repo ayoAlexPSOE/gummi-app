@@ -1373,7 +1373,7 @@ button.ql15-op { padding:8px 0; }
 .efc-luces .cable { stroke:#1f5a2e; stroke-width:1.6; }
 .efc-luces .bombilla { stroke-width:7; stroke-linecap:round; stroke-dasharray:0 50; filter:drop-shadow(0 0 3px var(--c)) drop-shadow(0 0 7px var(--c)); animation:efc-bombilla 1.4s steps(1, end) infinite; }
 @keyframes efc-bombilla { 0%, 100% { opacity:1; } 50% { opacity:.25; } }
-.efc-gorro { position:absolute; z-index:3; left:-9%; top:-10%; width:34%; rotate:-24deg; pointer-events:none; filter:drop-shadow(0 1cqw 1.5cqw #0007); animation:efc-gorro 3s ease-in-out infinite alternate; }
+.efc-gorro { position:absolute; z-index:3; left:-14%; top:-11%; width:50%; rotate:-20deg; pointer-events:none; filter:drop-shadow(0 1cqw 1.5cqw #0007); animation:efc-gorro 3s ease-in-out infinite alternate; }
 @keyframes efc-gorro { from { transform:rotate(-2deg); } to { transform:rotate(3deg); } }
 .efc-nieve { position:absolute; z-index:3; top:-14%; aspect-ratio:1; border-radius:50%; background:#fff; box-shadow:0 0 1.2cqw #fff; pointer-events:none; opacity:0; animation:efc-copo 6s linear infinite; }
 
