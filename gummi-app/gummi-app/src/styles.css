@@ -1464,3 +1464,17 @@ button.ql15-op { padding:8px 0; }
 .efc-gol-gira { animation:efc-gira .45s linear infinite; transform-box:fill-box; transform-origin:center; }
 .efc-gol-txt { font:900 52px/1 system-ui, sans-serif; font-style:italic; fill:#fff; stroke:#0b2a6b; stroke-width:5px; paint-order:stroke; text-anchor:middle;
   filter:drop-shadow(0 0 10px #7fd0ff); transform-box:fill-box; transform-origin:center; }
+
+/* ---------- Campeón (mejorado): laurel, copa, fuegos artificiales grandes ---------- */
+.efc-laurel { z-index:3; filter:drop-shadow(0 0 .8cqw #ffcf4d99) drop-shadow(0 .6cqw .6cqw #0008); }
+.efc-copa { position:absolute; z-index:4; left:50%; top:-15.5%; width:23%; translate:-50% 0; pointer-events:none; overflow:visible;
+  filter:drop-shadow(0 0 2cqw #ffcf4d) drop-shadow(0 1cqw 1cqw #000a); animation:efc-copa 2.6s ease-in-out infinite alternate; }
+@keyframes efc-copa { from { transform:translateY(0) rotate(-3deg); } to { transform:translateY(-2cqw) rotate(3deg); } }
+.efc-copa .brillo { animation:efc-copa-brillo 2.8s ease-in-out infinite; }
+@keyframes efc-copa-brillo { 0%, 40% { transform:skewX(-20deg) translateX(0); } 80%, 100% { transform:skewX(-20deg) translateX(190px); } }
+.efc-fuegoart.grande i { width:2.2cqw; height:2.2cqw; margin:-1.1cqw 0 0 -1.1cqw; animation-name:efc-fuegoart-g; }
+@keyframes efc-fuegoart-g { 0%, 55% { opacity:0; transform:translateY(0) scale(.4); } 58% { opacity:1; transform:translateY(-3cqw) scale(1.1); }
+  82% { opacity:.9; transform:translateY(-20cqw) scale(.7); } 100% { opacity:0; transform:translateY(-24cqw) translateX(1cqw) scale(.2); } }
+.efc-fuegoart b { position:absolute; left:0; top:0; width:14cqw; height:14cqw; margin:-7cqw 0 0 -7cqw; border-radius:50%;
+  background:radial-gradient(closest-side, #fff, var(--c) 35%, transparent); opacity:0; animation:efc-fuego-flash 3.6s ease-out infinite; animation-delay:inherit; }
+@keyframes efc-fuego-flash { 0%, 55% { opacity:0; transform:scale(.2); } 57% { opacity:1; transform:scale(1); } 68%, 100% { opacity:0; transform:scale(1.4); } }
