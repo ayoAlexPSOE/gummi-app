@@ -127,7 +127,7 @@ export function Arcoiris() {
           {['#ff3b6b', '#ffb03b', '#fff23b', '#3bff8a', '#3bd5ff', '#7a5cff', '#ff3bd5', '#ff3b6b'].map((c, i) => <stop key={i} offset={i / 7} stopColor={c} />)}
           <animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="4s" repeatCount="indefinite" />
         </linearGradient>
-        <filter id="efc-arco-f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" /></filter>
+        <filter id="efc-arco-f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
       </defs>
       <path d={CONTORNO} stroke="url(#efc-arco-g)" strokeWidth="22" fill="none" filter="url(#efc-arco-f)" opacity=".9" />
       <path d={CONTORNO} stroke="url(#efc-arco-g)" strokeWidth="5" fill="none" />
