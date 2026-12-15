@@ -1478,3 +1478,5 @@ button.ql15-op { padding:8px 0; }
 .efc-fuegoart b { position:absolute; left:0; top:0; width:14cqw; height:14cqw; margin:-7cqw 0 0 -7cqw; border-radius:50%;
   background:radial-gradient(closest-side, #fff, var(--c) 35%, transparent); opacity:0; animation:efc-fuego-flash 3.6s ease-out infinite; animation-delay:inherit; }
 @keyframes efc-fuego-flash { 0%, 55% { opacity:0; transform:scale(.2); } 57% { opacity:1; transform:scale(1); } 68%, 100% { opacity:0; transform:scale(1.4); } }
+.efc-gloria.suave { opacity:.55; }
+.efc-campeon .efc-halo-oro { opacity:.65; }
