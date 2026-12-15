@@ -137,12 +137,15 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
 
       {diaria.length > 0 && <>
         <h3 className="tienda-h">🗓️ Tienda del día <span className="mut fs12">cambia en {reloj}</span></h3>
-        <div className="tienda-grid">
+        <div className="tienda-diaria">
           {diaria.map((x) => (
-            <button key={x.item} className={'tienda-item r-' + x.rareza + (sel(efectoDe(x.item)) ? ' on' : '')} onClick={() => mirar(efectoDe(x.item))}>
+            <button key={x.item} className={'tienda-dia r-' + x.rareza + (sel(efectoDe(x.item)) ? ' on' : '')} onClick={() => mirar(efectoDe(x.item))}>
+              <span className="tienda-dia-carta">
+                <EfectoCarta efecto={efectoDe(x.item)} color={AZUL}><Carta mini p={yo} nota={miMedia} skin={yo.carta} /></EfectoCarta>
+              </span>
               <span className="nom">{x.nombre}</span>
-              {tengo.has(x.item) ? <span className="tienda-ya">Ya lo tienes</span> : <span className="tienda-precio">🪙 {mon(x.precio)}</span>}
               <span className={'tienda-rz r-' + x.rareza}>{nombreRareza(x.rareza)}</span>
+              {tengo.has(x.item) ? <span className="tienda-ya">Ya lo tienes</span> : <span className="tienda-precio">🪙 {mon(x.precio)}</span>}
             </button>
           ))}
         </div>

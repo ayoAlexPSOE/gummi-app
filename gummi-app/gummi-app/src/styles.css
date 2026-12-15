@@ -1546,3 +1546,12 @@ button.ql15-op { padding:8px 0; }
 .fs11 { font-size:11px; }
 .tienda-item.r-gummi { background:linear-gradient(150deg, #ff6fe01f, #7b6bff1f); }
 .tienda-aviso { position:sticky; bottom:calc(80px + env(safe-area-inset-bottom)); z-index:5; background:#101b63f2; color:var(--txt); }
+
+/* Tienda del día: cada efecto se ve puesto en una carta pequeña */
+.tienda-diaria { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.tienda-dia { --r1:#a3b0e6; display:flex; flex-direction:column; align-items:center; gap:2px; padding:4px 4px 10px; border-radius:16px; overflow:visible;
+  background:linear-gradient(170deg, color-mix(in srgb, var(--r1) 16%, transparent), #ffffff08); color:var(--txt); border:1px solid color-mix(in srgb, var(--r1) 45%, transparent); font-size:12.5px; }
+.tienda-dia.on { box-shadow:0 0 0 2px var(--r1), 0 0 18px -4px var(--r1); }
+.tienda-dia .nom { font-weight:700; }
+.tienda-dia-carta { display:block; width:100%; pointer-events:none; }
+.tienda-dia-carta .carta-mini { width:100%; }
