@@ -16,25 +16,63 @@ const CONTORNO = 'M2,59 L2,508 L4,519 L11,535 L21,544 L43,553 L72,559 L110,561 L
 const az = (i: number, s = 1) => { const x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x) }
 
 /* ---------- Holográfico: reflejo arcoíris que barre la carta; con el móvil, sigue la inclinación ---------- */
+// Holográfico: la carta se inclina en 3D (sola, o con el móvil si se da permiso) y la lámina arcoíris,
+// el purpurina y el reflejo de luz se mueven con la inclinación, como una carta holo de verdad.
+// Además: aura arcoíris detrás y un borde holográfico que cambia de color.
 export function Holo() {
-  const ref = useRef<HTMLSpanElement>(null)
+  const ref = useRef<SVGSVGElement>(null)
   useEffect(() => {
-    const el = ref.current
+    const yo = ref.current
+    const el = yo?.closest('.efc-in') as HTMLElement | null
     if (!el) return
+    let vivo = true, raf = 0, visible = true, ultimo = 0, tMovil = 0
+    let mx = 50, my = 50
+    const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     const mover = (e: DeviceOrientationEvent) => {
       if (e.gamma == null || e.beta == null) return
-      const x = Math.max(0, Math.min(100, 50 + e.gamma * 1.6))
-      const y = Math.max(0, Math.min(100, 50 + (e.beta - 45) * 1.2))
-      el.classList.add('inclinado')
-      el.style.setProperty('--hx', x + '%')
-      el.style.setProperty('--hy', y + '%')
+      mx = Math.max(0, Math.min(100, 50 + e.gamma * 1.8))
+      my = Math.max(0, Math.min(100, 50 + (e.beta - 45) * 1.4))
+      tMovil = performance.now()
     }
     window.addEventListener('deviceorientation', mover)
-    return () => window.removeEventListener('deviceorientation', mover)
+    const io = new IntersectionObserver((e) => { visible = e[0].isIntersecting })
+    io.observe(el)
+    const t0 = performance.now()
+    const pinta = (ahora: number) => {
+      if (!vivo) return
+      raf = requestAnimationFrame(pinta)
+      if (!visible || document.hidden || ahora - ultimo < 33) return
+      ultimo = ahora
+      const t = (ahora - t0) / 1000
+      let x = mx, y = my
+      if (ahora - tMovil > 1500) {   // sin móvil: se balancea sola
+        x = quieto ? 35 : 50 + 42 * Math.sin(t * 0.85)
+        y = quieto ? 40 : 50 + 30 * Math.sin(t * 0.55 + 1.2)
+      }
+      el.style.setProperty('--hx', x.toFixed(1) + '%')
+      el.style.setProperty('--hy', y.toFixed(1) + '%')
+      el.style.setProperty('--hd', (Math.hypot(x - 50, y - 50) / 60).toFixed(3))
+      el.style.transform = `perspective(900px) rotateY(${((x - 50) * 0.4).toFixed(2)}deg) rotateX(${(-(y - 50) * 0.32).toFixed(2)}deg)`
+    }
+    raf = requestAnimationFrame(pinta)
+    return () => {
+      vivo = false; cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('deviceorientation', mover)
+      el.style.transform = ''; ;['--hx', '--hy', '--hd'].forEach((k) => el.style.removeProperty(k))
+    }
   }, [])
   return <>
-    <span ref={ref} className="efc-holo-capa" style={mascara('mascara_carta')} />
-    <span className="efc-holo-brillo" style={mascara('mascara_carta')} />
+    <span className="efc-caja efc-halo efc-hl-aura" style={mascara('brillo_carta')} />
+    <span className="efc-hl-lamina" style={mascara('mascara_carta')} />
+    <span className="efc-hl-purpurina" style={mascara('mascara_carta')} />
+    <span className="efc-hl-reflejo" style={mascara('mascara_carta')} />
+    <svg ref={ref} className="efc-borde efc-hl-borde" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="efc-hl-g" x1="0" y1="0" x2="1" y2="1">
+          {['#ff3d9a', '#ffd23f', '#3dff9a', '#3ddcff', '#9b5cff', '#ff3d9a'].map((c, i) => <stop key={i} offset={i / 5} stopColor={c} />)}
+        </linearGradient>
+      </defs>
+      <path d={CONTORNO} fill="none" stroke="url(#efc-hl-g)" strokeWidth="5" />
+    </svg>
   </>
 }
 // En iPhone hay que pedir permiso para leer la inclinación (desde un toque del usuario)

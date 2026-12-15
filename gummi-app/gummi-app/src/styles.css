@@ -1437,3 +1437,22 @@ button.ql15-op { padding:8px 0; }
   filter:drop-shadow(0 0 .8cqw #ffe08a) drop-shadow(0 0 2.4cqw #ffb52e); opacity:0; animation:efc-chispa-estrella 3.6s ease-in-out infinite; }
 @keyframes efc-chispa-estrella { 0%, 100% { opacity:0; transform:scale(.1) rotate(0deg); } 12% { opacity:1; transform:scale(1.15) rotate(25deg); } 22% { transform:scale(.9) rotate(40deg); }
   34% { opacity:1; transform:scale(1) rotate(55deg); } 48% { opacity:0; transform:scale(.2) rotate(90deg); } }
+
+/* ---------- Holo (nuevo): inclinación 3D, lámina arcoíris, purpurina, reflejo, aura y borde holográfico ---------- */
+.efc-holo .efc-in { transform-style:preserve-3d; will-change:transform; }
+.efc-hl-lamina, .efc-hl-purpurina, .efc-hl-reflejo { position:absolute; inset:0; z-index:2; pointer-events:none; -webkit-mask-size:100% 100%; mask-size:100% 100%; }
+.efc-hl-lamina { mix-blend-mode:color-dodge; opacity:calc(.28 + var(--hd, .3) * .55);
+  background:repeating-linear-gradient(115deg, #ff2f9a 0%, #ffcf3a 4%, #3dff9a 8%, #3ddcff 12%, #9b5cff 16%, #ff2f9a 20%),
+             repeating-linear-gradient(25deg, #0000 0 3%, #ffffff22 3.5%, #0000 4%);
+  background-size:300% 300%, 100% 100%; background-position:var(--hx, 50%) var(--hy, 50%), 0 0; filter:saturate(1.2) brightness(.68); }
+.efc-hl-purpurina { mix-blend-mode:color-dodge; opacity:calc(.15 + var(--hd, .3) * .8);
+  background:radial-gradient(circle, #fff 0 .6px, #0000 1.4px) 2px 5px / 17px 23px,
+             radial-gradient(circle, #fff 0 .5px, #0000 1.2px) 9px 1px / 29px 13px,
+             radial-gradient(circle, #ffe9fb 0 .9px, #0000 1.8px) 4px 11px / 37px 31px,
+             radial-gradient(circle, #e0fbff 0 .7px, #0000 1.5px) 13px 7px / 23px 41px;
+  animation:efc-hl-purp 1.6s steps(4) infinite; }
+@keyframes efc-hl-purp { 0% { filter:hue-rotate(0deg) brightness(1); } 50% { filter:hue-rotate(90deg) brightness(1.6); } 100% { filter:hue-rotate(180deg) brightness(1); } }
+.efc-hl-reflejo { mix-blend-mode:overlay; background:radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), #ffffffee 0%, #ffffff66 14%, #0000 42%); }
+.efc-hl-aura { background:conic-gradient(from 0deg, #ff3d9a, #ffd23f, #3dff9a, #3ddcff, #9b5cff, #ff3d9a); opacity:.8; animation:efc-hl-gira 4s linear infinite; }
+@keyframes efc-hl-gira { to { filter:hue-rotate(360deg); } }
+.efc-hl-borde { z-index:3; filter:drop-shadow(0 0 1cqw #fff8); animation:efc-hl-gira 3s linear infinite; mix-blend-mode:screen; }
