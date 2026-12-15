@@ -2,7 +2,8 @@
 // Cómo funciona: una textura guarda a qué distancia del borde de la carta está cada punto
 // (se calcula con la silueta de la carta del jugador; mismo lienzo 600×750 que .efc-caja). En cada fotograma,
 // un ruido que sube con el tiempo decide hasta dónde llegan las llamas desde el borde:
-// más altas por arriba, más bajas por abajo, y por dentro solo lamen una franja fina.
+// más altas por arriba, más bajas por abajo. El lienzo va DETRÁS de la carta: el fuego sale de debajo
+// de ella, así que el borde de la carta siempre queda limpio, sea cual sea su forma.
 // Si el móvil no tiene WebGL, se queda un brillo naranja quieto.
 import { useEffect, useRef, useState } from 'react'
 
@@ -20,20 +21,19 @@ void main(){
   float n2 = fbm(vec2(p.x*3.4+4., p.y*2.6 + uT*2.7));
   // las llamas suben: se mira la distancia un poco más abajo según el ruido (las estira hacia arriba y las ondula)
   vec2 q = v + vec2((n2-.5)*.022, .11*n*n);
-  float d = D(q);
+  float d = D(q) + 8.;                               // el fuego nace por debajo de la carta (8 px hacia dentro)
   float arriba = smoothstep(.34, .17, v.y);          // cerca del borde de arriba de la carta
   float abajo  = smoothstep(.70, .84, v.y);          // por debajo de la carta casi no sube fuego
-  float alt = mix(mix(48., 95., arriba), 16., abajo);
+  float alt = mix(mix(66., 100., arriba), 22., abajo);
   float h = alt*(.12 + 2.2*pow(n*n2, 1.35));
   float f = clamp(1. - d/h, 0., 1.);
-  f *= clamp(1. + d/12., 0., 1.);                    // por dentro: solo una franja de ~12 px
   float calor = pow(f, 1.5)*(.55 + .7*n2);
   vec3 c = mix(vec3(.45,.03,0.), vec3(.95,.25,.02), smoothstep(0.,.3,calor));
   c = mix(c, vec3(1.,.58,.08), smoothstep(.25,.55,calor));
   c = mix(c, vec3(1.,.86,.38), smoothstep(.5,.8,calor));
   c = mix(c, vec3(1.,.98,.85), smoothstep(.8,1.05,calor));
   float a = smoothstep(.03,.32,calor);
-  float brillo = .22*clamp(1.-d/70.,0.,1.)*step(-2.,d)*(1.-abajo*.6);   // resplandor suave alrededor
+  float brillo = .22*clamp(1.-d/70.,0.,1.)*(1.-abajo*.6);   // resplandor suave alrededor
   vec3 col = c*a + vec3(1.,.42,.06)*brillo*(1.-a);
   gl_FragColor = vec4(col, max(a, brillo));
 }`
