@@ -80,25 +80,17 @@ function Orbita({ n, periodo, clase, estela = 4, retraso = 0.05, inclinacion = 0
 const Estrella = () => (
   <svg viewBox="0 0 24 24" className="efc-estrella"><path d="M12 1.5l3 7.2 7.8.6-6 5.1 1.9 7.6L12 17.8 5.3 22l1.9-7.6-6-5.1 7.8-.6z" /></svg>
 )
-// Constelación: estrellas alrededor de la carta que se van uniendo con líneas de luz, brillan y se apagan
-const CONSTELACION: [number, number][] = [[118, 236], [86, 330], [112, 430], [80, 528], [126, 640], [222, 690], [300, 712], [380, 690],
-  [478, 648], [522, 540], [494, 440], [530, 334], [486, 228], [430, 110], [350, 84], [300, 40], [250, 84], [170, 110]]
-const RAMAS: [number, number][][] = [[[300, 40], [300, 0]], [[86, 330], [40, 300]], [[530, 334], [574, 360]], [[300, 712], [300, 742]]]
-export const Estrellas = () => {
-  const d = 'M' + CONSTELACION.map((p) => p.join(',')).join(' L') + ' Z'
-  return (
-    <svg className="efc-caja efc-const" viewBox="0 0 600 750" aria-hidden="true">
-      <path d={d} className="linea" pathLength="1000" />
-      {RAMAS.map((r, i) => <path key={i} d={'M' + r.map((p) => p.join(',')).join(' L')} className="rama" pathLength="100" style={{ animationDelay: `${0.6 + i * 0.5}s` }} />)}
-      {CONSTELACION.map(([x, y], i) => (
-        <g key={i} className="astro" style={{ animationDelay: `${(i / CONSTELACION.length) * 3.2}s`, transformOrigin: `${x}px ${y}px` }}>
-          <circle cx={x} cy={y} r="9" className="halo" />
-          <path d={`M${x} ${y - 11} C${x + 1} ${y - 2} ${x + 2} ${y - 1} ${x + 11} ${y} C${x + 2} ${y + 1} ${x + 1} ${y + 2} ${x} ${y + 11} C${x - 1} ${y + 2} ${x - 2} ${y + 1} ${x - 11} ${y} C${x - 2} ${y - 1} ${x - 1} ${y - 2} ${x} ${y - 11}Z`} className="punta" />
-        </g>
-      ))}
+// Estrellas: el polvo de estrellas va en FuegoVivo (modo "estrellas"); aquí, destellos grandes delante de la carta
+const DESTELLOS: [number, number, number, number][] = [[4, 4, 20, 0], [95, 22, 14, 1.1], [98, 72, 18, 2.3], [6, 90, 13, 3.0], [62, -1, 11, 1.7], [-2, 46, 11, 2.7]]
+export const Destellos = () => <>
+  {DESTELLOS.map(([x, y, t, r], i) => (
+    <svg key={i} className="efc-chispa-estrella" viewBox="-50 -50 100 100" aria-hidden="true"
+      style={{ left: x + '%', top: y + '%', width: t + '%', animationDelay: `${r}s` }}>
+      <path d="M0 -50 Q2 -2 50 0 Q2 2 0 50 Q-2 2 -50 0 Q-2 -2 0 -50 Z" fill="#fff" />
+      <path d="M0 -22 Q1 -1 22 0 Q1 1 0 22 Q-1 1 -22 0 Q-1 -1 0 -22 Z" fill="#fff3c4" transform="rotate(45)" />
     </svg>
-  )
-}
+  ))}
+</>
 const Balon = () => (
   <svg viewBox="0 0 40 40" className="efc-balon-svg">
     <defs><radialGradient id="efc-bal-g" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#fff" /><stop offset=".7" stopColor="#e6e9ef" /><stop offset="1" stopColor="#9aa3b2" /></radialGradient></defs>

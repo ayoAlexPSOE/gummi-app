@@ -1431,3 +1431,9 @@ button.ql15-op { padding:8px 0; }
 .efc-acebo-pos { position:absolute; z-index:3; right:-8%; bottom:4%; width:30%; rotate:-10deg; pointer-events:none; filter:drop-shadow(0 1cqw 1.2cqw #0007); }
 .efc-acebo { display:block; width:100%; height:auto; }
 .efc-copo.navideno { font-size:5cqw !important; color:#fff; }
+
+/* ---------- Estrellas: destellos de cuatro puntas delante de la carta ---------- */
+.efc-chispa-estrella { position:absolute; z-index:3; translate:-50% -50%; aspect-ratio:1; pointer-events:none; overflow:visible;
+  filter:drop-shadow(0 0 .8cqw #ffe08a) drop-shadow(0 0 2.4cqw #ffb52e); opacity:0; animation:efc-chispa-estrella 3.6s ease-in-out infinite; }
+@keyframes efc-chispa-estrella { 0%, 100% { opacity:0; transform:scale(.1) rotate(0deg); } 12% { opacity:1; transform:scale(1.15) rotate(25deg); } 22% { transform:scale(.9) rotate(40deg); }
+  34% { opacity:1; transform:scale(1) rotate(55deg); } 48% { opacity:0; transform:scale(.2) rotate(90deg); } }

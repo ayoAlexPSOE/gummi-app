@@ -4,7 +4,7 @@
 // todo son capas por detrás o por delante.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import FuegoVivo from './FuegoVivo'
-import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Matrix, Rico, Rey, Glitch, Holo, Hielo, Estrellas, Balones, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
+import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Matrix, Rico, Rey, Glitch, Holo, Hielo, Destellos, Balones, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
 
 export type Efecto = 'fuego' | 'aura' | 'rayos' | 'holo' | 'hielo' | 'estrellas' | 'electricidad' | 'arcoiris'
   | 'galaxia' | 'campeon' | 'focos' | 'balones' | 'diamante' | 'sombra' | 'judia' | 'cristiana'
@@ -152,7 +152,7 @@ function Extra({ efecto, color }: { efecto: Efecto; color?: string }) {
   switch (efecto) {
     case 'holo': return <Holo />
     case 'hielo': return <Hielo />
-    case 'estrellas': return <Estrellas />
+    case 'estrellas': return <><FuegoVivo modo="estrellas" /><Destellos /></>
     case 'electricidad': return <Electricidad />
     case 'arcoiris': return <Arcoiris />
     case 'galaxia': return <Galaxia />
