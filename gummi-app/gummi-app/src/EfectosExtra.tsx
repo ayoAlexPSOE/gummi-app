@@ -491,6 +491,56 @@ export function Navidad() {
   </>
 }
 
+/* ---------- Halloween: niebla morada, calabaza que brilla, murciélagos y una araña colgando ---------- */
+const Calabaza = () => (
+  <svg viewBox="0 0 100 90" className="efc-calabaza" aria-hidden="true">
+    <defs>
+      <radialGradient id="efc-cal-g" cx="40%" cy="35%" r="70%"><stop offset="0" stopColor="#ffb347" /><stop offset=".6" stopColor="#f07812" /><stop offset="1" stopColor="#a8440a" /></radialGradient>
+      <radialGradient id="efc-cal-luz" cx="50%" cy="55%" r="50%"><stop offset="0" stopColor="#fff6a0" /><stop offset=".5" stopColor="#ffd23f" /><stop offset="1" stopColor="#ff8a00" /></radialGradient>
+    </defs>
+    <path d="M48 14 C46 6 50 2 56 1 C55 5 53 9 53 15 Z" fill="#4b6b1f" stroke="#2c4210" strokeWidth="1.5" />
+    <g stroke="#7a3008" strokeWidth="1.5" fill="url(#efc-cal-g)">
+      <ellipse cx="28" cy="52" rx="24" ry="33" /><ellipse cx="72" cy="52" rx="24" ry="33" /><ellipse cx="50" cy="52" rx="26" ry="36" />
+    </g>
+    <g className="cara" fill="url(#efc-cal-luz)">
+      <path d="M30 42 L40 30 L46 44 Z" /><path d="M70 42 L60 30 L54 44 Z" /><path d="M47 52 L50 46 L53 52 Z" />
+      <path d="M24 60 C34 74 66 74 76 60 L70 62 L66 58 L60 64 L54 60 L50 66 L46 60 L40 64 L34 58 L30 62 Z" />
+    </g>
+  </svg>
+)
+const Murcielago = () => (
+  <svg viewBox="-30 -14 60 28" className="efc-murci-svg" aria-hidden="true">
+    <path className="ala izq" d="M-3 0 C-10 -10 -20 -12 -29 -6 C-24 -4 -22 0 -24 4 C-20 1 -16 2 -14 6 C-12 2 -8 2 -3 4 Z" />
+    <path className="ala der" d="M3 0 C10 -10 20 -12 29 -6 C24 -4 22 0 24 4 C20 1 16 2 14 6 C12 2 8 2 3 4 Z" />
+    <path d="M-4 -2 L-4 -7 L-1 -4 L1 -4 L4 -7 L4 -2 C5 3 3 7 0 8 C-3 7 -5 3 -4 -2 Z" />
+    <circle cx="-1.6" cy="-2" r=".9" fill="#ff3b3b" /><circle cx="1.6" cy="-2" r=".9" fill="#ff3b3b" />
+  </svg>
+)
+const VUELOS: [number, number, number, number][] = [[0, 8, 7, 0], [1, 30, 9, 2.2], [0, 62, 8, 4.1], [1, 84, 10, 1.3]]   // [sentido, altura %, duración, retraso]
+export function Halloween() {
+  return <>
+    <span className="efc-caja efc-halo efc-halo-halloween" style={mascara('brillo_carta')} />
+    <span className="efc-niebla-hw" />
+    <span className="efc-niebla-hw n2" />
+    {VUELOS.map(([sentido, y, d, r], i) => (
+      <span key={i} className={'efc-murci' + (sentido ? ' vuelta' : '')} style={{ top: y + '%', animationDuration: d + 's', animationDelay: `-${r}s`, zIndex: i % 2 ? 3 : -1 }}>
+        <span className="sube" style={{ animationDelay: `-${r}s` }}><Murcielago /></span>
+      </span>
+    ))}
+    <span className="efc-arana">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <g stroke="#111" strokeWidth="2" fill="none" strokeLinecap="round">
+          <path d="M14 18 L4 10 L2 2 M14 21 L2 20 L0 26 M15 24 L5 30 L4 38 M17 26 L12 36" />
+          <path d="M26 18 L36 10 L38 2 M26 21 L38 20 L40 26 M25 24 L35 30 L36 38 M23 26 L28 36" />
+        </g>
+        <ellipse cx="20" cy="22" rx="8" ry="9" fill="#151515" /><circle cx="20" cy="12" r="5" fill="#151515" />
+        <circle cx="18" cy="11" r="1.2" fill="#ff3b3b" /><circle cx="22" cy="11" r="1.2" fill="#ff3b3b" />
+      </svg>
+    </span>
+    <span className="efc-calabaza-pos"><Calabaza /></span>
+  </>
+}
+
 /* ---------- Matrix: código verde cayendo por detrás ---------- */
 const SIMBOLOS = 'ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉ0123456789GUMMI'
 export function Matrix() {

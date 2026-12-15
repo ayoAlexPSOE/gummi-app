@@ -4,11 +4,11 @@
 // todo son capas por detrás o por delante.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import FuegoVivo from './FuegoVivo'
-import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Matrix, Rico, Rey, Glitch, Holo, Hielo, Destellos, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
+import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Halloween, Matrix, Rico, Rey, Glitch, Holo, Hielo, Destellos, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
 
 export type Efecto = 'fuego' | 'aura' | 'rayos' | 'holo' | 'hielo' | 'estrellas' | 'electricidad' | 'arcoiris'
   | 'galaxia' | 'campeon' | 'focos' | 'diamante' | 'sombra' | 'judia' | 'cristiana'
-  | 'navidad' | 'matrix' | 'rico' | 'rey' | 'glitch'
+  | 'navidad' | 'halloween' | 'matrix' | 'rico' | 'rey' | 'glitch'
 export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'fuego', nombre: '🔥 Fuego' },
   { id: 'aura', nombre: '🌈 Aura' },
@@ -26,6 +26,7 @@ export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'judia', nombre: '✡️ Gudio' },
   { id: 'cristiana', nombre: '✝️ Gesuscristo' },
   { id: 'navidad', nombre: '🎄 Navidad' },
+  { id: 'halloween', nombre: '🎃 Halloween' },
   { id: 'matrix', nombre: '💚 Matrix' },
   { id: 'rico', nombre: '💸 Rico' },
   { id: 'rey', nombre: '👑 Rey' },
@@ -162,6 +163,7 @@ function Extra({ efecto, color }: { efecto: Efecto; color?: string }) {
     case 'judia': return <FeJudia />
     case 'cristiana': return <FeCristiana />
     case 'navidad': return <Navidad />
+    case 'halloween': return <Halloween />
     case 'matrix': return <Matrix />
     case 'rico': return <Rico />
     case 'rey': return <Rey />

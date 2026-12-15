@@ -1470,3 +1470,30 @@ button.ql15-op { padding:8px 0; }
 .efc-fuegoart b { position:absolute; left:0; top:0; width:14cqw; height:14cqw; margin:-7cqw 0 0 -7cqw; border-radius:50%;
   background:radial-gradient(closest-side, #fff, var(--c) 35%, transparent); opacity:0; animation:efc-fuego-flash 3.6s ease-out infinite; animation-delay:inherit; }
 @keyframes efc-fuego-flash { 0%, 55% { opacity:0; transform:scale(.2); } 57% { opacity:1; transform:scale(1); } 68%, 100% { opacity:0; transform:scale(1.4); } }
+
+/* ---------- Halloween ---------- */
+.efc-halo-halloween { opacity:.8; animation:efc-halo-hw 2.4s ease-in-out infinite alternate; }
+@keyframes efc-halo-hw { from { background:#7a2cff; } to { background:#ff7a1a; } }
+.efc-niebla-hw { position:absolute; z-index:3; left:-25%; right:-25%; bottom:-8%; height:30%; pointer-events:none; border-radius:50%;
+  background:radial-gradient(closest-side, #b48cff88, #7a4ccc44 60%, transparent); filter:blur(2cqw); animation:efc-niebla-hw 7s ease-in-out infinite alternate; }
+.efc-niebla-hw.n2 { z-index:-1; bottom:2%; height:40%; background:radial-gradient(closest-side, #9b6bff55, transparent); animation-duration:9s; animation-direction:alternate-reverse; }
+@keyframes efc-niebla-hw { from { transform:translateX(-8%); } to { transform:translateX(8%); } }
+.efc-murci { position:absolute; left:0; width:24%; pointer-events:none; animation:efc-murci-x 7s linear infinite; }
+.efc-murci.vuelta { animation-name:efc-murci-x2; }
+.efc-murci .sube { display:block; animation:efc-murci-y 1.6s ease-in-out infinite alternate; }
+.efc-murci-svg { display:block; width:100%; fill:#120a1c; filter:drop-shadow(0 0 1cqw #b48cff); overflow:visible; }
+.efc-murci.vuelta .efc-murci-svg { scale:-1 1; }
+.efc-murci-svg .ala { transform-box:fill-box; animation:efc-aleteo .22s ease-in-out infinite alternate; }
+.efc-murci-svg .ala.izq { transform-origin:100% 40%; } .efc-murci-svg .ala.der { transform-origin:0% 40%; }
+@keyframes efc-aleteo { from { transform:scaleY(1); } to { transform:scaleY(-.2); } }
+@keyframes efc-murci-x { from { transform:translateX(-160%) scale(.8); } to { transform:translateX(700%) scale(1.1); } }
+@keyframes efc-murci-x2 { from { transform:translateX(700%) scale(1.1); } to { transform:translateX(-160%) scale(.8); } }
+@keyframes efc-murci-y { from { transform:translateY(-6cqw); } to { transform:translateY(6cqw); } }
+.efc-arana { position:absolute; z-index:3; right:16%; top:-4%; width:11%; pointer-events:none; transform-origin:50% 0; animation:efc-arana 4.5s ease-in-out infinite; }
+.efc-arana::before { content:''; position:absolute; left:50%; bottom:80%; width:1px; height:200cqw; background:#ffffffaa; translate:-50% 0; }
+.efc-arana svg { display:block; width:100%; filter:drop-shadow(0 0 .8cqw #b48cffaa); }
+@keyframes efc-arana { 0%, 100% { transform:translateY(0) rotate(0); } 45% { transform:translateY(22cqw) rotate(4deg); } 60% { transform:translateY(19cqw) rotate(-4deg); } 75% { transform:translateY(21cqw) rotate(2deg); } }
+.efc-calabaza-pos { position:absolute; z-index:3; left:-10%; bottom:-4%; width:34%; rotate:-8deg; pointer-events:none; filter:drop-shadow(0 1cqw 1.2cqw #000a) drop-shadow(0 0 2cqw #ff8a0066); }
+.efc-calabaza { display:block; width:100%; height:auto; }
+.efc-calabaza .cara { animation:efc-vela 1.3s steps(5) infinite; }
+@keyframes efc-vela { 0% { opacity:1; } 20% { opacity:.75; } 40% { opacity:1; } 60% { opacity:.85; } 80% { opacity:.65; } 100% { opacity:1; } }
