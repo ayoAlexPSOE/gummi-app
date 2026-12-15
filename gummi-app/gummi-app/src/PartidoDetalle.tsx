@@ -735,7 +735,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
             </div>
           )}
           {admin && (
-            <div className="card">
+            <div className="card conv-admin-card">
               <p className="mut mt0">Marca la respuesta de cada uno (vuelve a tocar para quitarla).</p>
               {jugadoresP.map((j) => {
                 const r = respDe(j.id)
@@ -771,9 +771,9 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
         <>
           <h2>Goles y asistencias</h2>
           <p className="mut">Apúntalos después del partido. El marcador se suma solo.</p>
-          <div className="card">
+          <div className="card editor-equipos">
             {(['A', 'B'] as Eq[]).map((eq) => (
-              <div key={eq}>
+              <div key={eq} className="editor-col">
                 <div className="mut editor-eq">{nombreEquipo(eq, colorDe(eq))}</div>
                 {part.filter((x) => x.equipo === eq).map((x) => {
                   const c = cont[x.jugador_id] || { g: 0, a: 0, p: 0 }

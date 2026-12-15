@@ -124,13 +124,20 @@ export default function Partidos({ yo, abrirInicial, onUsado }: { yo: any; abrir
       {partidos.length === 0 && (
         <div className="vacio"><span>🗓️</span><b>Todavía no hay partidos</b><div className="mut">Cuando el admin cree uno, aparecerá aquí.</div></div>
       )}
-      {proximos.length > 0 && <h2>Próximos partidos</h2>}
-      {proximos.map(tarjeta)}
-      {jugados.length > 0 && <h2>Resultados</h2>}
-      {visibles.map(tarjeta)}
-      {jugados.length > visibles.length && (
-        <button className="sec w100 mt6" onClick={() => setVerTodos(true)}>Ver los {jugados.length - visibles.length} anteriores</button>
-      )}
+      {/* En PC van en dos columnas: próximos a la izquierda, resultados a la derecha */}
+      <div className="partidos-cols">
+        {proximos.length > 0 && <section>
+          <h2>Próximos partidos</h2>
+          {proximos.map(tarjeta)}
+        </section>}
+        {jugados.length > 0 && <section>
+          <h2>Resultados</h2>
+          {visibles.map(tarjeta)}
+          {jugados.length > visibles.length && (
+            <button className="sec w100 mt6" onClick={() => setVerTodos(true)}>Ver los {jugados.length - visibles.length} anteriores</button>
+          )}
+        </section>}
+      </div>
     </>
   )
 }
