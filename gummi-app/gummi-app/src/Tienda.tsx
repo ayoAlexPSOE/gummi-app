@@ -155,12 +155,18 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
         <h3 className="tienda-h">🎁 Sobres</h3>
         <div className="tienda-sobres">
           {sobres.map((s) => (
-            <button key={s.sobre} className={'tienda-sobre' + (s.temporada ? ' t-' + s.temporada : '')} disabled={ocupado} onClick={() => abrir(s)}>
-              <img src={logo} alt="" />
-              <b>{s.nombre}</b>
-              <span className="tienda-precio">🪙 {mon(s.precio)}</span>
-              <span className="mut fs12">Común 55 % · Rara 28 % · Épica 12 % · Legendaria 4 % · Gummi 1 %</span>
-              {s.temporada && <span className="tienda-temp">{s.temporada === 'navidad' ? '🎄 Ahora puede salir Navidad' : '🎃 Ahora puede salir Halloween'}</span>}
+            <button key={s.sobre} className="tienda-sobre" disabled={ocupado} onClick={() => abrir(s)}>
+              <span className="tienda-sobre-pack"><Pack temporada={s.temporada} /></span>
+              <span className="tienda-sobre-info">
+                <b>{s.nombre}</b>
+                <span className="tienda-precio grande">🪙 {mon(s.precio)}</span>
+                <span className="tienda-probs">
+                  {RAREZAS.map(([r, nom]) => <span key={r} className={'r-' + r}><i />{nom} <b>{PROB[r]}</b></span>)}
+                </span>
+                {s.temporada === 'navidad' && <span className="tienda-temp">🎄 Hasta el 6 de enero, en este sobre también te puede tocar el efecto <b>Navidad</b> (categoría Gummi).</span>}
+                {s.temporada === 'halloween' && <span className="tienda-temp">🎃 Hasta el 5 de noviembre, en este sobre también te puede tocar el efecto <b>Halloween</b> (categoría Gummi).</span>}
+                <span className="tienda-abrir">Abrir sobre</span>
+              </span>
             </button>
           ))}
         </div>
@@ -233,15 +239,36 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
         return <div className="card mut fs12 tienda-nota tienda-aviso">{it.nombre}: {it.temporada ? `solo puede salir en el sobre del ${TEMPORADA[it.temporada]}` : it.precio != null ? 'sale en sobres y algunos días en la tienda del día' : 'solo sale en sobres'}.</div>
       })()}
 
-      {premio && <AbrirSobre yo={yo} nota={miMedia} p={premio} color={puesto.color}
+      {premio && <AbrirSobre yo={yo} nota={miMedia} p={premio} color={puesto.color} temporada={sobres[0]?.temporada}
         onPoner={() => { const e = efectoDe(premio.item); setPremio(null); poner(e) }}
         onCerrar={() => setPremio(null)} />}
     </div>
   )
 }
 
+// Sobre de verdad: lámina metalizada con los bordes sellados en zigzag, línea de corte, logo y brillo que pasa
+const ZIGZAG = (() => {
+  const n = 18, pts: string[] = []
+  for (let i = 0; i <= n; i++) pts.push(`${(i * 100) / n}% ${i % 2 ? 2.2 : 0}%`)
+  for (let i = n; i >= 0; i--) pts.push(`${(i * 100) / n}% ${i % 2 ? 97.8 : 100}%`)
+  return `polygon(${pts.join(',')})`
+})()
+export function Pack({ temporada }: { temporada?: string | null }) {
+  return (
+    <span className={'pack' + (temporada ? ' t-' + temporada : '')} style={{ clipPath: ZIGZAG }}>
+      <i className="pack-foil" />
+      <i className="pack-cresta arriba" /><i className="pack-cresta abajo" />
+      <i className="pack-corte" />
+      <img src={logo} alt="" />
+      <b className="pack-titulo">EFECTOS</b>
+      <i className="pack-sub">{temporada === 'navidad' ? '🎄 Edición Navidad' : temporada === 'halloween' ? '🎃 Edición Halloween' : 'Sobre Gummi'}</i>
+      <i className="pack-brillo" />
+    </span>
+  )
+}
+
 // Animación de abrir un sobre de efectos (mismo estilo que los sobres de cartas)
-function AbrirSobre({ yo, nota, p, color, onPoner, onCerrar }: { yo: any; nota: number | null; p: Premio; color: string; onPoner: () => void; onCerrar: () => void }) {
+function AbrirSobre({ yo, nota, p, color, temporada, onPoner, onCerrar }: { yo: any; nota: number | null; p: Premio; color: string; temporada?: string | null; onPoner: () => void; onCerrar: () => void }) {
   const nivel = p.rareza === 'legendaria' || p.rareza === 'gummi' ? 3 : p.rareza === 'epica' ? 2 : 1
   const [s1, s2] = ({ comun: ['#9fd8ff', '#102a4a'], rara: ['#6be0ff', '#06304a'], epica: ['#c77dff', '#2a0b4a'], legendaria: ['#ffd23f', '#3a2808'], gummi: ['#ff6fe0', '#2a0b3a'] } as Record<string, string[]>)[p.rareza] || ['#9fd8ff', '#102a4a']
   const [fase, setFase] = useState<'sobre' | 'destello' | 'carta'>('sobre')
@@ -258,7 +285,7 @@ function AbrirSobre({ yo, nota, p, color, onPoner, onCerrar }: { yo: any; nota: 
   return createPortal(
     <div className={'sobre-capa fase-' + fase + ' nivel-' + nivel} style={{ ['--s1' as any]: s1, ['--s2' as any]: s2, ['--dur' as any]: espera / 1000 - 0.5 + 's' }} onClick={saltar} role="dialog" aria-label={`Efecto: ${p.nombre}`}>
       <div className="sobre-rayos" />
-      {fase !== 'carta' && <div className="sobre"><div className="sobre-brillo" /><img src={logo} alt="" /></div>}
+      {fase !== 'carta' && <div className="sobre sobre-pack"><Pack temporada={temporada} /></div>}
       {fase === 'destello' && <div className="sobre-flash" />}
       {nivel === 3 && fase !== 'carta' && <div className="sobre-aura" />}
       {fase === 'carta' && (

@@ -157,20 +157,15 @@ export function Electricidad() {
 }
 
 /* ---------- Arcoíris: un borde de luz que cambia de color dando la vuelta ---------- */
+// El borde arcoíris es un degradado cónico de CSS que gira, recortado con la forma del contorno
+// (máscara fija): así no depende de degradados SVG animados, que en iPhone se dejaban de pintar al hacer scroll.
+const MASCARA_CONTORNO = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 588' preserveAspectRatio='none'><path d='${CONTORNO}' fill='none' stroke='white' stroke-width='6'/></svg>`)}")`
 export function Arcoiris() {
-  const k = useK()
   return <>
     <span className="efc-arco-halo" />
+    <span className="efc-caja efc-arco-aura" style={mascara('brillo_carta')}><i /></span>
+    <span className="efc-arco-borde" style={{ WebkitMaskImage: MASCARA_CONTORNO, maskImage: MASCARA_CONTORNO }}><i /></span>
     <svg className="efc-borde efc-arco" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id={k('efc-arco-g')} x1="0" y1="0" x2="1" y2="1">
-          {['#ff3b6b', '#ffb03b', '#fff23b', '#3bff8a', '#3bd5ff', '#7a5cff', '#ff3bd5', '#ff3b6b'].map((c, i) => <stop key={i} offset={i / 7} stopColor={c} />)}
-          <animateTransform attributeName="gradientTransform" type="rotate" from="0 .5 .5" to="360 .5 .5" dur="4s" repeatCount="indefinite" />
-        </linearGradient>
-        <filter id={k('efc-arco-f')} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" /></filter>
-      </defs>
-      <path d={CONTORNO} stroke={k.url('efc-arco-g')} strokeWidth="22" fill="none" filter={k.url('efc-arco-f')} opacity=".9" />
-      <path d={CONTORNO} stroke={k.url('efc-arco-g')} strokeWidth="5" fill="none" />
       <path d={CONTORNO} className="luz" pathLength="1000" />
       <path d={CONTORNO} className="luz dos" pathLength="1000" />
     </svg>
