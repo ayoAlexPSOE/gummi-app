@@ -5,7 +5,7 @@
 // - Mis efectos: los que tienes; tocas uno para verlo y te lo pones.
 // - Todos los efectos: para verlos en tu carta y saber cómo se consiguen.
 // - Colores del aura: el azul es gratis.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from './supabase'
 import { aviso, confirmar } from './dialogos'
@@ -42,6 +42,9 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
   const [premio, setPremio] = useState<Premio | null>(null)
   const [ocupado, setOcupado] = useState(false)
   const [falta, setFalta] = useState(false)
+  // Modo prueba (solo admin): sobres gratis e infinitos, sorteados en el móvil. No gasta monedas ni guarda nada.
+  const [prueba, setPrueba] = useState(false)
+  const admin = yo.rol === 'admin'
 
   const cargar = async () => {
     const [c, i, p, s, dd] = await Promise.all([
@@ -96,7 +99,17 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
     else await poner(puesto.efecto, x.item.replace(/^color:/, ''))
   }
 
+  const abrirPrueba = (s: Sobre) => {
+    const r = Math.random()
+    const rar = r < 0.55 ? 'comun' : r < 0.83 ? 'rara' : r < 0.95 ? 'epica' : r < 0.99 ? 'legendaria' : 'gummi'
+    const pool = efectos.filter((x) => x.rareza === rar && (!x.temporada || x.temporada === s.temporada))
+    const x = pool[Math.floor(Math.random() * pool.length)] || efectos[0]
+    if (!x) return
+    setPremio({ item: x.item, nombre: x.nombre, rareza: x.rareza, repetido: false, devuelto: 0, saldo: saldo ?? 0 })
+  }
+
   const abrir = async (s: Sobre) => {
+    if (prueba) return abrirPrueba(s)
     if (saldo != null && saldo < s.precio) return aviso('No tienes monedas suficientes', 'error')
     if (!(await confirmar(`¿Abrir ${s.nombre} por 🪙 ${mon(s.precio)}?`, { si: 'Abrir' }))) return
     setOcupado(true)
@@ -153,13 +166,19 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
 
       {sobres.length > 0 && <>
         <h3 className="tienda-h">🎁 Sobres</h3>
+        {admin && (
+          <label className={'tienda-prueba' + (prueba ? ' on' : '')}>
+            <input type="checkbox" checked={prueba} onChange={(e) => setPrueba(e.target.checked)} />
+            <span>🧪 <b>Modo prueba (admin)</b>: sobres gratis e infinitos. No gasta monedas ni guarda nada.</span>
+          </label>
+        )}
         <div className="tienda-sobres">
           {sobres.map((s) => (
             <button key={s.sobre} className="tienda-sobre" disabled={ocupado} onClick={() => abrir(s)}>
               <span className="tienda-sobre-pack"><Pack temporada={s.temporada} /></span>
               <span className="tienda-sobre-info">
                 <b>{s.nombre}</b>
-                <span className="tienda-precio grande">🪙 {mon(s.precio)}</span>
+                <span className="tienda-precio grande">{prueba ? '🧪 Gratis (prueba)' : '🪙 ' + mon(s.precio)}</span>
                 <span className="tienda-probs">
                   {RAREZAS.map(([r, nom]) => <span key={r} className={'r-' + r}><i />{nom} <b>{PROB[r]}</b></span>)}
                 </span>
@@ -239,8 +258,8 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
         return <div className="card mut fs12 tienda-nota tienda-aviso">{it.nombre}: {it.temporada ? `solo puede salir en el sobre del ${TEMPORADA[it.temporada]}` : it.precio != null ? 'sale en sobres y algunos días en la tienda del día' : 'solo sale en sobres'}.</div>
       })()}
 
-      {premio && <AbrirSobre yo={yo} nota={miMedia} p={premio} color={puesto.color} temporada={sobres[0]?.temporada}
-        onPoner={() => { const e = efectoDe(premio.item); setPremio(null); poner(e) }}
+      {premio && <AbrirSobre yo={yo} nota={miMedia} p={premio} color={puesto.color} temporada={sobres[0]?.temporada} prueba={prueba}
+        onPoner={() => { const e = efectoDe(premio.item); setPremio(null); if (prueba) mirar(e); else poner(e) }}
         onCerrar={() => setPremio(null)} />}
     </div>
   )
@@ -268,20 +287,23 @@ export function Pack({ temporada }: { temporada?: string | null }) {
 }
 
 // Animación de abrir un sobre de efectos (mismo estilo que los sobres de cartas)
-function AbrirSobre({ yo, nota, p, color, temporada, onPoner, onCerrar }: { yo: any; nota: number | null; p: Premio; color: string; temporada?: string | null; onPoner: () => void; onCerrar: () => void }) {
+function AbrirSobre({ yo, nota, p, color, temporada, prueba, onPoner, onCerrar }: { yo: any; nota: number | null; p: Premio; color: string; temporada?: string | null; prueba?: boolean; onPoner: () => void; onCerrar: () => void }) {
   const nivel = p.rareza === 'legendaria' || p.rareza === 'gummi' ? 3 : p.rareza === 'epica' ? 2 : 1
   const [s1, s2] = ({ comun: ['#9fd8ff', '#102a4a'], rara: ['#6be0ff', '#06304a'], epica: ['#c77dff', '#2a0b4a'], legendaria: ['#ffd23f', '#3a2808'], gummi: ['#ff6fe0', '#2a0b3a'] } as Record<string, string[]>)[p.rareza] || ['#9fd8ff', '#102a4a']
   const [fase, setFase] = useState<'sobre' | 'destello' | 'carta'>('sobre')
   const espera = nivel === 3 ? 2600 : nivel === 2 ? 2000 : 1500
   const chispas = nivel === 3 ? 26 : nivel === 2 ? 16 : 10
   useAtras(true, onCerrar)
+  // Los temporizadores se cancelan al saltar: si no, la animación volvía a salir (se veía doble)
+  const tiempos = useRef<ReturnType<typeof setTimeout>[]>([])
+  const parar = () => { tiempos.current.forEach(clearTimeout); tiempos.current = [] }
   useEffect(() => {
     vibra(20)
-    const t1 = setTimeout(() => { setFase('destello'); vibra(nivel === 3 ? 80 : 40) }, espera)
-    const t2 = setTimeout(() => setFase('carta'), espera + (nivel === 3 ? 500 : 300))
-    return () => { clearTimeout(t1); clearTimeout(t2) }
+    tiempos.current.push(setTimeout(() => { setFase('destello'); vibra(nivel === 3 ? 80 : 40) }, espera))
+    tiempos.current.push(setTimeout(() => setFase('carta'), espera + (nivel === 3 ? 500 : 300)))
+    return parar
   }, [])
-  const saltar = () => setFase('carta')
+  const saltar = () => { if (fase !== 'carta') { parar(); setFase('carta') } }
   return createPortal(
     <div className={'sobre-capa fase-' + fase + ' nivel-' + nivel} style={{ ['--s1' as any]: s1, ['--s2' as any]: s2, ['--dur' as any]: espera / 1000 - 0.5 + 's' }} onClick={saltar} role="dialog" aria-label={`Efecto: ${p.nombre}`}>
       <div className="sobre-rayos" />
@@ -295,9 +317,9 @@ function AbrirSobre({ yo, nota, p, color, temporada, onPoner, onCerrar }: { yo: 
             <EfectoCarta efecto={efectoDe(p.item)} color={color}><Carta p={yo} nota={nota} skin={yo.carta} /></EfectoCarta>
           </div>
           <div className="sobre-nombre">{p.nombre}</div>
-          <div className="mut fs12">{nombreRareza(p.rareza)}{p.repetido ? ` · Ya lo tenías: te devolvemos 🪙 ${mon(p.devuelto)}` : ''}</div>
+          <div className="mut fs12">{prueba ? '🧪 Prueba · ' : ''}{nombreRareza(p.rareza)}{p.repetido ? ` · Ya lo tenías: te devolvemos 🪙 ${mon(p.devuelto)}` : ''}</div>
           <div className="row mt14" style={{ gap: 8, justifyContent: 'center' }}>
-            {!p.repetido && <button onClick={() => { vibra(); onPoner() }}>Ponérmelo</button>}
+            {!p.repetido && <button onClick={() => { vibra(); onPoner() }}>{prueba ? 'Verlo en mi carta' : 'Ponérmelo'}</button>}
             <button className="sec" onClick={onCerrar}>Cerrar</button>
           </div>
         </div>

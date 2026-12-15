@@ -1601,3 +1601,7 @@ button.ql15-op { padding:8px 0; }
 .pack .pack-sub { display:inline-block; }
 .sobre.sobre-pack .pack img { width:52%; }
 .tienda-sobre { color:var(--txt); }
+
+.tienda-prueba { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border-radius:14px; border:1px dashed #ffc83d88; background:#ffc83d12; font-size:12.5px; color:var(--mut); cursor:pointer; }
+.tienda-prueba.on { background:#ffc83d26; color:var(--txt); }
+.tienda-prueba input { margin-top:2px; accent-color:#ffc83d; }
