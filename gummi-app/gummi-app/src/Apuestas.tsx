@@ -116,7 +116,7 @@ export default function Apuestas({ yo }: { yo: any }) {
           <div className="mut">Tus monedas</div>
           <b>🪙 {saldo == null ? '…' : monedas(saldo)}</b>
         </div>
-        <div className="mut ap-saldo-nota">Jugar un partido +50 · MVP +100<br />Nada de dinero real</div>
+        <div className="mut ap-saldo-nota">Jugar un partido +50 · MVP +100</div>
       </div>
 
       <div className="ap-seg">
