@@ -122,9 +122,21 @@ void main(){
   float th = atan(pr.y, pr.x);
   float rad = length(pr*vec2(1., .82));
   float dth = mod(ang - th, 6.2832);
-  float estela = smoothstep(1.2, 0., dth)*smoothstep(.02, 0., abs(rad - .37 - .01*sin(th*3.)));
-  float cabeza = smoothstep(.06, 0., dth)*smoothstep(.03, 0., abs(rad - .37 - .01*sin(th*3.)));
-  vec3 fug = vec3(1., .92, .7)*(estela*.8 + cabeza*1.6);
+  float R = .37 + .01*sin(th*3.);
+  // estela: se estrecha y se apaga hacia atrás
+  float ancho = max(.001, .011*(1. - dth/1.1));
+  float estela = step(dth, 1.1)*(1. - smoothstep(0., ancho, abs(rad - R)))*pow(max(0., 1. - dth/1.1), 1.6);
+  // cabeza: estrella de cinco puntas que gira, con su brillo
+  float ha = mod(ang, 6.2832);
+  vec2 dir = vec2(cos(ha), sin(ha));
+  float Rh = .37 + .01*sin(ha*3.);
+  vec2 cab = c0 + dir*Rh/length(dir*vec2(1., .82));
+  vec2 e = uv - cab;
+  float re = length(e), ae = atan(e.y, e.x) + uT*3.;
+  float forma = .03*(.55 + .45*pow(abs(cos(ae*2.5)), 3.));     // radio de la estrella según el ángulo
+  float estrella = smoothstep(forma + .004, forma - .002, re);
+  float halo = .7*smoothstep(.06, 0., re);
+  vec3 fug = vec3(1., .9, .6)*estela*.9 + vec3(1., .97, .85)*estrella + vec3(1., .8, .4)*halo*(1. - estrella);
   vec3 rgb = col + st + fug;
   float al = clamp(max(a, max(max(st.r, st.g), max(fug.r, fug.g))), 0., 1.);
   gl_FragColor = vec4(min(rgb, vec3(al)), al);
