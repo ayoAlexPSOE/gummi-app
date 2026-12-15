@@ -34,12 +34,12 @@ export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'rico', nombre: '💸 Rico' },
   { id: 'rey', nombre: '👑 Rey' },
   { id: 'glitch', nombre: '👾 Glitch' },
-  { id: 'lava', nombre: '🌋 Lava' },
-  { id: 'toxico', nombre: '☢️ Tóxico' },
-  { id: 'portal', nombre: '🕳️ Agujero negro' },
-  { id: 'alas', nombre: '🪽 Alas' },
-  { id: 'oroliquido', nombre: '🥇 Oro líquido' },
-  { id: 'neon', nombre: '💡 Neón' },
+  { id: 'lava', nombre: '🌋 Lava (a revisar)' },
+  { id: 'toxico', nombre: '☢️ Tóxico (a revisar)' },
+  { id: 'portal', nombre: '🕳️ Agujero negro (a revisar)' },
+  { id: 'alas', nombre: '🪽 Alas (a revisar)' },
+  { id: 'oroliquido', nombre: '🥇 Oro líquido (a revisar)' },
+  { id: 'neon', nombre: '💡 Neón (a revisar)' },
 ]
 // Imágenes que necesita cada efecto nuevo (se precargan antes de empezar)
 const FICH_EXTRA: Partial<Record<Efecto, string[]>> = {
