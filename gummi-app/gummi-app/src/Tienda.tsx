@@ -62,6 +62,13 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
     setDiaria((dd.data as Diaria[]) || [])
   }
   useEffect(() => { cargar() }, [yo.id])
+  // Al volver a la app (o a la pestaña) se recarga: así a las 00:00 sale la tienda nueva sin tener que cerrar nada
+  useEffect(() => {
+    const volver = () => { if (document.visibilityState === 'visible') { setAhora(Date.now()); cargar() } }
+    document.addEventListener('visibilitychange', volver)
+    window.addEventListener('focus', volver)
+    return () => { document.removeEventListener('visibilitychange', volver); window.removeEventListener('focus', volver) }
+  }, [yo.id])
   useEffect(() => { medias().then((m: any) => setMiMedia((m?.data || m || {})[yo.id] ?? null)).catch(() => {}) }, [yo.id])
 
   const cambia = diaria[0]?.cambia_en ? new Date(diaria[0].cambia_en).getTime() : null

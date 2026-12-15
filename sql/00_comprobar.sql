@@ -45,7 +45,8 @@ with c(script, que, ok) as (values
   ('41_liga_horarios',    'quiniela cada 15 min en partidos', to_regprocedure('public.liga_sync_programada()') is not null),
   ('42_quiniela_por_partido', 'por partido y pleno al 15', to_regprocedure('public.pronosticar15(bigint,text,text)') is not null),
   ('43_pleno15_azar',     'pleno al 15 al azar',         (select prosrc from pg_proc where oid = to_regprocedure('public.resolver_quiniela()')) like '%gummi-pleno15%'),
-  ('45_tienda',           'tienda de efectos',           to_regprocedure('public.tienda_abrir_sobre(text)') is not null)
+  ('45_tienda',           'tienda de efectos',           to_regprocedure('public.tienda_abrir_sobre(text)') is not null),
+  ('46_tienda_rotacion',  'tienda del día por turnos',   to_regprocedure('public.tienda_diaria()') is not null and pg_get_functiondef('public.tienda_diaria()'::regprocedure) like '%2026-01-01%')
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;
