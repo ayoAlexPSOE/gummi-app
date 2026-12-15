@@ -23,8 +23,8 @@ export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'balones', nombre: '⚽ Balones' },
   { id: 'diamante', nombre: '💎 Diamante' },
   { id: 'sombra', nombre: '🌑 Sombra' },
-  { id: 'judia', nombre: '✡️ Fe judía' },
-  { id: 'cristiana', nombre: '✝️ Fe cristiana' },
+  { id: 'judia', nombre: '✡️ Gudio' },
+  { id: 'cristiana', nombre: '✝️ Gesuscristo' },
 ]
 // Imágenes que necesita cada efecto nuevo (se precargan antes de empezar)
 const FICH_EXTRA: Partial<Record<Efecto, string[]>> = {
