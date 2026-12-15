@@ -134,7 +134,7 @@ export default function Apuestas({ yo }: { yo: any }) {
             <button className="sec mini" onClick={() => setVerPlantilla(!verPlantilla)}>{verPlantilla ? 'Ocultar plantilla' : '👀 Ver cómo queda en la plantilla'}</button>
             {verPlantilla && (
               <div className="efc-mini-grid">
-                {['elite', 'oro', 'plata', 'mvp', 'goleador', 'bronce'].map((sk, i) => (
+                {['trofeo', 'oro', 'rayo', 'mvp', 'cristal', 'bronce'].map((sk, i) => (
                   <EfectoCarta key={sk} efecto={i % 2 === 0 ? efecto : null} color={colorAura} fuego={varFuego}><Carta p={yo} nota={miMedia} skin={sk} /></EfectoCarta>
                 ))}
               </div>

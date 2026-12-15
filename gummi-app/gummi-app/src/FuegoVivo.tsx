@@ -1,6 +1,6 @@
 // Fuego hecho desde cero y dibujado en directo (WebGL): no es una imagen, así que nunca se ve cortado.
 // Cómo funciona: una textura guarda a qué distancia del borde de la carta está cada punto
-// (public/efectos/distancia_carta.png, mismo lienzo 600×750 que .efc-caja). En cada fotograma,
+// (se calcula con la silueta de la carta del jugador; mismo lienzo 600×750 que .efc-caja). En cada fotograma,
 // un ruido que sube con el tiempo decide hasta dónde llegan las llamas desde el borde:
 // más altas por arriba, más bajas por abajo, y por dentro solo lamen una franja fina.
 // Si el móvil no tiene WebGL, se queda un brillo naranja quieto.
@@ -38,11 +38,48 @@ void main(){
   gl_FragColor = vec4(col, max(a, brillo));
 }`
 
-let distancia: Promise<HTMLImageElement> | null = null
-const cargarDistancia = () => distancia || (distancia = new Promise((ok, mal) => {
-  const im = new Image(); im.onload = () => ok(im); im.onerror = mal
-  im.src = `${import.meta.env.BASE_URL}efectos/distancia_carta.png?v=1`
-}))
+// Distancia al borde calculada con la silueta real de la carta que lleva el jugador
+// (cada diseño tiene el marco un poco distinto). Rejilla de 200×250 = lienzo 600×750 a 1/3.
+const RW = 200, RH = 250, ESC = 3
+const cache = new Map<string, Promise<Uint8Array>>()
+function distanciaDe(src: string): Promise<Uint8Array> {
+  if (!cache.has(src)) cache.set(src, new Promise((ok, mal) => {
+    const im = new Image()
+    im.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH
+      const cx = cv.getContext('2d', { willReadFrequently: true })!
+      cx.drawImage(im, 142.5 / ESC, 154.5 / ESC, 315 / ESC, 441 / ESC)
+      const px = cx.getImageData(0, 0, RW, RH).data
+      const N = RW * RH, INF = 1e9
+      const fuera = new Float32Array(N), dentro = new Float32Array(N)
+      for (let i = 0; i < N; i++) { const en = px[i * 4 + 3] > 128; fuera[i] = en ? 0 : INF; dentro[i] = en ? INF : 0 }
+      // distancia "chaflán" en dos pasadas (suficiente: el fuego es difuso)
+      const pasar = (d: Float32Array) => {
+        const D2 = Math.SQRT2
+        for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) {
+          const i = y * RW + x; let v = d[i]
+          if (x > 0) v = Math.min(v, d[i - 1] + 1)
+          if (y > 0) { v = Math.min(v, d[i - RW] + 1); if (x > 0) v = Math.min(v, d[i - RW - 1] + D2); if (x < RW - 1) v = Math.min(v, d[i - RW + 1] + D2) }
+          d[i] = v
+        }
+        for (let y = RH - 1; y >= 0; y--) for (let x = RW - 1; x >= 0; x--) {
+          const i = y * RW + x; let v = d[i]
+          if (x < RW - 1) v = Math.min(v, d[i + 1] + 1)
+          if (y < RH - 1) { v = Math.min(v, d[i + RW] + 1); if (x < RW - 1) v = Math.min(v, d[i + RW + 1] + D2); if (x > 0) v = Math.min(v, d[i + RW - 1] + D2) }
+          d[i] = v
+        }
+      }
+      pasar(fuera); pasar(dentro)
+      const out = new Uint8Array(N)
+      for (let i = 0; i < N; i++) { const dd = (fuera[i] > 0 ? fuera[i] : -dentro[i]) * ESC; out[i] = Math.max(0, Math.min(255, Math.round(128 + dd))) }
+      ok(out)
+    }
+    im.onerror = mal
+    im.src = src
+  }))
+  return cache.get(src)!
+}
+const MARCO_POR_DEFECTO = `${import.meta.env.BASE_URL}cartas/elite.webp`
 
 export default function FuegoVivo() {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -75,10 +112,15 @@ export default function FuegoVivo() {
     io.observe(cv)
     const t0 = performance.now()
     let ultimo = 0
-    cargarDistancia().then((im) => {
+    // la carta que hay en esta misma tarjeta (su imagen de fondo es el marco)
+    const carta = cv.parentElement?.querySelector('.carta') as HTMLElement | null
+    const fondo = carta ? getComputedStyle(carta).backgroundImage : ''
+    const m = /url\(["']?(.*?)["']?\)/.exec(fondo || '')
+    distanciaDe(m ? m[1] : MARCO_POR_DEFECTO).catch(() => distanciaDe(MARCO_POR_DEFECTO)).then((datos) => {
       if (!vivo) return
       const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, im)
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, RW, RH, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, datos)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
       const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
