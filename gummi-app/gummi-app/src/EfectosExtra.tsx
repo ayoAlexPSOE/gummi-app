@@ -5,7 +5,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 
 // ?v=… obliga al móvil a bajar la versión nueva cuando cambian las imágenes (súbelo al cambiarlas)
-export const V_EFECTOS = '7'
+export const V_EFECTOS = '8'
 const url = (f: string) => `${import.meta.env.BASE_URL}efectos/${f}.webp?v=${V_EFECTOS}`
 const mascara = (f: string): CSSProperties => ({ WebkitMaskImage: `url(${url(f)})`, maskImage: `url(${url(f)})` })
 
