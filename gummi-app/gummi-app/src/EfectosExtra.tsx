@@ -129,104 +129,6 @@ export const Destellos = () => <>
     </svg>
   ))}
 </>
-const Balon = () => (
-  <svg viewBox="0 0 40 40" className="efc-balon-svg" x="-26" y="-26" width="52" height="52">
-    <defs><radialGradient id="efc-bal-g" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#fff" /><stop offset=".7" stopColor="#e6e9ef" /><stop offset="1" stopColor="#9aa3b2" /></radialGradient></defs>
-    <circle cx="20" cy="20" r="19" fill="url(#efc-bal-g)" />
-    <g className="gajos" fill="#16181d">
-      <path d="M20 12.5l6 4.4-2.3 7h-7.4l-2.3-7z" />
-      <path d="M20 1.2l4.6 2.4-1.2 4.6-3.4 2.2-3.4-2.2-1.2-4.6z" opacity=".9" />
-      <path d="M36.6 15.2l1.9 5.4-2.6 4-4.1-.8-1.3-4.4 2.4-3.6z" opacity=".9" />
-      <path d="M3.4 15.2l3.7.6 2.4 3.6-1.3 4.4-4.1.8-2.6-4z" opacity=".9" />
-      <path d="M29.5 33.9l-4.9 3.6-4.4-1.6.3-4.6 4-2.6 4.1 1.4z" opacity=".9" />
-      <path d="M10.5 33.9l.9-3.8 4.1-1.4 4 2.6.3 4.6-4.4 1.6z" opacity=".9" />
-    </g>
-    <circle cx="20" cy="20" r="19" fill="none" stroke="#00000033" />
-  </svg>
-)
-// Balones ("Golazo"): red de portería detrás de la carta; un balón entra en vaso con estela, se clava
-// en la red (que se abomba), onda de choque y "¡GOL!". Dos disparos alternos, uno por cada lado.
-// Todo va con animaciones SVG (SMIL) con el mismo reloj, para que balón y estela vayan siempre juntos.
-const TIRO = 'M70 740 C120 470 260 100 448 178'          // desde abajo a la izquierda, por la escuadra (esquina de arriba de la carta)
-const GOL_DUR = '5s'
-const VUELO = { keyTimes: '0;0.4;1', keySplines: '0.3 0.1 0.6 1;0 0 1 1', calcMode: 'spline' } as const
-const Tiro = ({ lado }: { lado: 0 | 1 }) => {
-  const begin = lado ? '-2.5s' : '0s'
-  const t = { dur: GOL_DUR, begin, repeatCount: 'indefinite' }
-  return (
-    <g transform={lado ? 'translate(600 0) scale(-1 1)' : undefined}>
-      {[0, 1].map((k) => (
-        <circle key={k} cx="448" cy="178" r="1" fill="none" stroke={k ? '#7fd0ff' : '#fff'} opacity="0">
-          <animate attributeName="r" values={`1;1;${k ? 72 : 52};${k ? 72 : 52}`} keyTimes={`0;${k ? 0.43 : 0.4};${k ? 0.64 : 0.58};1`} {...t} />
-          <animate attributeName="opacity" values="0;0;1;0;0" keyTimes={`0;${k ? 0.43 : 0.4};${k ? 0.44 : 0.41};${k ? 0.64 : 0.58};1`} {...t} />
-          <animate attributeName="stroke-width" values="8;8;1;1" keyTimes={`0;${k ? 0.43 : 0.4};${k ? 0.64 : 0.58};1`} {...t} />
-        </circle>
-      ))}
-      <circle cx="448" cy="178" r="1" fill="url(#efc-gol-flash)" opacity="0">
-        <animate attributeName="r" values="1;1;46;46" keyTimes="0;0.4;0.47;1" {...t} />
-        <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.4;0.41;0.48;1" {...t} />
-      </circle>
-      {Array.from({ length: 8 }, (_, k) => (
-        <line key={'r' + k} x1="448" y1="178" x2="448" y2="178" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0"
-          transform={`rotate(${k * 45 + 20} 448 178)`}>
-          <animate attributeName="y2" values="178;178;118;118" keyTimes="0;0.4;0.46;1" {...t} />
-          <animate attributeName="y1" values="178;178;150;118" keyTimes="0;0.4;0.46;1" {...t} />
-          <animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.4;0.41;0.47;1" {...t} />
-        </line>
-      ))}
-      <path d={TIRO} pathLength="1000" fill="none" stroke="url(#efc-tiro-g)" strokeLinecap="round" strokeDasharray="190 3000" opacity="0" filter="url(#efc-tiro-blur)">
-        <animate attributeName="stroke-dashoffset" values="190;-810;-1000" {...VUELO} {...t} />
-        <animate attributeName="stroke-width" values="24;10;10" {...VUELO} {...t} />
-        <animate attributeName="opacity" values="0;.95;.95;0;0" keyTimes="0;0.04;0.39;0.43;1" {...t} />
-      </path>
-      <g opacity="0">
-        <animateMotion path={TIRO} keyPoints="0;1;1" {...VUELO} {...t} />
-        <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.03;0.4;0.43;1" {...t} />
-        <g>
-          <animateTransform attributeName="transform" type="scale" values="1.5;0.7;0.4" {...VUELO} {...t} />
-          <g className="efc-gol-gira"><Balon /></g>
-        </g>
-      </g>
-    </g>
-  )
-}
-export const Balones = () => <>
-  <svg className="efc-caja efc-golazo-red" viewBox="0 0 600 750" aria-hidden="true">
-    <defs>
-      <pattern id="efc-red" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-        <path d="M0 0 H26 M0 0 V26" stroke="#fff" strokeWidth="1.6" fill="none" />
-      </pattern>
-      <radialGradient id="efc-red-m"><stop offset=".3" stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
-      <mask id="efc-red-mask"><rect width="600" height="750" fill="url(#efc-red-m)" /></mask>
-    </defs>
-    <g mask="url(#efc-red-mask)">
-      {[0, 1].map((lado) => (
-        <rect key={lado} width="600" height="750" fill="url(#efc-red)" opacity=".2"
-          style={{ transformOrigin: `${lado ? 152 : 448}px 178px`, transformBox: 'view-box' } as any}>
-          <animateTransform attributeName="transform" type="scale" values="1;1;0.9;1.04;1;1" keyTimes="0;0.4;0.43;0.5;0.58;1" dur={GOL_DUR} begin={lado ? '-2.5s' : '0s'} repeatCount="indefinite" />
-          <animate attributeName="opacity" values=".18;.18;.6;.3;.18;.18" keyTimes="0;0.4;0.43;0.5;0.58;1" dur={GOL_DUR} begin={lado ? '-2.5s' : '0s'} repeatCount="indefinite" />
-        </rect>
-      ))}
-    </g>
-  </svg>
-  <svg className="efc-caja efc-golazo" viewBox="0 0 600 750" aria-hidden="true">
-    <defs>
-      <linearGradient id="efc-tiro-g" gradientUnits="userSpaceOnUse" x1="70" y1="740" x2="448" y2="178">
-        <stop offset="0" stopColor="#7fd0ff" stopOpacity="0" /><stop offset=".7" stopColor="#bfe6ff" /><stop offset="1" stopColor="#fff" />
-      </linearGradient>
-      <radialGradient id="efc-gol-flash"><stop offset="0" stopColor="#fff" /><stop offset=".5" stopColor="#bfe6ff" stopOpacity=".7" /><stop offset="1" stopColor="#7fd0ff" stopOpacity="0" /></radialGradient>
-      <filter id="efc-tiro-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2" /></filter>
-    </defs>
-    <Tiro lado={0} />
-    <Tiro lado={1} />
-    {[0, 1].map((lado) => (
-      <text key={lado} className="efc-gol-txt" x="300" y="128" opacity="0">¡GOL!
-        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.41;0.44;0.62;0.7;1" dur={GOL_DUR} begin={lado ? '-2.5s' : '0s'} repeatCount="indefinite" />
-        <animateTransform attributeName="transform" type="scale" values="0.3;0.3;1.25;1;1.02;1.3;1.3" keyTimes="0;0.41;0.45;0.5;0.62;0.7;1" dur={GOL_DUR} begin={lado ? '-2.5s' : '0s'} repeatCount="indefinite" />
-      </text>
-    ))}
-  </svg>
-</>
 
 /* ---------- Electricidad: chispas que corren por el borde ---------- */
 export function Electricidad() {
@@ -290,17 +192,17 @@ const CONFETI = ['#ffd23f', '#ffffff', '#3ddcff', '#ff4f8b', '#4fd18b', '#ffb03b
 const LAUREL = (() => {
   const hojas: { x: number; y: number; r: number; s: number }[] = []
   const P = (t: number) => {   // curva de abajo-centro a media altura por la izquierda
-    const x0 = 196, y0 = 600, cx = -40, cy = 560, x1 = 18, y1 = 300, u = 1 - t
+    const x0 = 196, y0 = 600, cx = -10, cy = 590, x1 = 26, y1 = 440, u = 1 - t
     return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]
   }
-  for (let i = 0; i < 10; i++) {
-    const t = 0.07 + i * 0.096, [x, y] = P(t), [x2, y2] = P(t + 0.01)
+  for (let i = 0; i < 7; i++) {
+    const t = 0.08 + i * 0.13, [x, y] = P(t), [x2, y2] = P(t + 0.01)
     const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI
-    const s = 1.05 - i * 0.045
+    const s = 1.5 - i * 0.07
     hojas.push({ x, y, r: ang - 38, s }, { x, y, r: ang + 38, s })
   }
   const [xf, yf] = P(1)
-  return { hojas, rama: `M196 600 Q-40 560 18 300`, punta: [xf, yf] }
+  return { hojas, rama: `M196 600 Q-10 590 26 440`, punta: [xf, yf] }
 })()
 const Laurel = () => (
   <svg className="efc-borde efc-laurel" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">

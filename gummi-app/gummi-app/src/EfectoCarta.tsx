@@ -4,10 +4,10 @@
 // todo son capas por detrás o por delante.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import FuegoVivo from './FuegoVivo'
-import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Matrix, Rico, Rey, Glitch, Holo, Hielo, Destellos, Balones, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
+import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Matrix, Rico, Rey, Glitch, Holo, Hielo, Destellos, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
 
 export type Efecto = 'fuego' | 'aura' | 'rayos' | 'holo' | 'hielo' | 'estrellas' | 'electricidad' | 'arcoiris'
-  | 'galaxia' | 'campeon' | 'focos' | 'balones' | 'diamante' | 'sombra' | 'judia' | 'cristiana'
+  | 'galaxia' | 'campeon' | 'focos' | 'diamante' | 'sombra' | 'judia' | 'cristiana'
   | 'navidad' | 'matrix' | 'rico' | 'rey' | 'glitch'
 export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'fuego', nombre: '🔥 Fuego' },
@@ -21,7 +21,6 @@ export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'galaxia', nombre: '💫 Galaxia' },
   { id: 'campeon', nombre: '🏆 Campeón' },
   { id: 'focos', nombre: '🔦 Focos' },
-  { id: 'balones', nombre: '⚽ Balones' },
   { id: 'diamante', nombre: '💎 Diamante' },
   { id: 'sombra', nombre: '🌑 Sombra' },
   { id: 'judia', nombre: '✡️ Gudio' },
@@ -158,7 +157,6 @@ function Extra({ efecto, color }: { efecto: Efecto; color?: string }) {
     case 'galaxia': return <Galaxia />
     case 'campeon': return <Campeon />
     case 'focos': return <Focos />
-    case 'balones': return <Balones />
     case 'diamante': return <Diamante />
     case 'sombra': return <><Aura delanteHumo /><Ojos /></>
     case 'judia': return <FeJudia />
