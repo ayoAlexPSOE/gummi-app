@@ -41,6 +41,7 @@ export default function Apuestas({ yo }: { yo: any }) {
   const [efecto, setEfecto] = useState<Efecto | null>('fuego')
   const [colorAura, setColorAura] = useState(COLORES_AURA[0])
   const [varFuego, setVarFuego] = useState<VarianteFuego>('llamaradas')
+  const [verPlantilla, setVerPlantilla] = useState(false)
   const [miMedia, setMiMedia] = useState<number | null>(null)
   useEffect(() => { medias().then((m: any) => setMiMedia((m?.data || m || {})[yo.id] ?? null)).catch(() => {}) }, [yo.id])
 
@@ -130,6 +131,14 @@ export default function Apuestas({ yo }: { yo: any }) {
             <div className="efc-prueba-carta">
               <EfectoCarta efecto={efecto} color={colorAura} fuego={varFuego}><Carta p={yo} nota={miMedia} skin={yo.carta} /></EfectoCarta>
             </div>
+            <button className="sec mini" onClick={() => setVerPlantilla(!verPlantilla)}>{verPlantilla ? 'Ocultar plantilla' : '👀 Ver cómo queda en la plantilla'}</button>
+            {verPlantilla && (
+              <div className="efc-mini-grid">
+                {['elite', 'oro', 'plata', 'mvp', 'goleador', 'bronce'].map((sk, i) => (
+                  <EfectoCarta key={sk} efecto={i % 2 === 0 ? efecto : null} color={colorAura} fuego={varFuego}><Carta p={yo} nota={miMedia} skin={sk} /></EfectoCarta>
+                ))}
+              </div>
+            )}
             <div className="efc-prueba-botones">
               <button className={'sec' + (!efecto ? ' on2' : '')} onClick={() => setEfecto(null)}>Sin</button>
               {EFECTOS.map((e) => <button key={e.id} className={'sec' + (efecto === e.id ? ' on2' : '')} onClick={() => setEfecto(e.id)}>{e.nombre}</button>)}

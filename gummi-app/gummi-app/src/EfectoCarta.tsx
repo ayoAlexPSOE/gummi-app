@@ -26,8 +26,9 @@ export const EFECTOS: { id: Efecto; nombre: string }[] = [
 // Imágenes que necesita cada efecto nuevo (se precargan antes de empezar)
 const FICH_EXTRA: Partial<Record<Efecto, string[]>> = {
   holo: ['mascara_carta'], hielo: ['hielo', 'hielo_niebla'], galaxia: ['galaxia', 'galaxia_borde'],
-  electricidad: ['rayo2', 'rayo5', 'rayo7', 'rayo4'],
-  sombra: ['aura_humo', 'aura_nucleo', 'aura_chispas', 'mascara_carta'],
+  electricidad: ['chispa1', 'chispa2', 'chispa3', 'chispa4', 'chispa5'],
+  sombra: ['aura_humo', 'aura_nucleo', 'aura_chispas', 'mascara_carta', 'aura_mascara', 'brillo_carta'],
+  campeon: ['brillo_carta'], diamante: ['brillo_carta', 'mascara_carta'],
 }
 export const COLORES_AURA = ['#3d8bff', '#b45cff', '#3ddcff', '#ff4fd8', '#ffc83d', '#4fd18b', '#ff4d4d']
 
@@ -117,17 +118,20 @@ function Fuego({ variante }: { variante: VarianteFuego }) {
 /* ---------- Aura ---------- */
 // Energía que sube alrededor de la carta (estilo "aura de poder"): humo + hebras brillantes + chispas,
 // en capas que suben a distinta velocidad. Las texturas son blancas y se tiñen con --aura.
-const FICH_AURA = ['aura_humo', 'aura_nucleo', 'aura_chispas']
-function Aura() {
+// La energía se apaga hacia fuera siguiendo la forma de la carta (aura_mascara), no en óvalo,
+// y el brillo de detrás también tiene la forma de la carta (brillo_carta).
+const FICH_AURA = ['aura_humo', 'aura_nucleo', 'aura_chispas', 'aura_mascara', 'brillo_carta']
+export function Aura({ delanteHumo }: { delanteHumo?: boolean }) {
   if (!usePrecarga(FICH_AURA)) return null
   return <>
-    <span className="efc-au-brillo" />
-    <span className="efc-au-caja">
+    <span className="efc-caja efc-halo efc-au-halo" style={capa('brillo_carta')} />
+    <span className="efc-au-caja" style={capa('aura_mascara')}>
       <span className="efc-au-capa humo" style={capa('aura_humo')} />
       <span className="efc-au-capa humo2" style={capa('aura_humo')} />
       <span className="efc-au-capa nucleo" style={capa('aura_nucleo')} />
     </span>
-    <span className="efc-au-caja delante">
+    <span className="efc-au-caja delante" style={capa('aura_mascara')}>
+      {delanteHumo && <span className="efc-au-capa humo-delante" style={capa('aura_humo')} />}
       <span className="efc-au-capa chispas" style={capa('aura_chispas')} />
     </span>
   </>
@@ -146,7 +150,7 @@ function Extra({ efecto }: { efecto: Efecto }) {
     case 'focos': return <Focos />
     case 'balones': return <Balones />
     case 'diamante': return <Diamante />
-    case 'sombra': return <><Aura /><Ojos /></>
+    case 'sombra': return <><Aura delanteHumo /><Ojos /></>
     default: return null
   }
 }

@@ -1062,7 +1062,7 @@ button.ql15-op { padding:8px 0; }
 
 /* ---------- Efectos de carta (fuego, aura, rayos) ---------- */
 .efc { position:relative; display:block; isolation:isolate; padding:18% 15%; }
-.efc-in { position:relative; }
+.efc-in { position:relative; container-type:inline-size; }
 /* Caja común de las capas que rodean la carta (misma geometría que las texturas: carta en 90,106–510,694 de 600×800) */
 .efc-rayo, .efc-au-caja { position:absolute; pointer-events:none; left:-21.43%; top:-18.03%; width:142.86%; height:136.05%; }
 
@@ -1111,8 +1111,7 @@ button.ql15-op { padding:8px 0; }
   box-shadow:0 0 12px 4px color-mix(in srgb, var(--aura) 60%, white), 0 0 36px 14px var(--aura), 0 0 80px 34px color-mix(in srgb, var(--aura) 45%, transparent);
   animation:efc-au-late 2.4s ease-in-out infinite alternate; }
 @keyframes efc-au-late { 0% { opacity:.6; transform:scale(.97); } 100% { opacity:1; transform:scale(1.03); } }
-.efc-au-caja { z-index:-1; overflow:hidden;
-  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, transparent 100%); mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 78%, transparent 100%); }
+.efc-au-caja { z-index:-1; overflow:hidden; -webkit-mask-size:100% 100%; mask-size:100% 100%; }
 .efc-au-caja.delante { z-index:3; }
 .efc-au-capa { position:absolute; left:0; top:0; width:100%; height:200%; will-change:transform;
   -webkit-mask-size:100% 50%; mask-size:100% 50%; -webkit-mask-repeat:repeat-y; mask-repeat:repeat-y;
@@ -1249,3 +1248,61 @@ button.ql15-op { padding:8px 0; }
 .efc-prueba-variantes { display:flex; gap:6px; }
 .efc-prueba-colores button { all:unset; cursor:pointer; width:28px; height:28px; border-radius:50%; border:2px solid #ffffff33; }
 .efc-prueba-colores button.on { border-color:#fff; box-shadow:0 0 0 2px #ffffff55; }
+
+/* ---------- Ronda 2 de efectos ---------- */
+.efc-halo { z-index:-2; -webkit-mask-size:100% 100%; mask-size:100% 100%; }
+.efc-au-halo { background:var(--aura); opacity:.85; animation:efc-au-late 2.4s ease-in-out infinite alternate; }
+.efc-sombra .efc-au-halo { background:#000; opacity:1; }
+/* Sombra más oscura: humo negro más denso, otra capa de humo por delante (solo en el borde) y bordes más negros */
+.efc-sombra .efc-au-capa.humo { background:#000; }
+.efc-sombra .efc-au-capa.humo2 { background:#1c0830; opacity:.95; }
+.efc-sombra .efc-au-capa.nucleo { background:#5a1fb0; opacity:.4; }
+.efc-au-capa.humo-delante { background:#000; opacity:.55; animation-duration:4.4s; animation-delay:-2s; }
+.efc-sombra-borde { background:radial-gradient(ellipse 60% 56% at 50% 46%, transparent 48%, #050008cc 76%, #000 100%) !important; }
+.efc-sombra-pulso { background:radial-gradient(closest-side, #c4000044, #5a000022 55%, transparent) !important; }
+.efc-ojos i { width:3.6cqw; height:1.6cqw; }
+/* Chispas: arcos pequeños propios que saltan por el borde */
+.efc-elec-arco { z-index:2; opacity:0; animation:efc-elec-rayo 2.6s steps(1, end) infinite; }
+/* Arcoíris más suave */
+.efc-arco-halo { opacity:.28 !important; filter:blur(22px) !important; }
+.efc-arco path[stroke-width="22"] { opacity:.45; stroke-width:14; }
+.efc-arco path[stroke-width="5"] { stroke-width:3.5; opacity:.9; }
+.efc-arco .luz { stroke-width:2.2; opacity:.8; }
+/* Campeón: rayos de gloria girando, brillo dorado con la forma de la carta y fuegos artificiales */
+.efc-gloria { position:absolute; inset:-30% -40%; z-index:-3; pointer-events:none; border-radius:50%;
+  background:repeating-conic-gradient(from 0deg, #ffd76a55 0deg 6deg, transparent 6deg 18deg);
+  -webkit-mask-image:radial-gradient(closest-side, #000 35%, transparent 100%); mask-image:radial-gradient(closest-side, #000 35%, transparent 100%);
+  animation:efc-gira 22s linear infinite; }
+.efc-halo-oro { background:#ffc83d; opacity:.9; animation:efc-au-late 1.8s ease-in-out infinite alternate; }
+.efc-fuegoart { position:absolute; z-index:3; width:0; height:0; pointer-events:none; }
+.efc-fuegoart i { position:absolute; left:0; top:0; width:1.6cqw; height:1.6cqw; margin:-.8cqw 0 0 -.8cqw; border-radius:50%; background:var(--c); box-shadow:0 0 1.6cqw var(--c);
+  opacity:0; animation:efc-fuegoart 3.6s ease-out infinite; animation-delay:inherit; }
+@keyframes efc-fuegoart { 0%, 55% { opacity:0; transform:translateY(0) scale(.4); } 58% { opacity:1; transform:translateY(-2cqw) scale(1); } 80% { opacity:.9; transform:translateY(-14cqw) scale(.8); } 100% { opacity:0; transform:translateY(-17cqw) scale(.3); } }
+.efc-fuegoart i { transform-box:fill-box; }
+.efc-confeti { width:2.4cqw; height:4cqw; }
+/* Focos más pequeños y suaves */
+.efc-foco { width:40% !important; height:150% !important; bottom:6% !important; opacity:.8; filter:blur(4px); background:linear-gradient(to top, #fff7d0bb, #fff7d077 55%, #fff7d033 85%, transparent) !important; }
+.efc-foco.izq { left:6% !important; animation-name:efc-foco-i2 !important; } .efc-foco.der { right:6% !important; animation-name:efc-foco-d2 !important; }
+@keyframes efc-foco-i2 { from { transform:rotate(-10deg); opacity:.6; } to { transform:rotate(-32deg); opacity:1; } }
+@keyframes efc-foco-d2 { from { transform:rotate(10deg); opacity:.6; } to { transform:rotate(32deg); opacity:1; } }
+/* Diamante: brillo frío con la forma de la carta, reflejo que cruza la carta y destellos con cruz de luz */
+.efc-halo-hielo { background:#cfeeff; opacity:.7; animation:efc-au-late 2.6s ease-in-out infinite alternate; }
+.efc-prisma { position:absolute; inset:0; z-index:2; pointer-events:none; -webkit-mask-size:100% 100%; mask-size:100% 100%; mix-blend-mode:screen;
+  background:linear-gradient(115deg, transparent 38%, #ffffff00 42%, #bfe9ff66 46%, #ffffffaa 48%, #ffd6f566 50%, transparent 56%); background-size:300% 100%; animation:efc-holo-b 3.8s ease-in-out infinite; }
+.efc-flare { position:absolute; z-index:3; width:0; height:0; pointer-events:none; opacity:0; animation:efc-flare 3.3s ease-in-out infinite; }
+.efc-flare i { position:absolute; left:0; top:0; background:linear-gradient(90deg, transparent, #fff, transparent); width:46cqw; height:.6cqw; translate:-50% -50%; box-shadow:0 0 2cqw #bfe9ff; }
+.efc-flare i + i { width:.6cqw; height:30cqw; background:linear-gradient(transparent, #fff, transparent); }
+@keyframes efc-flare { 0%, 62%, 100% { opacity:0; transform:scale(.3) rotate(0); } 70% { opacity:1; transform:scale(1) rotate(10deg); } 84% { opacity:0; transform:scale(.6) rotate(25deg); } }
+.efc-destello4 { width:auto; }
+/* Balones: balón dibujado con estela de cometa */
+.efc-balon { font-size:0; margin:0; filter:drop-shadow(0 0 1.6cqw #ffffffaa) drop-shadow(0 1.2cqw 1.2cqw #000a); }
+.efc-balon-svg { display:block; width:13cqw; height:13cqw; translate:-50% -50%; animation:efc-gira .9s linear infinite; }
+.efc-orb.balon .efc-orb-fantasma { width:7cqw; height:7cqw; margin:-3.5cqw 0 0 -3.5cqw; background:radial-gradient(#ffffffcc, #9fd8ff55 60%, transparent 70%); box-shadow:none; scale:calc(1 - var(--k) * .09); }
+/* Estrellas y estelas a escala de la carta */
+.efc-estrella { width:8cqw; height:8cqw; margin:-4cqw 0 0 -4cqw; }
+.efc-orb-fantasma { width:3.6cqw; height:3.6cqw; margin:-1.8cqw 0 0 -1.8cqw; }
+.efc-copo { font-size:4.5cqw !important; }
+.efc-brasa { width:1.3cqw !important; height:1.3cqw !important; }
+.efc-titila { width:1.2cqw; height:1.2cqw; }
+/* Vista de plantilla en la zona de prueba */
+.efc-mini-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px; width:100%; margin-top:6px; }
