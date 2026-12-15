@@ -10,6 +10,7 @@ import FotoPartido from './FotoPartido'
 import { Cargando, anadirCalendario, compartir, vibra } from './movil'
 import { COLORES, color, elegirColores, nombreEquipo, seParecen } from './equipos'
 import { compartirImagen } from './imagen'
+import { EquiposAMano, EquiposCapitanes } from './EquiposModos'
 
 type Eq = 'A' | 'B'
 
@@ -89,6 +90,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const [eventos, setEventos] = useState<any[]>([])
   const [notas, setNotas] = useState<Record<string, any>>({})
   const [borrador, setBorrador] = useState<Record<string, Eq> | null>(null)
+  const [modoEq, setModoEq] = useState<null | 'elegir' | 'mano' | 'capitanes'>(null) // cómo hacer los equipos
   const [editando, setEditando] = useState(false)
   const [cont, setCont] = useState<Record<string, { g: number; a: number; p: number }>>({})
   const [ga, setGa] = useState('')
@@ -214,6 +216,23 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const confirmados = titulares.map((jid) => perfilDe(jid)).filter(Boolean) as any[]
   const reservaDe = (jid: string) => reservas.indexOf(jid)
 
+  const mediaDe = (jid: string) => (notas[jid]?.nota != null ? Math.round(Number(notas[jid].nota)) : NOTA_DEFECTO * 10)
+  const irAEquipos = () => setTimeout(() => document.getElementById('equipos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  // Elegir cómo se hacen los equipos: automático, a mano o con capitanes
+  const empezarEquipos = (modo: 'auto' | 'mano' | 'capitanes') => {
+    if (confirmados.length < 2) return aviso('Hacen falta al menos 2 jugadores con "Voy".')
+    if (modo === 'auto') { setModoEq(null); return generar() }
+    vibra(15)
+    if (!colores) setColores(p.color_a && p.color_b ? [p.color_a, p.color_b] : elegirColores())
+    setBorrador(null)
+    setModoEq(modo)
+    irAEquipos()
+  }
+  const equiposListos = (b: Record<string, Eq>) => {
+    setModoEq(null)
+    setBorrador(b)
+    irAEquipos()
+  }
   const generar = () => {
     if (confirmados.length < 2) return aviso('Hacen falta al menos 2 jugadores con "Voy".')
     if (confirmados.length > 20) return aviso('Demasiados jugadores para repartir (máximo 20).')
@@ -578,9 +597,9 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
         </>
       )}
 
-      {puedeEditarEquipos && !borrador && (
-        <button className="gen-equipos" onClick={generar}>
-          ⚡ {part.length > 0 ? 'Rehacer equipos' : 'Generar equipos automáticos'}
+      {puedeEditarEquipos && !borrador && !modoEq && (
+        <button className="gen-equipos" onClick={() => (confirmados.length < 2 ? aviso('Hacen falta al menos 2 jugadores con "Voy".') : (vibra(10), setModoEq('elegir'), irAEquipos()))}>
+          ⚡ {part.length > 0 ? 'Rehacer equipos' : 'Hacer equipos'}
           <span>{confirmados.length} {confirmados.length === 1 ? 'jugador va' : 'jugadores van'}{confirmados.length < 2 ? ' · marca antes quién va, más abajo' : ''}{reservas.length ? ` · ${reservas.length} de reserva` : ''}</span>
         </button>
       )}
@@ -678,8 +697,24 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
 
       {/* ---- Equipos ---- */}
       <div id="equipos" style={{ scrollMarginTop: 70 }} />
-      {(borrador || part.length > 0) && <h2>Equipos</h2>}
-      {borrador ? (
+      {modoEq === 'elegir' && (
+        <div className="card modos-eq">
+          <div className="row"><b className="f1">¿Cómo hacemos los equipos?</b><button className="sec mini" onClick={() => setModoEq(null)}>Cerrar</button></div>
+          <button className="modo-eq" onClick={() => empezarEquipos('auto')}><span>⚡</span><b>Automático</b><small>Los iguala la app por medias y posiciones. Luego puedes mover a quien quieras.</small></button>
+          <button className="modo-eq" onClick={() => empezarEquipos('mano')}><span>✋</span><b>A mano</b><small>Los haces tú, viendo cómo de igualados quedan.</small></button>
+          <button className="modo-eq" onClick={() => empezarEquipos('capitanes')}><span>👑</span><b>Capitanes</b><small>Salen 2 capitanes al azar con media parecida y eligen por turnos.</small></button>
+        </div>
+      )}
+      {(modoEq === 'mano' || modoEq === 'capitanes') && (() => {
+        const eqs: [{ nombre: string; ui?: string }, { nombre: string; ui?: string }] = [
+          { nombre: nombreEquipo('A', colorDe('A')), ui: color(colorDe('A'))?.ui },
+          { nombre: nombreEquipo('B', colorDe('B')), ui: color(colorDe('B'))?.ui },
+        ]
+        const props = { jugadores: confirmados, mediaDe, equipos: eqs, onListo: equiposListos, onCancelar: () => { setModoEq(null); setColores(null) } }
+        return modoEq === 'mano' ? <EquiposAMano {...props} /> : <EquiposCapitanes {...props} />
+      })()}
+      {(borrador || part.length > 0) && !modoEq && <h2>Equipos</h2>}
+      {modoEq ? null : borrador ? (
         <>
           <p className="mut">Toca un jugador para pasarlo al otro equipo.</p>
           <div className="equipos-grid">
