@@ -1523,7 +1523,7 @@ button.ql15-op { padding:8px 0; }
 .tienda-item .tienda-precio { font-size:11.5px; }
 .tienda-item.on { background:color-mix(in srgb, var(--r1) 22%, transparent); box-shadow:0 0 0 2px var(--r1), 0 0 18px -4px var(--r1); }
 .tienda-puesto { position:absolute; top:4px; right:4px; font-size:10px; font-weight:800; padding:1px 6px; border-radius:99px; background:var(--verde); color:#032; }
-.r-comun { --r1:#a3b0e6; } .r-rara { --r1:#3ddcff; } .r-epica { --r1:#c77dff; } .r-legendaria { --r1:#ffc83d; } .r-fe { --r1:#fff1b0; } .r-temporada { --r1:#ff8a3d; }
+.r-comun { --r1:#a3b0e6; } .r-rara { --r1:#3ddcff; } .r-epica { --r1:#c77dff; } .r-legendaria { --r1:#ffc83d; } .r-gummi { --r1:#ff6fe0; }
 .tienda-rareza { display:flex; flex-direction:column; gap:6px; margin-top:4px; }
 .tienda-rareza-t { font-size:12px; font-weight:800; letter-spacing:.08em; color:var(--r1); }
 .tienda-poner { position:sticky; bottom:calc(80px + env(safe-area-inset-bottom)); z-index:5; width:100%; padding:14px; border-radius:16px; font-size:15px; box-shadow:0 8px 24px -6px #000c; }
@@ -1537,3 +1537,12 @@ button.ql15-op { padding:8px 0; }
 .perfil-cab > .efc { flex:none; box-sizing:border-box; width:162px; padding:29px 25px; margin:-29px -14px -29px -25px; }   /* el % de padding iría contra el ancho de la cabecera */
 .perfil-cab > .efc .carta { width:100%; }
 .perfil-cab:has(> .efc) { overflow:visible; }
+
+.tienda-h .mut { font-weight:600; margin-left:6px; }
+.tienda-ya { font-size:11px; font-weight:700; color:var(--verde); }
+.tienda-rz { font-size:10px; font-weight:800; letter-spacing:.06em; color:var(--r1); text-transform:uppercase; }
+.tienda-temp { font-size:12px; font-weight:700; color:#ffd2d2; }
+.tienda-rareza-t .mut { font-weight:600; letter-spacing:0; }
+.fs11 { font-size:11px; }
+.tienda-item.r-gummi { background:linear-gradient(150deg, #ff6fe01f, #7b6bff1f); }
+.tienda-aviso { position:sticky; bottom:calc(80px + env(safe-area-inset-bottom)); z-index:5; background:#101b63f2; color:var(--txt); }

@@ -8,6 +8,8 @@ drop function if exists public.tienda_poner(text, text);
 drop function if exists public.tienda_abrir_sobre(text);
 drop function if exists public.tienda_comprar(text);
 drop function if exists public.tienda_sobres_disponibles();
+drop function if exists public.tienda_diaria();
+drop function if exists public._tienda_hoy();
 drop function if exists public._tienda_devolucion(text);
 drop function if exists public._tienda_temporada(date);
 drop table if exists public.tienda_sobres;

@@ -3,17 +3,21 @@
 -- Pegar entero en Supabase > SQL Editor > New query > Run
 --
 -- Qué hace (solo añade cosas nuevas; no toca tablas ni funciones que ya existen):
---   * tienda_catalogo: lo que hay a la venta (efectos y colores del aura), con
---     su rareza y precio. Precio vacío = solo sale en sobres. Los de temporada
---     (Navidad, Halloween) solo salen en su sobre y en sus fechas.
+--   * tienda_catalogo: todos los efectos y colores del aura, con su rareza y precio.
+--     Rarezas: común, rara, épica, legendaria y gummi (la más alta).
+--     Precio = lo que cuesta cuando sale en la tienda del día (comunes y raras)
+--     o siempre (colores del aura). Sin precio = solo sale en sobres.
+--     Los de temporada solo salen en sus fechas (Navidad: 1 dic – 6 ene; Halloween: 15 oct – 5 nov).
+--   * tienda_diaria(): la tienda del día, 2 comunes y 1 rara; cambia cada día a las 00:00 (España).
 --   * inventario: lo que tiene cada jugador (para siempre).
 --   * efecto_puesto: el efecto y el color de aura que lleva cada uno (lo ven todos).
 --   * tienda_sobres: historial de sobres abiertos (qué tocó, si era repetido).
 --   * tienda_comprar(item): compra directa. Cobra con un movimiento en monedas_mov.
---   * tienda_abrir_sobre(sobre): cobra el sobre y da un efecto al azar según rareza.
---     Si sale repetido, devuelve parte de las monedas.
+--   * tienda_abrir_sobre(sobre): cobra el sobre (1.000) y da un efecto al azar según rareza:
+--     común 55 %, rara 28 %, épica 12 %, legendaria 4 %, gummi 1 %.
+--     Si sale repetido, devuelve monedas: 150 / 300 / 600 / 1.500 / 3.000.
 --   * tienda_poner(efecto, color): ponerse un efecto que tengas (o quitarlo).
---   * tienda_sobres_disponibles(): qué sobres se pueden comprar hoy y su precio.
+--   * tienda_sobres_disponibles(): los sobres que hay y su precio.
 -- Todo con monedas de la app: nada de dinero real.
 -- Necesita el script 35 (monedas). Para deshacerlo: 45_tienda_down.sql
 -- =====================================================================
@@ -23,7 +27,7 @@ create table if not exists public.tienda_catalogo (
   item       text primary key,                 -- 'efecto:fuego', 'color:#b45cff'
   tipo       text not null check (tipo in ('efecto','color')),
   nombre     text not null,
-  rareza     text not null check (rareza in ('comun','rara','epica','legendaria','fe','temporada','color')),
+  rareza     text not null check (rareza in ('comun','rara','epica','legendaria','gummi','color')),
   precio     integer,                          -- null = solo en sobres
   temporada  text,                             -- 'navidad' | 'halloween' | null
   orden      integer not null default 0,
@@ -77,27 +81,27 @@ create policy "tienda_sobres: ver los mios" on public.tienda_sobres for select t
 
 -- ---------- Catálogo inicial (si ya existe, no se toca: así se pueden cambiar precios a mano) ----------
 insert into public.tienda_catalogo (item, tipo, nombre, rareza, precio, temporada, orden) values
-  ('efecto:focos',        'efecto', '🔦 Focos',        'comun',      400, null,  10),
-  ('efecto:arcoiris',     'efecto', '🌈 Arcoíris',     'comun',      400, null,  11),
-  ('efecto:electricidad', 'efecto', '⚡ Chispas',      'comun',      400, null,  12),
-  ('efecto:glitch',       'efecto', '📺 Glitch',       'comun',      400, null,  13),
-  ('efecto:matrix',       'efecto', '💻 Matrix',       'comun',      null, null, 14),
-  ('efecto:hielo',        'efecto', '❄️ Hielo',        'rara',       900, null,  20),
-  ('efecto:estrellas',    'efecto', '⭐ Estrellas',    'rara',       900, null,  21),
-  ('efecto:galaxia',      'efecto', '🌌 Galaxia',      'rara',       900, null,  22),
-  ('efecto:holo',         'efecto', '💿 Holo',         'rara',       900, null,  23),
-  ('efecto:rico',         'efecto', '💰 Rico',         'rara',       900, null,  24),
-  ('efecto:diamante',     'efecto', '💎 Diamante',     'rara',       null, null, 25),
-  ('efecto:aura',         'efecto', '🌀 Aura',         'epica',     1800, null,  30),
-  ('efecto:rayos',        'efecto', '🌩️ Rayos',        'epica',     1800, null,  31),
-  ('efecto:campeon',      'efecto', '🏆 Campeón',      'epica',     1800, null,  32),
-  ('efecto:sombra',       'efecto', '👁️ Sombra',       'epica',      null, null, 33),
-  ('efecto:fuego',        'efecto', '🔥 Fuego',        'legendaria', 3500, null, 40),
-  ('efecto:rey',          'efecto', '👑 Rey',          'legendaria', null, null, 41),
-  ('efecto:judia',        'efecto', '✡️ Gudio',        'fe',         300, null,  50),
-  ('efecto:cristiana',    'efecto', '✝️ Gesuscristo',  'fe',         300, null,  51),
-  ('efecto:navidad',      'efecto', '🎄 Navidad',      'temporada',  null, 'navidad',   60),
-  ('efecto:halloween',    'efecto', '🎃 Halloween',    'temporada',  null, 'halloween', 61),
+  ('efecto:focos',        'efecto', '🔦 Focos',        'comun',       500, null, 10),
+  ('efecto:arcoiris',     'efecto', '🌈 Arcoíris',     'comun',       500, null, 11),
+  ('efecto:hielo',        'efecto', '❄️ Hielo',        'comun',       500, null, 12),
+  ('efecto:galaxia',      'efecto', '🌌 Galaxia',      'comun',       500, null, 13),
+  ('efecto:rayos',        'efecto', '🌩️ Rayos',        'rara',       1500, null, 20),
+  ('efecto:campeon',      'efecto', '🏆 Campeón',      'rara',       1500, null, 21),
+  ('efecto:fuego',        'efecto', '🔥 Fuego',        'rara',       1500, null, 22),
+  ('efecto:matrix',       'efecto', '💻 Matrix',       'rara',       1500, null, 23),
+  ('efecto:electricidad', 'efecto', '⚡ Chispas',      'rara',       1500, null, 24),
+  ('efecto:holo',         'efecto', '💿 Holo',         'rara',       1500, null, 25),
+  ('efecto:aura',         'efecto', '🌀 Aura',         'epica',      null, null, 30),
+  ('efecto:sombra',       'efecto', '👁️ Sombra',       'epica',      null, null, 31),
+  ('efecto:rey',          'efecto', '👑 Rey',          'epica',      null, null, 32),
+  ('efecto:glitch',       'efecto', '📺 Glitch',       'epica',      null, null, 33),
+  ('efecto:estrellas',    'efecto', '⭐ Estrellas',    'epica',      null, null, 34),
+  ('efecto:diamante',     'efecto', '💎 Diamante',     'epica',      null, null, 35),
+  ('efecto:rico',         'efecto', '💰 Rico',         'legendaria', null, null, 40),
+  ('efecto:judia',        'efecto', '✡️ Gudio',        'gummi',      null, null, 50),
+  ('efecto:cristiana',    'efecto', '✝️ Gesuscristo',  'gummi',      null, null, 51),
+  ('efecto:navidad',      'efecto', '🎄 Navidad',      'gummi',      null, 'navidad',   52),
+  ('efecto:halloween',    'efecto', '🎃 Halloween',    'gummi',      null, 'halloween', 53),
   ('color:#b45cff',       'color',  'Morado',          'color',      250, null,  70),
   ('color:#3ddcff',       'color',  'Celeste',         'color',      250, null,  71),
   ('color:#ff4fd8',       'color',  'Rosa',            'color',      250, null,  72),
@@ -106,10 +110,7 @@ insert into public.tienda_catalogo (item, tipo, nombre, rareza, precio, temporad
   ('color:#ff4d4d',       'color',  'Rojo',            'color',      250, null,  75)
 on conflict (item) do nothing;
 
--- ---------- Sobres: precio, fechas y probabilidades ----------
--- Sobre normal: común 60 %, rara 28 %, épica 10 %, legendaria 2 %.
--- Sobre de temporada: 40 % el efecto de la temporada; si no, como un sobre normal.
--- Repetido: devuelve común 100, rara 250, épica 500, legendaria 1.000, temporada 300.
+-- ---------- Temporadas ----------
 create or replace function public._tienda_temporada(p_dia date)
 returns text language sql immutable set search_path = '' as $$
   select case
@@ -118,41 +119,66 @@ returns text language sql immutable set search_path = '' as $$
     else null end
 $$;
 
+create or replace function public._tienda_hoy()
+returns date language sql stable set search_path = '' as $$ select (now() at time zone 'Europe/Madrid')::date $$;
+
+-- ---------- Tienda del día: 2 comunes y 1 rara, cambia a las 00:00 (España) ----------
+-- El sorteo depende solo de la fecha: todos ven la misma tienda ese día.
+create or replace function public.tienda_diaria()
+returns table (item text, nombre text, rareza text, precio integer, cambia_en timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+#variable_conflict use_column
+declare d date := public._tienda_hoy();
+begin
+  return query
+  with c as (
+    select t.*, row_number() over (partition by t.rareza order by md5(d::text || t.item)) as n
+      from public.tienda_catalogo t
+     where t.tipo = 'efecto' and t.activo and t.precio is not null and t.temporada is null and t.rareza in ('comun','rara')
+  )
+  select c.item, c.nombre, c.rareza, c.precio, ((d + 1)::timestamp at time zone 'Europe/Madrid')
+    from c where (c.rareza = 'comun' and c.n <= 2) or (c.rareza = 'rara' and c.n <= 1)
+   order by c.orden;
+end $$;
+
+-- ---------- Sobres ----------
 create or replace function public.tienda_sobres_disponibles()
 returns table (sobre text, nombre text, precio integer, temporada text)
-language plpgsql stable security definer set search_path = '' as $$
-declare t text := public._tienda_temporada((now() at time zone 'Europe/Madrid')::date);
-begin
-  return query select 'normal'::text, '🎁 Sobre de efectos'::text, 500, null::text;
-  if t = 'navidad' then return query select 'navidad'::text, '🎄 Sobre de Navidad'::text, 700, 'navidad'::text; end if;
-  if t = 'halloween' then return query select 'halloween'::text, '🎃 Sobre de Halloween'::text, 700, 'halloween'::text; end if;
-end $$;
+language sql stable security definer set search_path = '' as $$
+  select 'normal'::text, '🎁 Sobre de efectos'::text, 1000, public._tienda_temporada(public._tienda_hoy())
+$$;
 
 create or replace function public._tienda_devolucion(p_rareza text)
 returns integer language sql immutable set search_path = '' as $$
-  select case p_rareza when 'comun' then 100 when 'rara' then 250 when 'epica' then 500
-                       when 'legendaria' then 1000 when 'temporada' then 300 else 100 end
+  select case p_rareza when 'comun' then 150 when 'rara' then 300 when 'epica' then 600
+                       when 'legendaria' then 1500 when 'gummi' then 3000 else 150 end
 $$;
 
--- ---------- Comprar ----------
+-- ---------- Comprar (lo de la tienda del día, o un color del aura) ----------
 create or replace function public.tienda_comprar(p_item text)
 returns integer language plpgsql security definer set search_path = '' as $$
-declare v uuid := public.mi_perfil_id(); c public.tienda_catalogo; s integer;
+declare v uuid := public.mi_perfil_id(); c public.tienda_catalogo; s integer; pr integer;
 begin
   if v is null then raise exception 'Tienes que entrar con tu cuenta'; end if;
   select * into c from public.tienda_catalogo where item = p_item and activo;
   if c.item is null then raise exception 'Eso no está a la venta'; end if;
   if c.precio is null then raise exception 'Esto solo sale en sobres'; end if;
+  if c.tipo = 'color' then pr := c.precio;
+  else select x.precio into pr from public.tienda_diaria() x where x.item = p_item;
+  end if;
+  if pr is null then raise exception 'Hoy no está en la tienda: prueba en un sobre o espera a otro día'; end if;
   perform pg_advisory_xact_lock(hashtext('tienda:' || v::text));
   if exists (select 1 from public.inventario where jugador_id = v and item = p_item) then raise exception 'Ya lo tienes'; end if;
   s := public._saldo(v);
-  if s < c.precio then raise exception 'No tienes monedas suficientes'; end if;
-  perform public._dar_monedas(v, -c.precio, 'tienda', 'tienda:' || p_item);
+  if s < pr then raise exception 'No tienes monedas suficientes'; end if;
+  perform public._dar_monedas(v, -pr, 'tienda', 'tienda:' || p_item);
   insert into public.inventario (jugador_id, item, origen) values (v, p_item, 'compra');
-  return s - c.precio;
+  return s - pr;
 end $$;
 
 -- ---------- Abrir sobre ----------
+-- común 55 %, rara 28 %, épica 12 %, legendaria 4 %, gummi 1 %.
+-- Los de temporada solo entran en el sorteo en sus fechas.
 create or replace function public.tienda_abrir_sobre(p_sobre text)
 returns table (item text, nombre text, rareza text, repetido boolean, devuelto integer, saldo integer)
 language plpgsql security definer set search_path = '' as $$
@@ -160,23 +186,23 @@ language plpgsql security definer set search_path = '' as $$
 declare
   v uuid := public.mi_perfil_id();
   d record; s integer; r numeric; rar text; c public.tienda_catalogo; rep boolean; dev integer := 0; sid bigint;
+  tmp text := public._tienda_temporada(public._tienda_hoy());
 begin
   if v is null then raise exception 'Tienes que entrar con tu cuenta'; end if;
   select * into d from public.tienda_sobres_disponibles() x where x.sobre = p_sobre;
-  if d.sobre is null then raise exception 'Ese sobre no está disponible ahora'; end if;
+  if d.sobre is null then raise exception 'Ese sobre no está disponible'; end if;
   perform pg_advisory_xact_lock(hashtext('tienda:' || v::text));
   s := public._saldo(v);
   if s < d.precio then raise exception 'No tienes monedas suficientes'; end if;
 
-  -- sorteo
-  if d.temporada is not null and random() < 0.40 then
-    select * into c from public.tienda_catalogo t where t.temporada = d.temporada and t.activo order by random() limit 1;
-  end if;
-  if c.item is null then
-    r := random();
-    rar := case when r < 0.60 then 'comun' when r < 0.88 then 'rara' when r < 0.98 then 'epica' else 'legendaria' end;
+  r := random();
+  rar := case when r < 0.55 then 'comun' when r < 0.83 then 'rara' when r < 0.95 then 'epica' when r < 0.99 then 'legendaria' else 'gummi' end;
+  select * into c from public.tienda_catalogo t
+   where t.tipo = 'efecto' and t.rareza = rar and t.activo and (t.temporada is null or t.temporada = tmp)
+   order by random() limit 1;
+  if c.item is null then   -- por si una rareza se queda sin efectos
     select * into c from public.tienda_catalogo t
-     where t.tipo = 'efecto' and t.rareza = rar and t.temporada is null and t.activo order by random() limit 1;
+     where t.tipo = 'efecto' and t.activo and (t.temporada is null or t.temporada = tmp) order by random() limit 1;
   end if;
   if c.item is null then raise exception 'El sobre está vacío (no hay efectos en la tienda)'; end if;
 
@@ -210,8 +236,10 @@ begin
 end $$;
 
 grant execute on function public.tienda_sobres_disponibles() to authenticated;
+grant execute on function public.tienda_diaria() to authenticated;
 grant execute on function public.tienda_comprar(text) to authenticated;
 grant execute on function public.tienda_abrir_sobre(text) to authenticated;
 grant execute on function public.tienda_poner(text, text) to authenticated;
 revoke execute on function public._tienda_temporada(date) from public, anon;
 revoke execute on function public._tienda_devolucion(text) from public, anon;
+revoke execute on function public._tienda_hoy() from public, anon;

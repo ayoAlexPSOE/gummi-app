@@ -1,8 +1,9 @@
 // Tienda: efectos para la carta con las monedas de la app (nada de dinero real). Script 45.
 // - Arriba, tu carta con el efecto que estás mirando (o el que llevas puesto).
-// - Sobres: un efecto al azar según rareza (repetido = te devuelve monedas). Los de temporada, solo en sus fechas.
+// - Tienda del día: 2 comunes y 1 rara que se pueden comprar; cambia cada día a las 00:00.
+// - Sobre: un efecto al azar según rareza (repetido = te devuelve monedas). Los de temporada, solo en sus fechas.
 // - Mis efectos: los que tienes; tocas uno para verlo y te lo pones.
-// - Comprar: los que se venden sueltos, por rareza. Algunos solo salen en sobres.
+// - Todos los efectos: para verlos en tu carta y saber cómo se consiguen.
 // - Colores del aura: el azul es gratis.
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -17,9 +18,12 @@ import logo from './logo.webp'
 
 type Item = { item: string; tipo: 'efecto' | 'color'; nombre: string; rareza: string; precio: number | null; temporada: string | null; orden: number }
 type Sobre = { sobre: string; nombre: string; precio: number; temporada: string | null }
+type Diaria = { item: string; nombre: string; rareza: string; precio: number; cambia_en: string }
 type Premio = { item: string; nombre: string; rareza: string; repetido: boolean; devuelto: number; saldo: number }
 
-const RAREZAS: [string, string][] = [['comun', 'Común'], ['rara', 'Rara'], ['epica', 'Épica'], ['legendaria', 'Legendaria'], ['fe', 'Fe'], ['temporada', 'Temporada']]
+const RAREZAS: [string, string][] = [['comun', 'Común'], ['rara', 'Rara'], ['epica', 'Épica'], ['legendaria', 'Legendaria'], ['gummi', 'Gummi']]
+const PROB: Record<string, string> = { comun: '55 %', rara: '28 %', epica: '12 %', legendaria: '4 %', gummi: '1 %' }
+const TEMPORADA: Record<string, string> = { navidad: '1 dic – 6 ene', halloween: '15 oct – 5 nov' }
 const nombreRareza = (r: string) => RAREZAS.find(([k]) => k === r)?.[1] || r
 const AZUL = COLORES_AURA[0]
 const efectoDe = (item: string) => item.replace(/^efecto:/, '') as Efecto
@@ -30,6 +34,9 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
   const [tengo, setTengo] = useState<Set<string>>(new Set())
   const [puesto, setPuesto] = useState<{ efecto: Efecto | null; color: string }>({ efecto: null, color: AZUL })
   const [sobres, setSobres] = useState<Sobre[]>([])
+  const [diaria, setDiaria] = useState<Diaria[]>([])
+  const [ahora, setAhora] = useState(Date.now())
+  useEffect(() => { const t = setInterval(() => setAhora(Date.now()), 30000); return () => clearInterval(t) }, [])
   const [mirando, setMirando] = useState<{ efecto: Efecto | null; color: string } | null>(null)
   const [miMedia, setMiMedia] = useState<number | null>(null)
   const [premio, setPremio] = useState<Premio | null>(null)
@@ -37,21 +44,27 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
   const [falta, setFalta] = useState(false)
 
   const cargar = async () => {
-    const [c, i, p, s] = await Promise.all([
+    const [c, i, p, s, dd] = await Promise.all([
       supabase.from('tienda_catalogo').select('*').eq('activo', true).order('orden'),
       supabase.from('inventario').select('item').eq('jugador_id', yo.id),
       supabase.from('efecto_puesto').select('efecto,color').eq('jugador_id', yo.id).maybeSingle(),
       supabase.rpc('tienda_sobres_disponibles'),
+      supabase.rpc('tienda_diaria'),
     ])
     if (c.error) { setFalta(true); return }
     setCat((c.data as Item[]) || [])
     setTengo(new Set((i.data || []).map((x: any) => x.item)))
     if (p.data) setPuesto({ efecto: (p.data as any).efecto || null, color: (p.data as any).color || AZUL })
     setSobres((s.data as Sobre[]) || [])
+    setDiaria((dd.data as Diaria[]) || [])
   }
   useEffect(() => { cargar() }, [yo.id])
   useEffect(() => { medias().then((m: any) => setMiMedia((m?.data || m || {})[yo.id] ?? null)).catch(() => {}) }, [yo.id])
 
+  const cambia = diaria[0]?.cambia_en ? new Date(diaria[0].cambia_en).getTime() : null
+  useEffect(() => { if (cambia && ahora >= cambia) cargar() }, [ahora, cambia])
+  const quedan = cambia ? Math.max(0, cambia - ahora) : 0
+  const reloj = `${Math.floor(quedan / 3600000)} h ${Math.floor((quedan % 3600000) / 60000)} min`
   const efectos = useMemo(() => cat.filter((x) => x.tipo === 'efecto'), [cat])
   const colores = useMemo(() => cat.filter((x) => x.tipo === 'color'), [cat])
   const misEfectos = efectos.filter((x) => tengo.has(x.item))
@@ -69,7 +82,7 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
     aviso(efecto ? '¡Puesto! Ahora todos lo ven en tu carta' : 'Efecto quitado', 'ok')
   }
 
-  const comprar = async (x: Item) => {
+  const comprar = async (x: { item: string; nombre: string; tipo?: string; precio: number | null }) => {
     if (x.precio == null) return
     if (saldo != null && saldo < x.precio) return aviso('No tienes monedas suficientes', 'error')
     if (!(await confirmar(`¿Comprar ${x.nombre} por 🪙 ${mon(x.precio)}?`, { si: 'Comprar' }))) return
@@ -79,7 +92,7 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
     if (r.error) return aviso(r.error.message, 'error')
     onSaldo(r.data as number)
     setTengo((t) => new Set([...t, x.item]))
-    if (x.tipo === 'efecto') await poner(efectoDe(x.item))
+    if (x.item.startsWith('efecto:')) await poner(efectoDe(x.item))
     else await poner(puesto.efecto, x.item.replace(/^color:/, ''))
   }
 
@@ -122,6 +135,19 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
         </div>
       </div>
 
+      {diaria.length > 0 && <>
+        <h3 className="tienda-h">🗓️ Tienda del día <span className="mut fs12">cambia en {reloj}</span></h3>
+        <div className="tienda-grid">
+          {diaria.map((x) => (
+            <button key={x.item} className={'tienda-item r-' + x.rareza + (sel(efectoDe(x.item)) ? ' on' : '')} onClick={() => mirar(efectoDe(x.item))}>
+              <span className="nom">{x.nombre}</span>
+              {tengo.has(x.item) ? <span className="tienda-ya">Ya lo tienes</span> : <span className="tienda-precio">🪙 {mon(x.precio)}</span>}
+              <span className={'tienda-rz r-' + x.rareza}>{nombreRareza(x.rareza)}</span>
+            </button>
+          ))}
+        </div>
+      </>}
+
       {sobres.length > 0 && <>
         <h3 className="tienda-h">🎁 Sobres</h3>
         <div className="tienda-sobres">
@@ -130,11 +156,12 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
               <img src={logo} alt="" />
               <b>{s.nombre}</b>
               <span className="tienda-precio">🪙 {mon(s.precio)}</span>
-              <span className="mut fs12">{s.temporada ? 'Solo estos días · 40 % de que salga el de temporada' : 'Común 60 % · Rara 28 % · Épica 10 % · Legendaria 2 %'}</span>
+              <span className="mut fs12">Común 55 % · Rara 28 % · Épica 12 % · Legendaria 4 % · Gummi 1 %</span>
+              {s.temporada && <span className="tienda-temp">{s.temporada === 'navidad' ? '🎄 Ahora puede salir Navidad' : '🎃 Ahora puede salir Halloween'}</span>}
             </button>
           ))}
         </div>
-        <div className="mut fs12 tienda-nota">Si te sale uno que ya tienes, te devuelve monedas (de 100 a 1.000 según rareza).</div>
+        <div className="mut fs12 tienda-nota">Si te sale uno que ya tienes, te devuelve monedas: 150 · 300 · 600 · 1.500 · 3.000 según rareza.</div>
       </>}
 
       <h3 className="tienda-h">✨ Mis efectos</h3>
@@ -176,18 +203,19 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
         )}
       </>}
 
-      <h3 className="tienda-h">🛒 Comprar</h3>
+      <h3 className="tienda-h">📖 Todos los efectos</h3>
       {RAREZAS.map(([r, nom]) => {
-        const xs = efectos.filter((x) => x.rareza === r && !tengo.has(x.item))
+        const xs = efectos.filter((x) => x.rareza === r)
         if (!xs.length) return null
         return (
           <div key={r} className="tienda-rareza">
-            <div className={'tienda-rareza-t r-' + r}>{nom}</div>
+            <div className={'tienda-rareza-t r-' + r}>{nom} <span className="mut">· {PROB[r]} en sobre</span></div>
             <div className="tienda-grid">
               {xs.map((x) => (
                 <button key={x.item} className={'tienda-item r-' + x.rareza + (sel(efectoDe(x.item)) ? ' on' : '')} onClick={() => mirar(efectoDe(x.item))}>
                   <span className="nom">{x.nombre}</span>
-                  <span className="tienda-precio">{x.precio != null ? '🪙 ' + mon(x.precio) : x.temporada ? '🎁 Sobre de temporada' : '🎁 Solo en sobres'}</span>
+                  {tengo.has(x.item) ? <span className="tienda-ya">Ya lo tienes</span>
+                    : x.temporada ? <span className="tienda-precio fs11">🗓️ {TEMPORADA[x.temporada]}</span> : null}
                 </button>
               ))}
             </div>
@@ -195,11 +223,11 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
         )
       })}
       {mirando?.efecto && !tengo.has('efecto:' + mirando.efecto) && (() => {
+        const hoy = diaria.find((x) => efectoDe(x.item) === mirando.efecto)
         const it = efectos.find((x) => efectoDe(x.item) === mirando.efecto)
+        if (hoy) return <button className="tienda-poner" disabled={ocupado} onClick={() => comprar(hoy)}>Comprar {hoy.nombre} · 🪙 {mon(hoy.precio)}</button>
         if (!it) return null
-        return it.precio != null
-          ? <button className="tienda-poner" disabled={ocupado} onClick={() => comprar(it)}>Comprar {it.nombre} · 🪙 {mon(it.precio)}</button>
-          : <div className="card mut fs12 tienda-nota">{it.nombre} no se vende suelto: solo puede salir en {it.temporada ? 'el sobre de su temporada' : 'un sobre'}.</div>
+        return <div className="card mut fs12 tienda-nota tienda-aviso">{it.nombre}: {it.temporada ? `solo puede salir en el sobre del ${TEMPORADA[it.temporada]}` : it.precio != null ? 'sale en sobres y algunos días en la tienda del día' : 'solo sale en sobres'}.</div>
       })()}
 
       {premio && <AbrirSobre yo={yo} nota={miMedia} p={premio} color={puesto.color}
@@ -211,8 +239,8 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
 
 // Animación de abrir un sobre de efectos (mismo estilo que los sobres de cartas)
 function AbrirSobre({ yo, nota, p, color, onPoner, onCerrar }: { yo: any; nota: number | null; p: Premio; color: string; onPoner: () => void; onCerrar: () => void }) {
-  const nivel = p.rareza === 'legendaria' ? 3 : p.rareza === 'epica' || p.rareza === 'temporada' ? 2 : 1
-  const [s1, s2] = ({ comun: ['#9fd8ff', '#102a4a'], rara: ['#6be0ff', '#06304a'], epica: ['#c77dff', '#2a0b4a'], legendaria: ['#ffd23f', '#3a2808'], temporada: ['#ff8a3d', '#3a1408'], fe: ['#fff1b0', '#2a2410'] } as Record<string, string[]>)[p.rareza] || ['#9fd8ff', '#102a4a']
+  const nivel = p.rareza === 'legendaria' || p.rareza === 'gummi' ? 3 : p.rareza === 'epica' ? 2 : 1
+  const [s1, s2] = ({ comun: ['#9fd8ff', '#102a4a'], rara: ['#6be0ff', '#06304a'], epica: ['#c77dff', '#2a0b4a'], legendaria: ['#ffd23f', '#3a2808'], gummi: ['#ff6fe0', '#2a0b3a'] } as Record<string, string[]>)[p.rareza] || ['#9fd8ff', '#102a4a']
   const [fase, setFase] = useState<'sobre' | 'destello' | 'carta'>('sobre')
   const espera = nivel === 3 ? 2600 : nivel === 2 ? 2000 : 1500
   const chispas = nivel === 3 ? 26 : nivel === 2 ? 16 : 10
@@ -232,7 +260,7 @@ function AbrirSobre({ yo, nota, p, color, onPoner, onCerrar }: { yo: any; nota: 
       {nivel === 3 && fase !== 'carta' && <div className="sobre-aura" />}
       {fase === 'carta' && (
         <div className="sobre-resultado" onClick={(e) => e.stopPropagation()}>
-          <div className="sobre-titulo">{p.repetido ? 'Repetido' : nivel === 3 ? '¡Efecto legendario!' : nivel === 2 ? '¡Efecto épico!' : '¡Nuevo efecto!'}</div>
+          <div className="sobre-titulo">{p.repetido ? 'Repetido' : p.rareza === 'gummi' ? '¡Efecto GUMMI!' : nivel === 3 ? '¡Efecto legendario!' : nivel === 2 ? '¡Efecto épico!' : '¡Nuevo efecto!'}</div>
           <div className="sobre-carta tienda-sobre-carta">
             <EfectoCarta efecto={efectoDe(p.item)} color={color}><Carta p={yo} nota={nota} skin={yo.carta} /></EfectoCarta>
           </div>
