@@ -1437,3 +1437,25 @@ html[data-tema=calle][data-letra] :is(h2,.hero-t,.perfil-nombre,.once-t,.tile b,
 .evo-punto.on { fill:var(--acc); stroke:var(--txt); stroke-width:2; }
 .evo-pie { font-size:11px; margin-top:4px; }
 .editar-equipos { width:100%; margin-top:10px; }
+
+/* ---------- PC (≥1000 px): repaso tras los últimos cambios. El móvil no cambia ---------- */
+@media (min-width:1000px) {
+  .partidos-cols { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start; }
+  .partidos-cols > section > h2:first-child { margin-top:12px; }
+  /* Partido: convocatoria del admin en 2 columnas y goles con un equipo a cada lado */
+  .conv-admin-card { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:28px; }
+  .conv-admin-card > :not(.conv-admin) { grid-column:1 / -1; }
+  .editor-equipos { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 28px; align-items:start; }
+  .editor-equipos .editor-eq:first-child { margin-top:0; }
+  .editor-equipos .editor-fila { flex-wrap:nowrap; }
+  .editor-equipos .editor-fila .conv-nombre { flex:1 1 auto; flex-basis:auto; min-width:0; }
+  .editor-equipos .editor-fila { gap:6px; }
+  .editor-equipos .editor-fila .contador { flex:0 1 auto; min-width:0; padding:2px; gap:2px; }
+  .editor-equipos .contador button { min-width:30px; min-height:30px; width:30px; padding:0; }
+  .editor-equipos .contador > span { min-width:30px; text-align:center; font-size:13px; }
+  .editor-equipos .editor-col { min-width:0; }
+  /* Cartas más pequeñas: caben más por fila */
+  .cartas { grid-template-columns:repeat(5, 1fr); }
+  .mc-grid { grid-template-columns:repeat(6, 1fr); }
+}
+@media (min-width:1300px) { .cartas { grid-template-columns:repeat(6, 1fr); } }
