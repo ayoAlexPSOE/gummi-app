@@ -186,7 +186,7 @@ export default function EfectoCarta({ efecto, color, fuego = 'llamaradas', child
             <span key={'b' + i} className="efc-brasa" style={{ left: x + '%', width: t, height: t, animationDelay: `-${r}s`, animationDuration: d + 's' }} />
           ))}
         </>}
-        {efecto === 'aura' && <Aura />}
+        {efecto === 'aura' && <FuegoVivo modo="aura" color={color || COLORES_AURA[0]} />}
         {efecto === 'rayos' && <Rayos />}
         {efecto && !['fuego', 'aura', 'rayos'].includes(efecto) && <Extra key={efecto} efecto={efecto} color={color} />}
       </div>

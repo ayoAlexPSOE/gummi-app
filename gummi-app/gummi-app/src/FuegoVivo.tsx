@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 const VERT = `attribute vec2 a; varying vec2 v; void main(){ v = vec2(a.x*.5+.5, .5-a.y*.5); gl_Position = vec4(a,0.,1.); }`
-const FRAG = `precision mediump float;
+const FRAG_FUEGO = `precision mediump float;
 varying vec2 v; uniform sampler2D uD; uniform float uT;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -36,6 +36,47 @@ void main(){
   float brillo = .22*clamp(1.-d/70.,0.,1.)*(1.-abajo*.6);   // resplandor suave alrededor
   vec3 col = c*a + vec3(1.,.42,.06)*brillo*(1.-a);
   gl_FragColor = vec4(col, max(a, brillo));
+}`
+
+// Aura de poder: el mismo truco que el fuego, pero con hebras de energía finas y verticales (estilo anime),
+// núcleo blanco pegado a la carta, el color elegido por fuera, un latido y chispas que suben.
+const FRAG_AURA = `precision mediump float;
+varying vec2 v; uniform sampler2D uD; uniform float uT; uniform vec3 uC;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x), f.y); }
+float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return s; }
+float D(vec2 q){ return texture2D(uD, q).r*255. - 128.; }
+void main(){
+  vec2 p = v*vec2(6.,7.5);
+  float n  = fbm(vec2(p.x*4.2, p.y*.8 + uT*2.4));          // hebras largas y verticales
+  float n2 = fbm(vec2(p.x*8.5+3., p.y*1.5 + uT*3.8));
+  vec2 q = v + vec2((n2-.5)*.012, .17*n*n);
+  float d = D(q) + 6.;
+  float arriba = smoothstep(.40, .15, v.y);
+  float abajo  = smoothstep(.72, .86, v.y);
+  float alt = mix(mix(50., 100., arriba), 18., abajo);
+  float h = alt*(.16 + 2.5*pow(n*n2, 1.2));
+  float f = clamp(1. - d/h, 0., 1.);
+  float e = pow(f, 1.3)*(.6 + .6*n2);
+  float pulso = .82 + .18*sin(uT*3.1);
+  vec3 col = mix(uC*.55, uC, smoothstep(0., .3, e));
+  col = mix(col, mix(uC, vec3(1.), .55), smoothstep(.3, .6, e));
+  col = mix(col, vec3(1.), smoothstep(.6, .9, e));
+  float a = smoothstep(.02, .3, e)*pulso;
+  // chispas que suben alrededor de la carta
+  vec2 g = vec2(v.x*34., v.y*26. + uT*5.);
+  vec2 id = floor(g), fr = fract(g) - .5;
+  float dv = D(v);
+  float sp = step(.94, hash(id))*smoothstep(.16, 0., length(fr*vec2(1.6, .7)));
+  sp *= clamp(1. - dv/100., 0., 1.)*step(4., dv)*(1. - abajo);
+  // filo de luz pegado al borde de la carta
+  float filo = smoothstep(10., 0., abs(dv - 1.))*(.55 + .45*n2)*(1. - abajo*.4);
+  a = max(a, filo*pulso); col = mix(col, mix(uC, vec3(1.), .8), filo);
+  float brillo = .32*clamp(1. - d/95., 0., 1.)*(1. - abajo*.5)*pulso;
+  vec3 rgb = col*a + uC*brillo*(1. - a);
+  rgb = rgb*(1. - sp) + mix(uC, vec3(1.), .65)*sp;
+  gl_FragColor = vec4(rgb, max(max(a, brillo), sp));
 }`
 
 // Distancia al borde calculada con la silueta real de la carta que lleva el jugador
@@ -81,7 +122,15 @@ function distanciaDe(src: string): Promise<Uint8Array> {
 }
 const MARCO_POR_DEFECTO = `${import.meta.env.BASE_URL}cartas/elite.webp`
 
-export default function FuegoVivo() {
+const aRGB = (hex: string) => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
+  const n = m ? parseInt(m[1], 16) : 0x3d8bff
+  return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+}
+
+export default function FuegoVivo({ modo = 'fuego', color = '#3d8bff' }: { modo?: 'fuego' | 'aura'; color?: string }) {
+  const colorRef = useRef(color)
+  colorRef.current = color
   const ref = useRef<HTMLCanvasElement>(null)
   const [sinGL, setSinGL] = useState(false)
   useEffect(() => {
@@ -92,13 +141,13 @@ export default function FuegoVivo() {
     let vivo = true, raf = 0, visible = true
     const sh = (t: number, src: string) => { const s = gl.createShader(t)!; gl.shaderSource(s, src); gl.compileShader(s); return s }
     const pr = gl.createProgram()!
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr)
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, modo === 'aura' ? FRAG_AURA : FRAG_FUEGO)); gl.linkProgram(pr)
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { setSinGL(true); return }
     gl.useProgram(pr)
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b)
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
     const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    const uT = gl.getUniformLocation(pr, 'uT')
+    const uT = gl.getUniformLocation(pr, 'uT'), uC = gl.getUniformLocation(pr, 'uC')
     // tamaño del lienzo: el de pantalla, sin pasarse (el fuego es borroso, no necesita mucha resolución)
     const ajustar = () => {
       const r = cv.getBoundingClientRect()
@@ -130,13 +179,14 @@ export default function FuegoVivo() {
         if (!visible || document.hidden || ahora - ultimo < 33) return   // ~30 fps y solo si se ve
         ultimo = ahora
         gl.uniform1f(uT, quieto ? 3 : (ahora - t0) / 1000)
+        if (uC) gl.uniform3fv(uC, aRGB(colorRef.current))
         gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
       }
       raf = requestAnimationFrame(pinta)
     }, () => setSinGL(true))
     return () => { vivo = false; cancelAnimationFrame(raf); io.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext() }
-  }, [])
-  if (sinGL) return <span className="efc-calor efc-calor-brasas" />
+  }, [modo])
+  if (sinGL) return modo === 'aura' ? <span className="efc-au-brillo" /> : <span className="efc-calor efc-calor-brasas" />
   return <canvas ref={ref} className="efc-caja efc-fuego-vivo" aria-hidden="true" />
 }
