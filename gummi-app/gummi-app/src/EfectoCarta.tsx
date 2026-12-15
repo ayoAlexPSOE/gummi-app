@@ -25,8 +25,9 @@ export const EFECTOS: { id: Efecto; nombre: string }[] = [
 ]
 // Imágenes que necesita cada efecto nuevo (se precargan antes de empezar)
 const FICH_EXTRA: Partial<Record<Efecto, string[]>> = {
-  holo: ['mascara_carta'], hielo: ['hielo', 'hielo_niebla'], galaxia: ['galaxia'],
-  sombra: ['aura_humo', 'aura_nucleo', 'aura_chispas'],
+  holo: ['mascara_carta'], hielo: ['hielo', 'hielo_niebla'], galaxia: ['galaxia', 'galaxia_borde'],
+  electricidad: ['rayo2', 'rayo5', 'rayo7', 'rayo4'],
+  sombra: ['aura_humo', 'aura_nucleo', 'aura_chispas', 'mascara_carta'],
 }
 export const COLORES_AURA = ['#3d8bff', '#b45cff', '#3ddcff', '#ff4fd8', '#ffc83d', '#4fd18b', '#ff4d4d']
 

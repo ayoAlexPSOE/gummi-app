@@ -53,43 +53,60 @@ export function Hielo() {
 }
 
 /* ---------- Órbita: cosas que dan vueltas alrededor de la carta (pasan por delante y por detrás) ---------- */
-function Orbita({ n, periodo, clase, children }: { n: number; periodo: number; clase: string; children: (i: number) => any }) {
+// Cada objeto lleva una estela (copias que van un poco por detrás, más pequeñas y transparentes)
+// y se hace más grande y brillante al pasar por delante y más pequeño y oscuro por detrás.
+function Orbita({ n, periodo, clase, estela = 4, retraso = 0.05, children }: {
+  n: number; periodo: number; clase: string; estela?: number; retraso?: number; children: (i: number) => any
+}) {
   return <>
-    {Array.from({ length: n }, (_, i) => {
-      const d = (i * periodo) / n
+    {Array.from({ length: n }, (_, i) => Array.from({ length: estela + 1 }, (_, k) => {
+      const d = (i * periodo) / n - k * retraso
       return (
-        <span key={i} className={'efc-orb ' + clase} style={{
+        <span key={i + '-' + k} className={'efc-orb ' + clase + (k ? ' estela' : '')} style={{
           animationDuration: `${periodo / 2}s, ${periodo}s`,
-          animationDelay: `-${d}s, -${d}s`,
+          animationDelay: `${-d}s, ${-d}s`,
+          ['--k' as any]: k, opacity: k ? 0.5 - k * 0.1 : undefined,
         }}>
-          <span className="efc-orb-y" style={{ animationDuration: `${periodo / 2}s`, animationDelay: `-${d + periodo / 4}s` }}>
-            {children(i)}
+          <span className="efc-orb-y" style={{ animationDuration: `${periodo / 2}s`, animationDelay: `${-(d + periodo / 4)}s` }}>
+            {k ? <span className="efc-orb-fantasma" /> : children(i)}
           </span>
         </span>
       )
-    })}
+    }))}
   </>
 }
 const Estrella = () => (
   <svg viewBox="0 0 24 24" className="efc-estrella"><path d="M12 1.5l3 7.2 7.8.6-6 5.1 1.9 7.6L12 17.8 5.3 22l1.9-7.6-6-5.1 7.8-.6z" /></svg>
 )
-export const Estrellas = () => <Orbita n={8} periodo={9} clase="estrella">{() => <Estrella />}</Orbita>
-export const Balones = () => <Orbita n={3} periodo={6} clase="balon">{() => <span className="efc-balon">⚽</span>}</Orbita>
+export const Estrellas = () => <>
+  <span className="efc-orb-anillo" />
+  <Orbita n={8} periodo={9} clase="estrella" estela={5} retraso={0.06}>{() => <Estrella />}</Orbita>
+</>
+export const Balones = () => <>
+  <span className="efc-orb-anillo verde" />
+  <Orbita n={3} periodo={5} clase="balon" estela={5} retraso={0.045}>{() => <span className="efc-balon"><span>⚽</span></span>}</Orbita>
+</>
 
 /* ---------- Electricidad: chispas que corren por el borde ---------- */
 export function Electricidad() {
-  return (
+  return <>
     <svg className="efc-borde efc-elec" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
+      <path d={CONTORNO} className="e0" />
       <path d={CONTORNO} className="e1" pathLength="1000" />
       <path d={CONTORNO} className="e2" pathLength="1000" />
       <path d={CONTORNO} className="e3" pathLength="1000" />
+      <path d={CONTORNO} className="e4" pathLength="1000" />
     </svg>
-  )
+    {[2, 5, 7, 4].map((n, i) => (
+      <img key={n} className="efc-elec-rayo" src={url('rayo' + n)} alt="" aria-hidden="true" style={{ animationDelay: `-${i * 0.65}s` }} />
+    ))}
+  </>
 }
 
 /* ---------- Arcoíris: un borde de luz que cambia de color dando la vuelta ---------- */
 export function Arcoiris() {
-  return (
+  return <>
+    <span className="efc-arco-halo" />
     <svg className="efc-borde efc-arco" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
       <defs>
         <linearGradient id="efc-arco-g" x1="0" y1="0" x2="1" y2="1">
@@ -100,14 +117,27 @@ export function Arcoiris() {
       </defs>
       <path d={CONTORNO} stroke="url(#efc-arco-g)" strokeWidth="22" fill="none" filter="url(#efc-arco-f)" opacity=".9" />
       <path d={CONTORNO} stroke="url(#efc-arco-g)" strokeWidth="5" fill="none" />
+      <path d={CONTORNO} className="luz" pathLength="1000" />
+      <path d={CONTORNO} className="luz dos" pathLength="1000" />
     </svg>
-  )
+    {Array.from({ length: 10 }, (_, i) => (
+      <svg key={i} className="efc-destello4 arco" viewBox="0 0 24 24" aria-hidden="true"
+        style={{ left: `${-12 + az(i, 21) * 124}%`, top: `${-8 + az(i, 22) * 116}%`, animationDelay: `-${(az(i, 23) * 3).toFixed(2)}s`, width: `${10 + Math.round(az(i, 24) * 10)}px`, ['--tono' as any]: `${Math.round(az(i, 25) * 360)}deg` }}>
+        <path d="M12 0 C13 9 15 11 24 12 C15 13 13 15 12 24 C11 15 9 13 0 12 C9 11 11 9 12 0Z" />
+      </svg>
+    ))}
+  </>
 }
 
 /* ---------- Galaxia: nebulosa que gira despacio detrás y alguna estrella fugaz ---------- */
 export function Galaxia() {
   return <>
     <img className="efc-caja efc-galaxia-capa" src={url('galaxia')} alt="" aria-hidden="true" />
+    <img className="efc-caja efc-galaxia-capa dos" src={url('galaxia')} alt="" aria-hidden="true" />
+    <img className="efc-caja efc-galaxia-borde" src={url('galaxia_borde')} alt="" aria-hidden="true" />
+    {Array.from({ length: 14 }, (_, i) => (
+      <span key={i} className="efc-titila" style={{ left: `${-14 + az(i, 31) * 128}%`, top: `${-10 + az(i, 32) * 120}%`, animationDelay: `-${(az(i, 33) * 2.5).toFixed(2)}s` }} />
+    ))}
     <span className="efc-fugaz" />
     <span className="efc-fugaz dos" />
   </>
@@ -152,8 +182,13 @@ export function Diamante() {
 /* ---------- Sombra: humo oscuro (las capas del aura, en negro y morado) y ojos rojos ---------- */
 export function Ojos() {
   return <>
-    {[[-24, 24, 0], [106, 46, 1.6], [12, -14, 3.1]].map(([x, y, r], i) => (
-      <span key={i} className="efc-ojos" style={{ left: x + '%', top: y + '%', animationDelay: `-${r}s` }}><i /><i /></span>
+    <span className="efc-sombra-borde" style={mascara('mascara_carta')} />
+    <span className="efc-sombra-pulso" />
+    {[[-26, 22, 0, 1], [108, 44, 1.6, .8], [10, -16, 3.1, .9], [-20, 78, 2.3, .7], [96, -6, 4.2, .75]].map(([x, y, r, t], i) => (
+      <span key={i} className="efc-ojos" style={{ left: x + '%', top: y + '%', animationDelay: `-${r}s`, scale: String(t) }}><i /><i /></span>
+    ))}
+    {Array.from({ length: 10 }, (_, i) => (
+      <span key={'b' + i} className="efc-brasa roja" style={{ left: `${-10 + az(i, 41) * 120}%`, animationDelay: `-${(az(i, 42) * 3).toFixed(2)}s`, animationDuration: `${(2.4 + az(i, 43) * 1.6).toFixed(2)}s` }} />
     ))}
   </>
 }
