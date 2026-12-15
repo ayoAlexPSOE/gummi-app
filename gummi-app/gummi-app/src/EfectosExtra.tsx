@@ -235,7 +235,7 @@ export function Ojos() {
   </>
 }
 
-/* ---------- Fe judía: estrella de David de luz, bandera de Israel ondeando, menorá encendida y "חי" (vida) ---------- */
+/* ---------- Fe judía: estrella de David de luz, bandera de Israel ondeando, menorá encendida y estrellas doradas cayendo ---------- */
 const triangulos = (cx: number, cy: number, r: number) => {
   const p = (a: number) => `${(cx + r * Math.cos((a * Math.PI) / 180)).toFixed(1)},${(cy + r * Math.sin((a * Math.PI) / 180)).toFixed(1)}`
   return [`M${p(-90)} L${p(30)} L${p(150)} Z`, `M${p(90)} L${p(210)} L${p(330)} Z`]
@@ -243,6 +243,19 @@ const triangulos = (cx: number, cy: number, r: number) => {
 const Magen = ({ className, color = '#0038b8', grosor = 6 }: { className?: string; color?: string; grosor?: number }) => (
   <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
     {triangulos(50, 50, 42).map((d, i) => <path key={i} d={d} fill="none" stroke={color} strokeWidth={grosor} strokeLinejoin="miter" />)}
+  </svg>
+)
+// Estrella de David dorada (dos triángulos entrelazados con relieve y un destello)
+const MagenOro = () => (
+  <svg viewBox="0 0 100 100" className="efc-magen-oro" aria-hidden="true">
+    <defs>
+      <linearGradient id="efc-oro-s" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#fff1a8" /><stop offset=".35" stopColor="#f2c14e" /><stop offset=".65" stopColor="#b9791a" /><stop offset="1" stopColor="#f7d774" />
+      </linearGradient>
+    </defs>
+    {triangulos(50, 52, 44).map((d, i) => <path key={i} d={d} fill="none" stroke="url(#efc-oro-s)" strokeWidth="9" strokeLinejoin="miter" />)}
+    {triangulos(50, 52, 44).map((d, i) => <path key={'l' + i} d={d} fill="none" stroke="#8a5a0e" strokeWidth="1.4" opacity=".55" />)}
+    <path d="M28 41 l2.5 -6 2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5z" fill="#fff" className="efc-guino" />
   </svg>
 )
 const BanderaIsrael = () => (
@@ -285,12 +298,13 @@ export function FeJudia() {
     <Magen className="efc-magen-grande dos" color="#ffffff" grosor={1.2} />
     <span className="efc-bandera"><span className="efc-mastil" /><BanderaIsrael /></span>
     <span className="efc-menora"><Menora /></span>
-    {Array.from({ length: 6 }, (_, i) => (
-      <span key={i} className="efc-jai" style={{ left: `${[-14, 104, -10, 100, 8, 88][i]}%`, animationDelay: `-${(i * 0.9).toFixed(1)}s` }}>חי</span>
+    {Array.from({ length: 12 }, (_, i) => (
+      <span key={'c' + i} className="efc-magen-cae" style={{
+        left: `${-14 + az(i, 51) * 128}%`, animationDelay: `-${(az(i, 52) * 6).toFixed(2)}s`,
+        animationDuration: `${(4.5 + az(i, 53) * 3).toFixed(2)}s`, width: `${(5 + az(i, 54) * 4).toFixed(1)}cqw`,
+        ['--giro' as any]: `${Math.round(-90 + az(i, 55) * 180)}deg`,
+      }}><MagenOro /></span>
     ))}
-    {Array.from({ length: 8 }, (_, i) => (
-      <Magen key={'m' + i} className="efc-magen-chispa" color={i % 2 ? '#ffffff' : '#7fb3ff'} grosor={8} />
-    )).map((el, i) => <span key={'c' + i} className="efc-magen-sube" style={{ left: `${-10 + az(i, 51) * 120}%`, animationDelay: `-${(az(i, 52) * 5).toFixed(2)}s` }}>{el}</span>)}
   </>
 }
 

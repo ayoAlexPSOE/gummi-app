@@ -1359,3 +1359,11 @@ button.ql15-op { padding:8px 0; }
 .efc-bendicion { position:absolute; z-index:3; top:-14%; width:1.3cqw; height:1.3cqw; border-radius:50%; background:#fff4c2; box-shadow:0 0 1.6cqw #ffd34d; pointer-events:none; opacity:0;
   animation:efc-bendicion 5s linear infinite; }
 @keyframes efc-bendicion { 0% { top:-14%; opacity:0; } 12% { opacity:1; } 85% { opacity:.8; } 100% { top:112%; opacity:0; transform:translateX(2cqw); } }
+
+/* Fe judía: estrellas de David doradas que caen girando */
+.efc-magen-cae { position:absolute; z-index:3; top:-14%; pointer-events:none; opacity:0; filter:drop-shadow(0 0 1.2cqw #ffd76a99); animation:efc-magen-cae 6s linear infinite; }
+.efc-magen-oro { display:block; width:100%; height:auto; overflow:visible; }
+@keyframes efc-magen-cae { 0% { top:-14%; opacity:0; transform:rotate(0) translateX(0); } 10% { opacity:1; } 50% { transform:rotate(calc(var(--giro) / 2)) translateX(1.5cqw); }
+  88% { opacity:1; } 100% { top:112%; opacity:0; transform:rotate(var(--giro)) translateX(-1cqw); } }
+.efc-guino { transform-box:fill-box; transform-origin:center; animation:efc-guino 1.8s ease-in-out infinite; }
+@keyframes efc-guino { 0%, 60%, 100% { opacity:0; transform:scale(.3); } 75% { opacity:1; transform:scale(1.2); } }
