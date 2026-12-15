@@ -5,7 +5,7 @@
 // - Mis efectos: los que tienes; tocas uno para verlo y te lo pones.
 // - Todos los efectos: para verlos en tu carta y saber cómo se consiguen.
 // - Colores del aura: el azul es gratis.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from './supabase'
 import { aviso, confirmar } from './dialogos'
@@ -265,22 +265,111 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
   )
 }
 
-// Sobre de verdad: lámina metalizada con los bordes sellados en zigzag, línea de corte, logo y brillo que pasa
-const ZIGZAG = (() => {
-  const n = 18, pts: string[] = []
-  for (let i = 0; i <= n; i++) pts.push(`${(i * 100) / n}% ${i % 2 ? 2.2 : 0}%`)
-  for (let i = n; i >= 0; i--) pts.push(`${(i * 100) / n}% ${i % 2 ? 97.8 : 100}%`)
-  return `polygon(${pts.join(',')})`
-})()
+// Sobre estilo "pack" de juego de fútbol: cuerpo alargado con sellos metálicos arriba y abajo,
+// fondo de esquirlas de luz, una carta misteriosa dorada en el centro y letras grandes en cursiva.
+// La versión de Navidad cambia la carta por un árbol con su estrella, bolas, regalos y nieve.
+const sello = (y: number, abajo = false) => {
+  // borde dentado del sello (zigzag) + estrías verticales
+  let d = `M0 ${y}`
+  for (let x = 0; x <= 200; x += 5) d += ` L${x} ${abajo ? y + (x % 10 ? 4 : 0) : y - (x % 10 ? 4 : 0)}`
+  return d
+}
+const CARTA_PACK = 'M100 92 L112 86 L130 88 L140 96 L140 182 C140 194 124 200 100 208 C76 200 60 194 60 182 L60 96 L70 88 L88 86 Z'
+const ESQUIRLAS = [
+  'M8 40 L70 40 L20 140 Z', 'M192 60 L120 40 L192 170 Z', 'M8 200 L60 150 L40 280 L8 280 Z', 'M192 210 L150 280 L192 280 Z',
+  'M60 40 L140 40 L100 120 Z', 'M20 120 L90 300 L8 300 Z',
+]
 export function Pack({ temporada }: { temporada?: string | null }) {
+  const u = useId().replace(/:/g, '')
+  const id = (n: string) => `pk-${n}-${u}`, url = (n: string) => `url(#pk-${n}-${u})`
+  const nav = temporada === 'navidad'
+  const hw = temporada === 'halloween'
+  const fondo = nav ? ['#3d0610', '#b3121b', '#1a0306'] : hw ? ['#1a0630', '#6a2cff', '#0d0318'] : ['#05082a', '#1d2fd6', '#03051a']
+  const brillo = nav ? '#ffd23f' : hw ? '#ff8a1a' : '#5fd4ff'
   return (
-    <span className={'pack' + (temporada ? ' t-' + temporada : '')} style={{ clipPath: ZIGZAG }}>
-      <i className="pack-foil" />
-      <i className="pack-cresta arriba" /><i className="pack-cresta abajo" />
-      <i className="pack-corte" />
-      <img src={logo} alt="" />
-      <b className="pack-titulo">EFECTOS</b>
-      <i className="pack-sub">{temporada === 'navidad' ? '🎄 Edición Navidad' : temporada === 'halloween' ? '🎃 Edición Halloween' : 'Sobre Gummi'}</i>
+    <span className={'pack' + (temporada ? ' t-' + temporada : '')}>
+      <svg className="pack-svg" viewBox="0 0 200 320" aria-hidden="true">
+        <defs>
+          <linearGradient id={id('fondo')} x1="0" y1="0" x2=".3" y2="1">
+            <stop offset="0" stopColor={fondo[0]} /><stop offset=".45" stopColor={fondo[1]} /><stop offset="1" stopColor={fondo[2]} />
+          </linearGradient>
+          <linearGradient id={id('oro')} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff4c2" /><stop offset=".3" stopColor="#ffd34d" /><stop offset=".6" stopColor="#c98a12" /><stop offset=".8" stopColor="#ffe27a" /><stop offset="1" stopColor="#8a5a0a" />
+          </linearGradient>
+          <linearGradient id={id('metal')} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={nav ? '#ffe9a3' : '#e9eefc'} /><stop offset=".5" stopColor={nav ? '#c9921a' : '#8d97b8'} /><stop offset="1" stopColor={nav ? '#fff1c2' : '#dfe5f8'} />
+          </linearGradient>
+          <pattern id={id('estria')} width="4" height="10" patternUnits="userSpaceOnUse">
+            <rect width="2" height="10" fill="#ffffff55" /><rect x="2" width="2" height="10" fill="#00000033" />
+          </pattern>
+          <radialGradient id={id('foco')} cx=".5" cy=".45" r=".55">
+            <stop offset="0" stopColor={brillo} stopOpacity=".75" /><stop offset=".5" stopColor={brillo} stopOpacity=".18" /><stop offset="1" stopColor={brillo} stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id={id('verde')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3fbf5f" /><stop offset=".6" stopColor="#167a35" /><stop offset="1" stopColor="#0b4a20" /></linearGradient>
+          <clipPath id={id('cuerpo')}><rect x="0" y="24" width="200" height="272" /></clipPath>
+        </defs>
+
+        {/* cuerpo */}
+        <rect x="0" y="24" width="200" height="272" fill={url('fondo')} />
+        <g clipPath={url('cuerpo')}>
+          {ESQUIRLAS.map((d, i) => <path key={i} d={d} fill="#fff" opacity={0.05 + (i % 3) * 0.03} />)}
+          <path d="M-20 250 L220 70 L220 90 L-20 270 Z" fill={brillo} opacity=".22" />
+          <path d="M-20 290 L220 110 L220 116 L-20 296 Z" fill="#fff" opacity=".25" />
+          <circle cx="100" cy="150" r="110" fill={url('foco')} />
+          {/* rayos detrás del centro */}
+          {Array.from({ length: 12 }, (_, i) => (
+            <path key={i} d="M100 150 L94 20 L106 20 Z" fill="#fff" opacity=".07" transform={`rotate(${i * 30} 100 150)`} />
+          ))}
+        </g>
+
+        {nav ? <>
+          {/* árbol de Navidad */}
+          <g className="pack-arbol" transform="translate(100 156) scale(.86) translate(-100 -170)">
+            <rect x="93" y="200" width="14" height="16" rx="2" fill="#6b3b12" />
+            <path d="M100 96 L136 150 L122 150 L146 186 L128 186 L154 214 L46 214 L72 186 L54 186 L78 150 L64 150 Z" fill={url('verde')} stroke="#0b3d18" strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M74 152 Q100 166 128 150 M62 188 Q100 204 140 186" fill="none" stroke="#ffd23f" strokeWidth="2" strokeDasharray="1 4" strokeLinecap="round" />
+            {[[86, 140, '#ff3b3b'], [114, 136, '#3ddcff'], [78, 176, '#ffd23f'], [104, 172, '#ff3b3b'], [128, 178, '#ffffff'], [66, 204, '#3ddcff'], [92, 200, '#ffd23f'], [118, 206, '#ff3b3b'], [140, 206, '#ffd23f']].map(([x, y, c], i) => (
+              <circle key={i} className="pack-bola" cx={x as number} cy={y as number} r="4.2" fill={c as string} stroke="#0006" strokeWidth=".6" style={{ animationDelay: `${i * 0.23}s` }} />
+            ))}
+            <path className="pack-estrella" d="M100 78 l4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5L100 102.2l-9.4 4.9 1.8-10.5-7.7-7.5 10.6-1.5z" fill={url('oro')} stroke="#8a5a0a" strokeWidth="1" />
+            {/* regalos */}
+            <g stroke="#0005" strokeWidth=".8">
+              <rect x="52" y="212" width="22" height="18" fill="#3ddcff" /><rect x="61" y="212" width="4" height="18" fill="#ffd23f" />
+              <rect x="128" y="208" width="24" height="22" fill="#ff3b3b" /><rect x="138" y="208" width="4" height="22" fill="#fff" />
+              <rect x="78" y="218" width="18" height="12" fill="#b45cff" /><rect x="85" y="218" width="4" height="12" fill="#fff" />
+            </g>
+          </g>
+          {/* nieve cayendo */}
+          {Array.from({ length: 18 }, (_, i) => (
+            <circle key={i} className="pack-copo" cx={(i * 47) % 196 + 2} cy={40 + ((i * 71) % 240)} r={i % 3 ? 1.3 : 2} fill="#fff" style={{ animationDelay: `-${(i * 0.37) % 4}s` }} />
+          ))}
+        </> : <>
+          {/* carta misteriosa dorada */}
+          <g className="pack-carta">
+            <path d={CARTA_PACK} transform="translate(100 147) scale(1.18) translate(-100 -147)" fill="#0008" />
+            <path d={CARTA_PACK} fill={url('oro')} stroke="#fff6" strokeWidth="1" />
+            <path d={CARTA_PACK} transform="translate(100 147) scale(.86) translate(-100 -147)" fill="#1a1205" opacity=".85" />
+            <text x="100" y="172" textAnchor="middle" className="pack-interroga" fill={url('oro')}>?</text>
+          </g>
+        </>}
+
+        {/* sellos metálicos arriba y abajo */}
+        <path d={sello(4) + ' L200 30 L0 30 Z'} fill={url('metal')} />
+        <path d={sello(4) + ' L200 30 L0 30 Z'} fill={url('estria')} />
+        <path d={sello(316, true) + ' L200 290 L0 290 Z'} fill={url('metal')} />
+        <path d={sello(316, true) + ' L200 290 L0 290 Z'} fill={url('estria')} />
+        {nav && <path d="M0 30 C10 40 18 36 26 30 C34 42 46 40 52 30 C62 44 74 38 80 30 C90 40 104 42 110 30 C120 38 132 44 140 30 C150 40 164 38 170 30 C178 42 192 38 200 30 L200 26 L0 26 Z" fill="#fff" />}
+        <line x1="8" y1="38" x2="192" y2="38" stroke="#ffffff66" strokeDasharray="4 3" strokeWidth="1" />
+
+        {/* logo y textos */}
+        <image href={logo} x="72" y={nav ? 38 : 40} width="56" height={nav ? 36 : 44} preserveAspectRatio="xMidYMid meet" />
+        <g className="pack-letras">
+          <text x="100" y="252" textAnchor="middle" className="pack-tit">EFECTOS</text>
+          <rect x="34" y="260" width="132" height="18" rx="3" fill={nav ? '#ffd23f' : url('oro')} />
+          <text x="100" y="273" textAnchor="middle" className="pack-band">{nav ? '★ EDICIÓN NAVIDAD ★' : hw ? '★ EDICIÓN HALLOWEEN ★' : '★ SOBRE PREMIUM ★'}</text>
+        </g>
+        <rect x="1" y="25" width="198" height="270" fill="none" stroke="#ffffff30" strokeWidth="2" />
+      </svg>
       <i className="pack-brillo" />
     </span>
   )
