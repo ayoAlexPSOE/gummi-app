@@ -1646,3 +1646,28 @@ button.ql15-op { padding:8px 0; }
   .mc-grid { grid-template-columns:repeat(6, 1fr); }
 }
 @media (min-width:1300px) { .cartas { grid-template-columns:repeat(6, 1fr); } }
+
+/* ---------- Alas ---------- */
+.efc-alas-capa { z-index:-1; overflow:visible; pointer-events:none; filter:drop-shadow(0 0 1.5cqw #fff8) drop-shadow(0 0 4cqw #9fd0ff66); }
+.efc-ala { transform-box:view-box; animation:efc-aleteo-ala 3.2s ease-in-out infinite; }
+@keyframes efc-aleteo-ala { 0%, 100% { transform:rotate(0deg); } 50% { transform:rotate(9deg) scale(.97); } }
+.efc-alas-luz { background:radial-gradient(closest-side, #fff, #cfe6ff 60%, transparent); opacity:.55; animation:efc-au-late 3.2s ease-in-out infinite alternate; }
+.efc-pluma-cae { position:absolute; z-index:3; top:-10%; width:4.5cqw; pointer-events:none; opacity:0; filter:drop-shadow(0 0 .8cqw #fff9); animation:efc-pluma-cae 6s linear infinite; }
+@keyframes efc-pluma-cae { 0% { transform:translate(0, 0) rotate(-30deg); opacity:0; } 10% { opacity:.95; }
+  50% { transform:translate(4cqw, 60cqw) rotate(25deg); } 90% { opacity:.8; } 100% { transform:translate(-3cqw, 125cqw) rotate(-20deg); opacity:0; } }
+/* ---------- Oro líquido ---------- */
+.efc-oroliq-capa { z-index:3; filter:drop-shadow(0 .5cqw .6cqw #0009); }
+.efc-oro-halo { background:#ffc83d; opacity:.5; animation:efc-au-late 2.4s ease-in-out infinite alternate; }
+.efc-oro-gota { position:absolute; z-index:3; width:1.8cqw; height:2.6cqw; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; pointer-events:none; translate:-50% 0;
+  background:radial-gradient(circle at 35% 30%, #fff6c8, #ffd34d 40%, #a86b12); box-shadow:0 0 1cqw #ffcf4daa; opacity:0; animation:efc-oro-gota 3s ease-in infinite; }
+@keyframes efc-oro-gota { 0% { transform:translateY(0) scale(.3); opacity:0; } 25% { transform:translateY(0) scale(1); opacity:1; } 100% { transform:translateY(95cqw) scale(.8); opacity:0; } }
+/* ---------- Neón ---------- */
+.efc-neon-capa { z-index:3; overflow:visible; }
+.efc-neon-capa .tubo { fill:none; stroke-width:5; stroke-linecap:round; stroke-dasharray:1000; animation:efc-neon-enciende 6s linear infinite; }
+.efc-neon-capa .rosa { stroke:#ff5ce1; filter:drop-shadow(0 0 1.2cqw #ff2bd6) drop-shadow(0 0 3cqw #ff2bd6); }
+.efc-neon-capa .cian { stroke:#7ff3ff; stroke-width:3; filter:drop-shadow(0 0 1cqw #20d9ff) drop-shadow(0 0 2.5cqw #20d9ff); animation-delay:.25s; }
+@keyframes efc-neon-enciende {
+  0% { stroke-dashoffset:1000; opacity:1; } 12% { stroke-dashoffset:0; }
+  70% { opacity:1; } 71% { opacity:.15; } 72% { opacity:1; } 74% { opacity:.3; } 75%, 88% { opacity:1; } 89% { opacity:.2; } 90%, 100% { opacity:1; stroke-dashoffset:0; } }
+.efc-neon-halo { background:linear-gradient(180deg, #ff2bd6, #20d9ff); opacity:.45; animation:efc-neon-halo 6s linear infinite; }
+@keyframes efc-neon-halo { 0%, 10% { opacity:.1; } 14%, 70% { opacity:.45; } 71% { opacity:.08; } 72%, 100% { opacity:.45; } }

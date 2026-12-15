@@ -6,11 +6,12 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import FuegoVivo from './FuegoVivo'
 import { efectosPuestos } from './datos'
 import { ENTORNO } from './version'
-import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Halloween, Matrix, Rico, Rey, Glitch, Holo, Hielo, Destellos, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
+import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Halloween, Matrix, Rico, Rey, Glitch, Holo, Hielo, Destellos, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos, Alas, OroLiquido, Neon } from './EfectosExtra'
 
 export type Efecto = 'fuego' | 'aura' | 'rayos' | 'holo' | 'hielo' | 'estrellas' | 'electricidad' | 'arcoiris'
   | 'galaxia' | 'campeon' | 'focos' | 'diamante' | 'sombra' | 'judia' | 'cristiana'
   | 'navidad' | 'halloween' | 'matrix' | 'rico' | 'rey' | 'glitch'
+  | 'lava' | 'toxico' | 'portal' | 'alas' | 'oroliquido' | 'neon'
 export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'fuego', nombre: '🔥 Fuego' },
   { id: 'aura', nombre: '🌈 Aura' },
@@ -33,6 +34,12 @@ export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'rico', nombre: '💸 Rico' },
   { id: 'rey', nombre: '👑 Rey' },
   { id: 'glitch', nombre: '👾 Glitch' },
+  { id: 'lava', nombre: '🌋 Lava' },
+  { id: 'toxico', nombre: '☢️ Tóxico' },
+  { id: 'portal', nombre: '🕳️ Agujero negro' },
+  { id: 'alas', nombre: '🪽 Alas' },
+  { id: 'oroliquido', nombre: '🥇 Oro líquido' },
+  { id: 'neon', nombre: '💡 Neón' },
 ]
 // Imágenes que necesita cada efecto nuevo (se precargan antes de empezar)
 const FICH_EXTRA: Partial<Record<Efecto, string[]>> = {
@@ -41,6 +48,7 @@ const FICH_EXTRA: Partial<Record<Efecto, string[]>> = {
   sombra: ['aura_humo', 'aura_nucleo', 'aura_chispas', 'mascara_carta', 'aura_mascara', 'brillo_carta'],
   campeon: ['brillo_carta'], diamante: ['brillo_carta', 'mascara_carta'], judia: ['brillo_carta'], cristiana: ['brillo_carta'],
   matrix: ['brillo_carta'], rico: ['brillo_carta'], rey: ['brillo_carta', 'mascara_carta'], glitch: ['mascara_carta'],
+  alas: ['brillo_carta'], oroliquido: ['brillo_carta'], neon: ['brillo_carta'],
 }
 export const COLORES_AURA = ['#3d8bff', '#b45cff', '#3ddcff', '#ff4fd8', '#ffc83d', '#4fd18b', '#ff4d4d']
 
@@ -170,6 +178,12 @@ function Extra({ efecto, color }: { efecto: Efecto; color?: string }) {
     case 'rico': return <Rico />
     case 'rey': return <Rey />
     case 'glitch': return <Glitch />
+    case 'lava': return <FuegoVivo modo="lava" />
+    case 'toxico': return <FuegoVivo modo="toxico" />
+    case 'portal': return <FuegoVivo modo="portal" />
+    case 'alas': return <Alas />
+    case 'oroliquido': return <OroLiquido />
+    case 'neon': return <Neon />
 
     default: return null
   }
