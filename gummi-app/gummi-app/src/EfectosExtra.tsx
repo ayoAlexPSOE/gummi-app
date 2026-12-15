@@ -4,7 +4,9 @@
 // Geometría común de las texturas: lienzo 600×750 con la carta en 142,154–457,595 (.efc-caja).
 import { useEffect, useRef, type CSSProperties } from 'react'
 
-const url = (f: string) => `${import.meta.env.BASE_URL}efectos/${f}.webp`
+// ?v=… obliga al móvil a bajar la versión nueva cuando cambian las imágenes (súbelo al cambiarlas)
+export const V_EFECTOS = '7'
+const url = (f: string) => `${import.meta.env.BASE_URL}efectos/${f}.webp?v=${V_EFECTOS}`
 const mascara = (f: string): CSSProperties => ({ WebkitMaskImage: `url(${url(f)})`, maskImage: `url(${url(f)})` })
 
 // Borde de la carta (todas las cartas tienen el mismo marco), en un lienzo de 420×588
@@ -78,10 +80,25 @@ function Orbita({ n, periodo, clase, estela = 4, retraso = 0.05, inclinacion = 0
 const Estrella = () => (
   <svg viewBox="0 0 24 24" className="efc-estrella"><path d="M12 1.5l3 7.2 7.8.6-6 5.1 1.9 7.6L12 17.8 5.3 22l1.9-7.6-6-5.1 7.8-.6z" /></svg>
 )
-export const Estrellas = () => <>
-  <span className="efc-orb-anillo" />
-  <Orbita n={8} periodo={9} clase="estrella" estela={5} retraso={0.06}>{() => <Estrella />}</Orbita>
-</>
+// Constelación: estrellas alrededor de la carta que se van uniendo con líneas de luz, brillan y se apagan
+const CONSTELACION: [number, number][] = [[118, 236], [86, 330], [112, 430], [80, 528], [126, 640], [222, 690], [300, 712], [380, 690],
+  [478, 648], [522, 540], [494, 440], [530, 334], [486, 228], [430, 110], [350, 84], [300, 40], [250, 84], [170, 110]]
+const RAMAS: [number, number][][] = [[[300, 40], [300, 0]], [[86, 330], [40, 300]], [[530, 334], [574, 360]], [[300, 712], [300, 742]]]
+export const Estrellas = () => {
+  const d = 'M' + CONSTELACION.map((p) => p.join(',')).join(' L') + ' Z'
+  return (
+    <svg className="efc-caja efc-const" viewBox="0 0 600 750" aria-hidden="true">
+      <path d={d} className="linea" pathLength="1000" />
+      {RAMAS.map((r, i) => <path key={i} d={'M' + r.map((p) => p.join(',')).join(' L')} className="rama" pathLength="100" style={{ animationDelay: `${0.6 + i * 0.5}s` }} />)}
+      {CONSTELACION.map(([x, y], i) => (
+        <g key={i} className="astro" style={{ animationDelay: `${(i / CONSTELACION.length) * 3.2}s`, transformOrigin: `${x}px ${y}px` }}>
+          <circle cx={x} cy={y} r="9" className="halo" />
+          <path d={`M${x} ${y - 11} C${x + 1} ${y - 2} ${x + 2} ${y - 1} ${x + 11} ${y} C${x + 2} ${y + 1} ${x + 1} ${y + 2} ${x} ${y + 11} C${x - 1} ${y + 2} ${x - 2} ${y + 1} ${x - 11} ${y} C${x - 2} ${y - 1} ${x - 1} ${y - 2} ${x} ${y - 11}Z`} className="punta" />
+        </g>
+      ))}
+    </svg>
+  )
+}
 const Balon = () => (
   <svg viewBox="0 0 40 40" className="efc-balon-svg">
     <defs><radialGradient id="efc-bal-g" cx="35%" cy="30%" r="75%"><stop offset="0" stopColor="#fff" /><stop offset=".7" stopColor="#e6e9ef" /><stop offset="1" stopColor="#9aa3b2" /></radialGradient></defs>

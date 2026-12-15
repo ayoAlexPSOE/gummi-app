@@ -3,7 +3,7 @@
 // Ningún efecto aplica filtros a la carta (así sus bordes no se ven mal recortados):
 // todo son capas por detrás o por delante.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { Holo, Hielo, Estrellas, Balones, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
+import { V_EFECTOS, Holo, Hielo, Estrellas, Balones, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
 
 export type Efecto = 'fuego' | 'aura' | 'rayos' | 'holo' | 'hielo' | 'estrellas' | 'electricidad' | 'arcoiris'
   | 'galaxia' | 'campeon' | 'focos' | 'balones' | 'diamante' | 'sombra'
@@ -32,7 +32,7 @@ const FICH_EXTRA: Partial<Record<Efecto, string[]>> = {
 }
 export const COLORES_AURA = ['#3d8bff', '#b45cff', '#3ddcff', '#ff4fd8', '#ffc83d', '#4fd18b', '#ff4d4d']
 
-const url = (f: string) => `${import.meta.env.BASE_URL}efectos/${f}.webp`
+const url = (f: string) => `${import.meta.env.BASE_URL}efectos/${f}.webp?v=${V_EFECTOS}`
 
 // Se descargan y decodifican las imágenes antes de arrancar la animación:
 // si no, la primera pasada se "disparaba" sin imagen y no se veía.

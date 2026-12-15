@@ -1306,3 +1306,15 @@ button.ql15-op { padding:8px 0; }
 .efc-titila { width:1.2cqw; height:1.2cqw; }
 /* Vista de plantilla en la zona de prueba */
 .efc-mini-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px; width:100%; margin-top:6px; }
+
+/* Estrellas → constelación: la línea se va dibujando de estrella en estrella, todo brilla y se apaga (ciclo de 6 s) */
+.efc-const { z-index:-1; overflow:visible; filter:drop-shadow(0 0 3px #9fc4ff) drop-shadow(0 0 8px #3d7bff); }
+.efc-const .linea { fill:none; stroke:#cfe0ff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1000; stroke-dashoffset:1000;
+  animation:efc-const-linea 6s ease-in-out infinite; }
+.efc-const .rama { fill:none; stroke:#cfe0ff; stroke-width:1.2; stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; animation:efc-const-rama 6s ease-in-out infinite; }
+@keyframes efc-const-linea { 0% { stroke-dashoffset:1000; opacity:1; } 55% { stroke-dashoffset:0; opacity:1; } 80% { stroke-dashoffset:0; opacity:1; } 100% { stroke-dashoffset:0; opacity:0; } }
+@keyframes efc-const-rama { 0%, 50% { stroke-dashoffset:100; opacity:1; } 65% { stroke-dashoffset:0; opacity:1; } 85% { opacity:1; } 100% { stroke-dashoffset:0; opacity:0; } }
+.efc-const .astro { opacity:0; animation:efc-const-astro 6s ease-out infinite; animation-delay:inherit; }
+.efc-const .halo { fill:#7fb0ff44; }
+.efc-const .punta { fill:#fff; }
+@keyframes efc-const-astro { 0% { opacity:0; transform:scale(.2); } 6% { opacity:1; transform:scale(1.4); } 12% { transform:scale(1); } 45% { opacity:1; transform:scale(.85); } 55% { opacity:.7; transform:scale(1.1); } 75% { opacity:1; } 92%, 100% { opacity:0; transform:scale(.6); } }
