@@ -13,7 +13,7 @@ import { medias, invalidar } from './datos'
 import { useAtras, vibra } from './movil'
 import Carta from './Carta'
 import EfectoCarta, { COLORES_AURA, type Efecto } from './EfectoCarta'
-import { pedirInclinacion } from './EfectosExtra'
+import { pedirInclinacion, V_EFECTOS } from './EfectosExtra'
 import logo from './logo.webp'
 
 type Item = { item: string; tipo: 'efecto' | 'color'; nombre: string; rareza: string; precio: number | null; temporada: string | null; orden: number }
@@ -284,6 +284,13 @@ export function Pack({ temporada }: { temporada?: string | null }) {
   const id = (n: string) => `pk-${n}-${u}`, url = (n: string) => `url(#pk-${n}-${u})`
   const nav = temporada === 'navidad'
   const hw = temporada === 'halloween'
+  // Navidad: el diseño de Alex (imagen), con el reflejo por encima
+  if (nav) return (
+    <span className="pack pack-img t-navidad">
+      <img src={`${import.meta.env.BASE_URL}efectos/sobre_navidad.webp?v=${V_EFECTOS}`} alt="" draggable={false} />
+      <i className="pack-brillo" />
+    </span>
+  )
   const fondo = nav ? ['#3d0610', '#b3121b', '#1a0306'] : hw ? ['#1a0630', '#6a2cff', '#0d0318'] : ['#05082a', '#1d2fd6', '#03051a']
   const brillo = nav ? '#ffd23f' : hw ? '#ff8a1a' : '#5fd4ff'
   return (
