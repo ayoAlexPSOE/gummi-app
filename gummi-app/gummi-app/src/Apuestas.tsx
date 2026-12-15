@@ -146,11 +146,6 @@ export default function Apuestas({ yo }: { yo: any }) {
             {efecto === 'holo' && (
               <button className="sec mini" onClick={() => pedirInclinacion()}>📱 Que se mueva al inclinar el móvil</button>
             )}
-            {efecto === 'fuego' && (
-              <div className="efc-prueba-variantes">
-                {VARIANTES_FUEGO.map(([id, n]) => <button key={id} className={'sec mini' + (varFuego === id ? ' on2' : '')} onClick={() => setVarFuego(id)}>{n}</button>)}
-              </div>
-            )}
             {efecto === 'aura' && (
               <div className="efc-prueba-colores">
                 {COLORES_AURA.map((c) => <button key={c} aria-label={'Color ' + c} className={c === colorAura ? 'on' : ''} style={{ background: c }} onClick={() => setColorAura(c)} />)}

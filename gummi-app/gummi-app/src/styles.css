@@ -1318,3 +1318,6 @@ button.ql15-op { padding:8px 0; }
 .efc-const .halo { fill:#7fb0ff44; }
 .efc-const .punta { fill:#fff; }
 @keyframes efc-const-astro { 0% { opacity:0; transform:scale(.2); } 6% { opacity:1; transform:scale(1.4); } 12% { transform:scale(1); } 45% { opacity:1; transform:scale(.85); } 55% { opacity:.7; transform:scale(1.1); } 75% { opacity:1; } 92%, 100% { opacity:0; transform:scale(.6); } }
+
+/* Fuego en directo (FuegoVivo.tsx): un lienzo por delante de la carta */
+.efc-fuego-vivo { z-index:2; }

@@ -3,6 +3,7 @@
 // Ningún efecto aplica filtros a la carta (así sus bordes no se ven mal recortados):
 // todo son capas por detrás o por delante.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import FuegoVivo from './FuegoVivo'
 import { V_EFECTOS, Holo, Hielo, Estrellas, Balones, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
 
 export type Efecto = 'fuego' | 'aura' | 'rayos' | 'holo' | 'hielo' | 'estrellas' | 'electricidad' | 'arcoiris'
@@ -162,7 +163,12 @@ export default function EfectoCarta({ efecto, color, fuego = 'llamaradas', child
     <div className={'efc' + (efecto ? ' efc-' + efecto : '')} style={{ ['--aura' as any]: color || COLORES_AURA[0] }}>
       <div className="efc-in">
         {children}
-        {efecto === 'fuego' && <Fuego variante={fuego} />}
+        {efecto === 'fuego' && <>
+          <FuegoVivo />
+          {[[14, 0, 2.6, 3], [36, 1.2, 3, 2], [58, .6, 2.8, 3], [82, 1.8, 3.2, 2]].map(([x, r, d, t], i) => (
+            <span key={'b' + i} className="efc-brasa" style={{ left: x + '%', width: t, height: t, animationDelay: `-${r}s`, animationDuration: d + 's' }} />
+          ))}
+        </>}
         {efecto === 'aura' && <Aura />}
         {efecto === 'rayos' && <Rayos />}
         {efecto && !['fuego', 'aura', 'rayos'].includes(efecto) && <Extra key={efecto} efecto={efecto} />}
