@@ -358,15 +358,6 @@ const yEnv = (x: number) => { let m = Infinity; for (let dx = -34; dx <= 34; dx 
 // Goterones de nieve que caen por la cara de la carta: [x centro, ancho, largo]
 const GOTERONES: [number, number, number][] = [[34, 16, 22], [70, 22, 44], [112, 14, 18], [150, 26, 58], [196, 16, 26],
   [238, 20, 40], [282, 14, 16], [318, 24, 50], [360, 16, 28], [392, 12, 14]]
-const caida = (x: number) => {
-  let m = 0
-  for (const [c, w, l] of GOTERONES) {
-    const u = Math.abs(x - c) / w
-    if (u < 1) m = Math.max(m, l * Math.sqrt(1 - u * u) ** 0.8)                 // punta redondeada
-    else if (u < 1.6) m = Math.max(m, 3 * (1 - (u - 1) / 0.6) ** 2)            // hombro suave donde nace la gota
-  }
-  return m
-}
 const yBase = (x: number) => Math.max(yBorde(x), yEnv(x))
 const NIEVE_ARRIBA = (() => {
   const xs: number[] = []
@@ -381,11 +372,14 @@ const NIEVE_ARRIBA = (() => {
   })
   const xb: number[] = []
   for (let x = 414; x >= 6; x -= 2) xb.push(x)
-  const abajo = xb.map((x) => [x, yBase(x) + 9 * Math.sin(Math.PI * (x - 6) / 408) ** 0.4 + caida(x)] as [number, number])
+  const abajo = xb.map((x) => [x, yBase(x) + 9 * Math.sin(Math.PI * (x - 6) / 408) ** 0.4] as [number, number])
   return suave(arriba) + ' L' + suave(abajo).slice(1) + ' Z'
 })()
-// Brillo en la punta de cada goterón y sombra azulada por dentro
-const BRILLOS_GOTA = GOTERONES.map(([c, w, l]) => [c - w * 0.25, yBase(c) + 9 + l - Math.min(9, w * 0.45), Math.max(2, w * 0.16)])
+// Cada goterón es una gota con forma de lágrima alargada; el filtro "gooey" los funde suavemente con la capa
+const GOTAS = GOTERONES.map(([c, w, l]) => {
+  const r = w * 0.55, y0 = yBase(c) + 4, y1 = y0 + 4 + l * 0.8 - r
+  return { d: `M${c - r * 0.8},${y0} C${c - r * 0.8},${y1 - r} ${c - r},${y1 - r * 0.4} ${c - r},${y1} A${r},${r} 0 0 0 ${c + r},${y1} C${c + r},${y1 - r * 0.4} ${c + r * 0.8},${y1 - r} ${c + r * 0.8},${y0} Z`, bx: c - r * 0.35, by: y1 + r * 0.15, br: Math.max(1.6, r * 0.3) }
+})
 const Acebo = () => (
   <svg viewBox="0 0 80 60" className="efc-acebo" aria-hidden="true">
     {[[-28, '#1e7a3a'], [18, '#239044'], [-4, '#1a6b33']].map(([r, c], i) => (
@@ -410,11 +404,26 @@ export function Navidad() {
       ))}
     </svg>
     <svg className="efc-borde efc-nieve-arriba" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="efc-nieve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#f2f7ff" /><stop offset="1" stopColor="#c9ddf7" /></linearGradient>
-        <linearGradient id="efc-nieve-sombra" x1="0" y1="0" x2="0" y2="588" gradientUnits="userSpaceOnUse"><stop offset=".06" stopColor="#9fc0ea" stopOpacity="0" /><stop offset=".12" stopColor="#9fc0ea" stopOpacity=".45" /><stop offset=".18" stopColor="#7fa6dc" stopOpacity=".6" /></linearGradient></defs>
-      <path d={NIEVE_ARRIBA} fill="url(#efc-nieve-g)" />
-      <path d={NIEVE_ARRIBA} fill="url(#efc-nieve-sombra)" />
-      {BRILLOS_GOTA.map(([x, y, r], i) => <ellipse key={i} cx={x} cy={y} rx={r} ry={r * 1.6} fill="#fff" opacity=".85" />)}
+      <defs>
+        <linearGradient id="efc-nieve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".7" stopColor="#f4f8ff" /><stop offset="1" stopColor="#dfeafa" /></linearGradient>
+        <filter id="efc-nieve-goo" x="-5%" y="-20%" width="110%" height="140%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="b" />
+          <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+          <feGaussianBlur in="goo" stdDeviation=".7" result="suave" />
+          <feOffset in="suave" dy="-4" result="arr" />
+          <feComposite in="suave" in2="arr" operator="out" result="borde" />
+          <feGaussianBlur in="borde" stdDeviation="1.6" result="bordeb" />
+          <feFlood floodColor="#9dbbe6" floodOpacity=".8" />
+          <feComposite in2="bordeb" operator="in" result="sombra" />
+          <feComposite in="sombra" in2="suave" operator="in" result="sombra2" />
+          <feMerge><feMergeNode in="suave" /><feMergeNode in="sombra2" /></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#efc-nieve-goo)" fill="#f7faff">
+        <path d={NIEVE_ARRIBA} />
+        {GOTAS.map((g, i) => <path key={i} d={g.d} />)}
+      </g>
+      {GOTAS.map((g, i) => <ellipse key={i} cx={g.bx} cy={g.by} rx={g.br} ry={g.br * 1.5} fill="#fff" opacity=".9" />)}
     </svg>
     <svg className="efc-gorro" viewBox="0 0 124 70" aria-hidden="true">
       <g stroke="#141414" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
