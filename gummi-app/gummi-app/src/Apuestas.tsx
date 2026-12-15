@@ -12,7 +12,7 @@ import Avatar from './Avatar'
 import QuinielaLiga from './QuinielaLiga'
 import Leyenda from './Leyenda'
 import Carta from './Carta'
-import { pedirInclinacion, BANDERAS } from './EfectosExtra'
+import { pedirInclinacion } from './EfectosExtra'
 import EfectoCarta, { EFECTOS, COLORES_AURA, VARIANTES_FUEGO, type Efecto, type VarianteFuego } from './EfectoCarta'
 import { medias } from './datos'
 
@@ -42,7 +42,6 @@ export default function Apuestas({ yo }: { yo: any }) {
   const [colorAura, setColorAura] = useState(COLORES_AURA[0])
   const [varFuego, setVarFuego] = useState<VarianteFuego>('llamaradas')
   const [verPlantilla, setVerPlantilla] = useState(false)
-  const [bandera, setBandera] = useState('es')
   const [miMedia, setMiMedia] = useState<number | null>(null)
   useEffect(() => { medias().then((m: any) => setMiMedia((m?.data || m || {})[yo.id] ?? null)).catch(() => {}) }, [yo.id])
 
@@ -130,13 +129,13 @@ export default function Apuestas({ yo }: { yo: any }) {
           <h2>🧪 Efectos de carta (prueba)</h2>
           <div className="card efc-prueba">
             <div className="efc-prueba-carta">
-              <EfectoCarta efecto={efecto} color={efecto === 'bandera' ? bandera : colorAura} fuego={varFuego}><Carta p={yo} nota={miMedia} skin={yo.carta} /></EfectoCarta>
+              <EfectoCarta efecto={efecto} color={colorAura} fuego={varFuego}><Carta p={yo} nota={miMedia} skin={yo.carta} /></EfectoCarta>
             </div>
             <button className="sec mini" onClick={() => setVerPlantilla(!verPlantilla)}>{verPlantilla ? 'Ocultar plantilla' : '👀 Ver cómo queda en la plantilla'}</button>
             {verPlantilla && (
               <div className="efc-mini-grid">
                 {['trofeo', 'oro', 'rayo', 'mvp', 'cristal', 'bronce'].map((sk, i) => (
-                  <EfectoCarta key={sk} efecto={i % 2 === 0 ? efecto : null} color={efecto === 'bandera' ? bandera : colorAura} fuego={varFuego}><Carta p={yo} nota={miMedia} skin={sk} /></EfectoCarta>
+                  <EfectoCarta key={sk} efecto={i % 2 === 0 ? efecto : null} color={colorAura} fuego={varFuego}><Carta p={yo} nota={miMedia} skin={sk} /></EfectoCarta>
                 ))}
               </div>
             )}
@@ -147,14 +146,9 @@ export default function Apuestas({ yo }: { yo: any }) {
             {efecto === 'holo' && (
               <button className="sec mini" onClick={() => pedirInclinacion()}>📱 Que se mueva al inclinar el móvil</button>
             )}
-            {(efecto === 'aura' || efecto === 'bengalas') && (
+            {efecto === 'aura' && (
               <div className="efc-prueba-colores">
                 {COLORES_AURA.map((c) => <button key={c} aria-label={'Color ' + c} className={c === colorAura ? 'on' : ''} style={{ background: c }} onClick={() => setColorAura(c)} />)}
-              </div>
-            )}
-            {efecto === 'bandera' && (
-              <div className="efc-prueba-variantes" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
-                {BANDERAS.map((b) => <button key={b.id} className={'sec mini' + (bandera === b.id ? ' on2' : '')} onClick={() => setBandera(b.id)}>{b.nombre}</button>)}
               </div>
             )}
             <div className="mut" style={{ fontSize: 12, textAlign: 'center' }}>Solo lo ves tú. Así se vería tu carta con cada efecto.</div>

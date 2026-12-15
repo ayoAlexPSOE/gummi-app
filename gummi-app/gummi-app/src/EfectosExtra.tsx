@@ -384,7 +384,31 @@ export function Rico() {
   </>
 }
 
-/* ---------- Rey: corona flotando, capa roja detrás y brillos dorados ---------- */
+/* ---------- Rey: corona real flotando, capa roja detrás y brillos dorados ---------- */
+// Corona real heráldica dibujada aquí (aro con piedras, arcos con perlas, gorro rojo y cruz)
+const Corona = () => (
+  <svg viewBox="0 0 120 100" className="efc-corona-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="efc-cor-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff1a8" /><stop offset=".5" stopColor="#f2b705" /><stop offset="1" stopColor="#b77a06" /></linearGradient>
+      <linearGradient id="efc-cor-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff4d5e" /><stop offset="1" stopColor="#a80f22" /></linearGradient>
+    </defs>
+    <path d="M22 70 C18 40 40 26 60 26 C80 26 102 40 98 70 Z" fill="url(#efc-cor-r)" />
+    <g fill="none" stroke="url(#efc-cor-o)" strokeWidth="5" strokeLinecap="round">
+      <path d="M20 72 C14 44 34 28 60 26 C86 28 106 44 100 72" />
+      <path d="M40 72 C36 48 46 32 60 26 C74 32 84 48 80 72" />
+      <path d="M60 26 V72" />
+    </g>
+    {[[17, 62], [17, 48], [24, 36], [36, 29], [48, 26], [72, 26], [84, 29], [96, 36], [103, 48], [103, 62], [39, 60], [38, 46], [45, 35], [81, 60], [82, 46], [75, 35], [60, 38], [60, 52], [60, 64]].map(([x, y], i) => (
+      <circle key={i} cx={x} cy={y} r="3.4" fill="#fffaf0" stroke="#c99a2e" strokeWidth=".8" />
+    ))}
+    <path d="M60 4 V22 M53 11 H67" stroke="url(#efc-cor-o)" strokeWidth="5" strokeLinecap="round" />
+    <circle cx="60" cy="24" r="4.5" fill="url(#efc-cor-o)" />
+    <rect x="14" y="70" width="92" height="17" rx="4" fill="url(#efc-cor-o)" stroke="#8a5a0e" strokeWidth="1" />
+    <path d="M34 78.5 l6 -5 6 5 -6 5z M74 78.5 l6 -5 6 5 -6 5z" fill="#1f4fbf" />
+    <path d="M54 78.5 l6 -6 6 6 -6 6z" fill="#d62839" />
+    {[24, 50, 70, 96].map((x) => <circle key={x} cx={x} cy="78.5" r="2.8" fill="#fffaf0" />)}
+  </svg>
+)
 export function Rey() {
   return <>
     <svg className="efc-capa" viewBox="0 0 200 240" preserveAspectRatio="none" aria-hidden="true">
@@ -393,7 +417,7 @@ export function Rey() {
       <path d="M0 240 C30 225 50 238 70 228 C90 240 110 240 130 228 C150 238 170 225 200 240" fill="none" stroke="#f2c14e" strokeWidth="6" />
       <path d="M40 0 C25 70 10 150 0 240 M160 0 C175 70 190 150 200 240" fill="none" stroke="#f2c14e" strokeWidth="4" />
     </svg>
-    <span className="efc-corona">👑</span>
+    <span className="efc-corona"><Corona /></span>
     <Diamante />
   </>
 }
@@ -403,53 +427,5 @@ export function Glitch() {
   return <>
     <span className="efc-scan" style={mascara('mascara_carta')} />
     <span className="efc-corte uno" /><span className="efc-corte dos" />
-  </>
-}
-
-/* ---------- Bengalas: humo de color saliendo de las esquinas de abajo, con chispas ---------- */
-export function Bengalas() {
-  return <>
-    {[0, 1].map((l) => (
-      <span key={l} className={'efc-bengala' + (l ? ' der' : '')}>
-        <i className="palo" /><i className="fogonazo" />
-        {Array.from({ length: 8 }, (_, k) => <i key={k} className="chispa" style={{ rotate: `${-70 + k * 18}deg`, animationDelay: `-${(az(k + l * 8, 101) * 0.9).toFixed(2)}s` }} />)}
-      </span>
-    ))}
-  </>
-}
-
-/* ---------- Bandera a elegir ---------- */
-export const BANDERAS: { id: string; nombre: string }[] = [
-  { id: 'es', nombre: '🇪🇸 España' }, { id: 'and', nombre: 'Andalucía' }, { id: 'ar', nombre: '🇦🇷 Argentina' },
-  { id: 'co', nombre: '🇨🇴 Colombia' }, { id: 'ma', nombre: '🇲🇦 Marruecos' }, { id: 'it', nombre: '🇮🇹 Italia' }, { id: 'fr', nombre: '🇫🇷 Francia' },
-]
-function DibujoBandera({ b }: { b: string }) {
-  const H = (cs: string[]) => cs.map((c, i) => <rect key={i} y={(160 / cs.length) * i} width="220" height={160 / cs.length + .5} fill={c} />)
-  const V = (cs: string[]) => cs.map((c, i) => <rect key={i} x={(220 / cs.length) * i} width={220 / cs.length + .5} height="160" fill={c} />)
-  return (
-    <svg viewBox="0 0 220 160" className="efc-bandera-svg" aria-hidden="true">
-      {b === 'es' && <><rect width="220" height="160" fill="#c60b1e" /><rect y="40" width="220" height="80" fill="#ffc400" /></>}
-      {b === 'and' && H(['#007a3d', '#ffffff', '#007a3d'])}
-      {b === 'ar' && <>{H(['#74acdf', '#ffffff', '#74acdf'])}<circle cx="110" cy="80" r="13" fill="#f6b40e" stroke="#85340a" strokeWidth="1.5" /></>}
-      {b === 'co' && <><rect width="220" height="80" fill="#fcd116" /><rect y="80" width="220" height="40" fill="#003893" /><rect y="120" width="220" height="40" fill="#ce1126" /></>}
-      {b === 'ma' && <><rect width="220" height="160" fill="#c1272d" /><path d="M110 50 L127.6 104.3 L81.5 70.7 H138.5 L92.4 104.3 Z" fill="none" stroke="#006233" strokeWidth="6" /></>}
-      {b === 'it' && V(['#009246', '#ffffff', '#ce2b37'])}
-      {b === 'fr' && V(['#0055a4', '#ffffff', '#ef4135'])}
-      <rect width="220" height="160" fill="url(#efc-ondas2)" />
-      <defs>
-        <linearGradient id="efc-ondas2" x1="0" x2="1">
-          <stop offset="0" stopColor="#000" stopOpacity=".18" /><stop offset=".25" stopColor="#fff" stopOpacity=".15" />
-          <stop offset=".5" stopColor="#000" stopOpacity=".16" /><stop offset=".75" stopColor="#fff" stopOpacity=".14" /><stop offset="1" stopColor="#000" stopOpacity=".18" />
-          <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="2.2s" repeatCount="indefinite" />
-        </linearGradient>
-      </defs>
-    </svg>
-  )
-}
-const COLOR_BANDERA: Record<string, string> = { es: '#ffc400', and: '#2fbf71', ar: '#74acdf', co: '#fcd116', ma: '#e0383e', it: '#3fbf6f', fr: '#4f8bff' }
-export function Bandera({ b }: { b: string }) {
-  return <>
-    <span className="efc-caja efc-halo" style={{ ...mascara('brillo_carta'), background: COLOR_BANDERA[b] || '#fff', opacity: .75 }} />
-    <span className="efc-banderin grande"><span className="efc-mastil" /><DibujoBandera b={b} /></span>
   </>
 }

@@ -4,11 +4,11 @@
 // todo son capas por detrás o por delante.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import FuegoVivo from './FuegoVivo'
-import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Matrix, Rico, Rey, Glitch, Bengalas, Bandera, Holo, Hielo, Estrellas, Balones, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
+import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Matrix, Rico, Rey, Glitch, Holo, Hielo, Estrellas, Balones, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
 
 export type Efecto = 'fuego' | 'aura' | 'rayos' | 'holo' | 'hielo' | 'estrellas' | 'electricidad' | 'arcoiris'
   | 'galaxia' | 'campeon' | 'focos' | 'balones' | 'diamante' | 'sombra' | 'judia' | 'cristiana'
-  | 'navidad' | 'bengalas' | 'matrix' | 'rico' | 'rey' | 'glitch' | 'bandera'
+  | 'navidad' | 'matrix' | 'rico' | 'rey' | 'glitch'
 export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'fuego', nombre: '🔥 Fuego' },
   { id: 'aura', nombre: '🌈 Aura' },
@@ -27,12 +27,10 @@ export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'judia', nombre: '✡️ Gudio' },
   { id: 'cristiana', nombre: '✝️ Gesuscristo' },
   { id: 'navidad', nombre: '🎄 Navidad' },
-  { id: 'bengalas', nombre: '🧨 Bengalas' },
   { id: 'matrix', nombre: '💚 Matrix' },
   { id: 'rico', nombre: '💸 Rico' },
   { id: 'rey', nombre: '👑 Rey' },
   { id: 'glitch', nombre: '👾 Glitch' },
-  { id: 'bandera', nombre: '🏳️ Bandera' },
 ]
 // Imágenes que necesita cada efecto nuevo (se precargan antes de empezar)
 const FICH_EXTRA: Partial<Record<Efecto, string[]>> = {
@@ -40,8 +38,7 @@ const FICH_EXTRA: Partial<Record<Efecto, string[]>> = {
   electricidad: ['chispa1', 'chispa2', 'chispa3', 'chispa4', 'chispa5'],
   sombra: ['aura_humo', 'aura_nucleo', 'aura_chispas', 'mascara_carta', 'aura_mascara', 'brillo_carta'],
   campeon: ['brillo_carta'], diamante: ['brillo_carta', 'mascara_carta'], judia: ['brillo_carta'], cristiana: ['brillo_carta'],
-  matrix: ['brillo_carta'], rico: ['brillo_carta'], rey: ['brillo_carta', 'mascara_carta'], glitch: ['mascara_carta'], bandera: ['brillo_carta'],
-  bengalas: ['aura_humo', 'aura_nucleo', 'aura_chispas', 'aura_mascara', 'brillo_carta'],
+  matrix: ['brillo_carta'], rico: ['brillo_carta'], rey: ['brillo_carta', 'mascara_carta'], glitch: ['mascara_carta'],
 }
 export const COLORES_AURA = ['#3d8bff', '#b45cff', '#3ddcff', '#ff4fd8', '#ffc83d', '#4fd18b', '#ff4d4d']
 
@@ -167,12 +164,11 @@ function Extra({ efecto, color }: { efecto: Efecto; color?: string }) {
     case 'judia': return <FeJudia />
     case 'cristiana': return <FeCristiana />
     case 'navidad': return <Navidad />
-    case 'bengalas': return <><Aura /><Bengalas /></>
     case 'matrix': return <Matrix />
     case 'rico': return <Rico />
     case 'rey': return <Rey />
     case 'glitch': return <Glitch />
-    case 'bandera': return <Bandera b={color && !color.startsWith('#') ? color : 'es'} />
+
     default: return null
   }
 }

@@ -1379,11 +1379,11 @@ button.ql15-op { padding:8px 0; }
 
 /* ---------- Matrix ---------- */
 .efc-halo-matrix { background:#00ff66; opacity:.55; animation:efc-au-late 2s ease-in-out infinite alternate; }
-.efc-codigo { position:absolute; z-index:-1; top:-40%; width:6cqw; font:700 5.4cqw/1 ui-monospace,Menlo,monospace; color:#5dff8f; text-shadow:0 0 1.5cqw #00ff66;
+.efc-codigo { position:absolute; z-index:-1; top:-8%; width:6cqw; font:700 5.4cqw/1 ui-monospace,Menlo,monospace; color:#5dff8f; text-shadow:0 0 1.5cqw #00ff66;
   writing-mode:vertical-rl; text-orientation:upright; letter-spacing:-.6cqw; pointer-events:none; white-space:nowrap;
   -webkit-mask-image:linear-gradient(to bottom, transparent, #000 30%, #000 75%, transparent); mask-image:linear-gradient(to bottom, transparent, #000 30%, #000 75%, transparent);
   animation:efc-codigo 3s linear infinite; }
-@keyframes efc-codigo { from { transform:translateY(-35%); } to { transform:translateY(55%); } }
+@keyframes efc-codigo { from { transform:translateY(-30%); } to { transform:translateY(40%); } }
 
 /* ---------- Rico ---------- */
 .efc-dinero { position:absolute; z-index:3; top:-16%; width:9cqw; pointer-events:none; opacity:0; animation:efc-dinero 4.5s linear infinite; }
@@ -1396,38 +1396,28 @@ button.ql15-op { padding:8px 0; }
 /* ---------- Rey ---------- */
 .efc-capa { position:absolute; z-index:-1; left:-16%; top:6%; width:132%; height:104%; pointer-events:none; filter:drop-shadow(0 2cqw 3cqw #0008); transform-origin:50% 0; animation:efc-capa 3.4s ease-in-out infinite alternate; }
 @keyframes efc-capa { from { transform:skewX(-1.5deg) scaleY(.99); } to { transform:skewX(1.5deg) scaleY(1.01); } }
-.efc-corona { position:absolute; z-index:3; left:50%; top:-21%; font-size:22cqw; line-height:1; translate:-50% 0; pointer-events:none; filter:drop-shadow(0 0 2.5cqw #ffd34d); animation:efc-corona 2.6s ease-in-out infinite alternate; }
+.efc-corona { position:absolute; z-index:3; left:50%; top:-27%; width:50%; line-height:0; translate:-50% 0; pointer-events:none; filter:drop-shadow(0 0 2.5cqw #ffd34d); animation:efc-corona 2.6s ease-in-out infinite alternate; }
 @keyframes efc-corona { from { transform:translateY(0) rotate(-4deg); } to { transform:translateY(-3cqw) rotate(4deg); } }
 
 /* ---------- Glitch: la carta se rompe cada pocos segundos ---------- */
-.efc-glitch .efc-in > .carta { animation:efc-glitch 3.2s steps(1, end) infinite; }
+.efc-glitch .efc-in > .carta { animation:efc-glitch 2.4s steps(1, end) infinite; }
 @keyframes efc-glitch {
   0%, 84%, 100% { transform:none; filter:none; }
-  85% { transform:translate(-2cqw, 0) skewX(-6deg); filter:drop-shadow(-1.5cqw 0 #ff004c) drop-shadow(1.5cqw 0 #00e5ff); }
+  40% { transform:translate(1cqw, 0); filter:drop-shadow(-1cqw 0 #ff004c) drop-shadow(1cqw 0 #00e5ff); }
+  42% { transform:none; filter:none; }
+  85% { transform:translate(-2.6cqw, 0) skewX(-7deg); filter:drop-shadow(-2cqw 0 #ff004c) drop-shadow(2cqw 0 #00e5ff); }
   87% { transform:translate(2.5cqw, -1cqw); filter:drop-shadow(1.5cqw 0 #ff004c) drop-shadow(-1.5cqw 0 #00e5ff) hue-rotate(60deg); }
   89% { transform:translate(-1cqw, 1cqw) skewX(4deg); filter:drop-shadow(-1cqw 0 #ff004c) drop-shadow(1cqw 0 #00e5ff); }
   91% { transform:none; filter:none; }
   93% { transform:translate(1.5cqw, 0); filter:drop-shadow(-1cqw 0 #ff004c) drop-shadow(1cqw 0 #00e5ff) invert(.15); }
   95% { transform:none; filter:none; } }
 .efc-scan { position:absolute; inset:0; z-index:2; pointer-events:none; -webkit-mask-size:100% 100%; mask-size:100% 100%; opacity:.35;
-  background:repeating-linear-gradient(0deg, #00000055 0 2px, transparent 2px 4px); animation:efc-scan-op 3.2s steps(1, end) infinite; }
+  background:repeating-linear-gradient(0deg, #00000055 0 2px, transparent 2px 4px); animation:efc-scan-op 2.4s steps(1, end) infinite; }
 @keyframes efc-scan-op { 0%, 84%, 96%, 100% { opacity:.08; } 85%, 92% { opacity:.5; } }
 .efc-corte { position:absolute; left:-6%; right:-6%; height:5%; z-index:3; pointer-events:none; opacity:0; background:linear-gradient(90deg, #ff004c99, #00e5ff99); mix-blend-mode:screen;
-  animation:efc-corte 3.2s steps(1, end) infinite; }
+  animation:efc-corte 2.4s steps(1, end) infinite; }
 .efc-corte.uno { top:30%; } .efc-corte.dos { top:64%; height:3%; animation-delay:-.1s; }
 @keyframes efc-corte { 0%, 84%, 100% { opacity:0; transform:none; } 86% { opacity:1; transform:translateX(-4cqw); } 88% { opacity:0; } 90% { opacity:1; transform:translateX(5cqw); } 92% { opacity:0; } }
 
-/* ---------- Bengalas: el humo es el aura (color a elegir); aquí, los palos con su fogonazo y chispas ---------- */
-.efc-bengalas .efc-au-capa.humo { opacity:1; }
-.efc-bengala { position:absolute; z-index:3; left:-6%; bottom:-6%; width:0; height:0; pointer-events:none; rotate:-24deg; }
-.efc-bengala.der { left:auto; right:-6%; rotate:24deg; }
-.efc-bengala .palo { position:absolute; left:-1cqw; top:0; width:2cqw; height:14cqw; border-radius:1cqw; background:linear-gradient(90deg,#7a1010,#d23b2b,#7a1010); }
-.efc-bengala .fogonazo { position:absolute; left:-5cqw; top:-6cqw; width:10cqw; height:10cqw; border-radius:50%; background:radial-gradient(#fff, #fff4c2 30%, var(--aura) 60%, transparent 72%);
-  animation:efc-fogonazo .12s steps(2) infinite; }
-@keyframes efc-fogonazo { 50% { transform:scale(.85); opacity:.85; } }
-.efc-bengala .chispa { position:absolute; left:0; top:-1cqw; width:.8cqw; height:.8cqw; border-radius:50%; background:#fff4c2; box-shadow:0 0 1.2cqw #ffd34d; transform-origin:0 0;
-  animation:efc-chispa-b .9s ease-out infinite; }
-@keyframes efc-chispa-b { from { transform:translateY(0); opacity:1; } to { transform:translateY(-16cqw); opacity:0; } }
 
-/* ---------- Bandera grande ---------- */
-.efc-banderin.grande { width:52%; right:-26%; top:-14%; }
+.efc-corona-svg { display:block; width:100%; height:auto; overflow:visible; }
