@@ -1456,3 +1456,11 @@ button.ql15-op { padding:8px 0; }
 .efc-hl-aura { background:conic-gradient(from 0deg, #ff3d9a, #ffd23f, #3dff9a, #3ddcff, #9b5cff, #ff3d9a); opacity:.8; animation:efc-hl-gira 4s linear infinite; }
 @keyframes efc-hl-gira { to { filter:hue-rotate(360deg); } }
 .efc-hl-borde { z-index:3; filter:drop-shadow(0 0 1cqw #fff8); animation:efc-hl-gira 3s linear infinite; mix-blend-mode:screen; }
+
+/* ---------- Balones (Golazo): red detrás, disparo y ¡GOL! delante (las animaciones van en el SVG) ---------- */
+.efc-golazo-red { z-index:-1; overflow:visible; pointer-events:none; }
+.efc-golazo { z-index:3; overflow:visible; pointer-events:none; }
+.efc-golazo .efc-balon-svg { width:52px; height:52px; translate:none; animation:none; }
+.efc-gol-gira { animation:efc-gira .45s linear infinite; transform-box:fill-box; transform-origin:center; }
+.efc-gol-txt { font:900 52px/1 system-ui, sans-serif; font-style:italic; fill:#fff; stroke:#0b2a6b; stroke-width:5px; paint-order:stroke; text-anchor:middle;
+  filter:drop-shadow(0 0 10px #7fd0ff); transform-box:fill-box; transform-origin:center; }
