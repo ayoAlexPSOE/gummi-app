@@ -12,6 +12,7 @@ import Avatar from './Avatar'
 import QuinielaLiga from './QuinielaLiga'
 import Leyenda from './Leyenda'
 import Carta from './Carta'
+import { pedirInclinacion } from './EfectosExtra'
 import EfectoCarta, { EFECTOS, COLORES_AURA, VARIANTES_FUEGO, type Efecto, type VarianteFuego } from './EfectoCarta'
 import { medias } from './datos'
 
@@ -133,6 +134,9 @@ export default function Apuestas({ yo }: { yo: any }) {
               <button className={'sec' + (!efecto ? ' on2' : '')} onClick={() => setEfecto(null)}>Sin</button>
               {EFECTOS.map((e) => <button key={e.id} className={'sec' + (efecto === e.id ? ' on2' : '')} onClick={() => setEfecto(e.id)}>{e.nombre}</button>)}
             </div>
+            {efecto === 'holo' && (
+              <button className="sec mini" onClick={() => pedirInclinacion()}>📱 Que se mueva al inclinar el móvil</button>
+            )}
             {efecto === 'fuego' && (
               <div className="efc-prueba-variantes">
                 {VARIANTES_FUEGO.map(([id, n]) => <button key={id} className={'sec mini' + (varFuego === id ? ' on2' : '')} onClick={() => setVarFuego(id)}>{n}</button>)}

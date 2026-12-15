@@ -1124,12 +1124,97 @@ button.ql15-op { padding:8px 0; }
 @keyframes efc-au-sube { from { transform:translateY(0); } to { transform:translateY(-50%); } }
 @keyframes efc-au-sube-m { from { transform:scaleX(-1) translateY(0); } to { transform:scaleX(-1) translateY(-50%); } }
 
+/* ---------- Efectos nuevos (EfectosExtra.tsx) ---------- */
+.efc-caja { position:absolute; pointer-events:none; left:-45.24%; top:-35.03%; width:190.48%; height:170.07%; }
+.efc-borde { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:2; }
+
+/* Holográfico: reflejo arcoíris que se funde con la carta (color-dodge) y una franja de brillo */
+.efc-holo-capa, .efc-holo-brillo { position:absolute; inset:0; z-index:2; pointer-events:none; -webkit-mask-size:100% 100%; mask-size:100% 100%; }
+.efc-holo-capa { mix-blend-mode:color-dodge; opacity:.6;
+  background:linear-gradient(115deg, transparent 20%, #ff2f9a66 32%, #ffd84a66 40%, #3dff9a66 48%, #3ddcff77 56%, #8a5cff66 64%, transparent 78%);
+  background-size:300% 300%; animation:efc-holo 5s ease-in-out infinite alternate; }
+.efc-holo-capa.inclinado { animation:none; background-position:var(--hx, 50%) var(--hy, 50%); transition:background-position .15s linear; }
+@keyframes efc-holo { from { background-position:0% 0%; } to { background-position:100% 100%; } }
+.efc-holo-brillo { mix-blend-mode:overlay; background:linear-gradient(105deg, transparent 40%, #ffffffaa 48%, transparent 56%); background-size:250% 100%; animation:efc-holo-b 3.2s ease-in-out infinite; }
+@keyframes efc-holo-b { 0% { background-position:120% 0; } 60%, 100% { background-position:-20% 0; } }
+
+/* Hielo */
+.efc-hielo-niebla { z-index:-1; animation:efc-niebla 6s ease-in-out infinite alternate; }
+@keyframes efc-niebla { from { opacity:.55; transform:translate(-2%, 1%) scale(1); } to { opacity:1; transform:translate(2%, -2%) scale(1.04); } }
+.efc-hielo-capa { z-index:2; animation:efc-escarcha 3s ease-in-out infinite alternate; }
+@keyframes efc-escarcha { from { opacity:.8; } to { opacity:1; filter:brightness(1.25); } }
+.efc-copo { position:absolute; z-index:3; top:-22%; color:#e8f4ff; text-shadow:0 0 6px #9fd8ff; pointer-events:none; opacity:0; animation:efc-copo 6s linear infinite; }
+@keyframes efc-copo { 0% { top:-22%; opacity:0; transform:translateX(0) rotate(0); } 10% { opacity:.95; } 50% { transform:translateX(10px) rotate(160deg); } 90% { opacity:.8; } 100% { top:118%; opacity:0; transform:translateX(-6px) rotate(320deg); } }
+
+/* Órbita (estrellas y balones): x e y por separado → elipse; por detrás en la mitad de arriba */
+.efc-orb { position:absolute; inset:0; pointer-events:none;
+  animation-name:efc-orb-x, efc-orb-z; animation-timing-function:ease-in-out, step-end; animation-iteration-count:infinite; animation-direction:alternate, normal; }
+.efc-orb-y { position:absolute; inset:0; animation:efc-orb-y 3s ease-in-out infinite alternate; }
+.efc-orb-y > * { left:50%; top:50%; }
+@keyframes efc-orb-x { from { transform:translateX(-66%); } to { transform:translateX(66%); } }
+@keyframes efc-orb-y { from { transform:translateY(-60%); } to { transform:translateY(60%); } }
+@keyframes efc-orb-z { 0% { z-index:3; } 50% { z-index:-1; } 100% { z-index:-1; } }
+.efc-estrella { position:absolute; width:20px; height:20px; margin:-10px 0 0 -10px; fill:#f4f7ff; filter:drop-shadow(0 0 4px #9fc4ff) drop-shadow(0 0 10px #3d7bff); animation:efc-gira 4s linear infinite; }
+.efc-balon { position:absolute; font-size:20px; line-height:1; margin:-10px 0 0 -10px; filter:drop-shadow(0 2px 4px #0008); animation:efc-gira 1.6s linear infinite; }
+@keyframes efc-gira { to { transform:rotate(360deg); } }
+
+/* Electricidad: tres trazos que corren por el borde a distinta velocidad */
+.efc-elec path { fill:none; vector-effect:non-scaling-stroke; stroke-linecap:round; }
+.efc-elec { filter:drop-shadow(0 0 3px #bff3ff) drop-shadow(0 0 7px #3db8ff) drop-shadow(0 0 16px #2a7dff); }
+.efc-elec .e1 { stroke:#f2fdff; stroke-width:3; stroke-dasharray:60 190; animation:efc-corre 1.4s linear infinite; }
+.efc-elec .e2 { stroke:#9feaff; stroke-width:2.2; stroke-dasharray:18 140 8 90; animation:efc-corre 2.1s linear infinite reverse; }
+.efc-elec .e3 { stroke:#ffffff; stroke-width:1.2; stroke-dasharray:6 60; animation:efc-corre .9s linear infinite, efc-parpadeo .25s steps(2) infinite; }
+@keyframes efc-corre { to { stroke-dashoffset:-1000; } }
+@keyframes efc-parpadeo { 50% { opacity:.3; } }
+
+/* Arcoíris */
+.efc-arco path { vector-effect:non-scaling-stroke; }
+
+/* Galaxia */
+.efc-galaxia-capa { z-index:-1; animation:efc-galaxia 70s linear infinite; }
+@keyframes efc-galaxia { to { transform:rotate(360deg); } }
+.efc-fugaz { position:absolute; z-index:-1; left:-20%; top:-12%; width:60px; height:2px; border-radius:2px; pointer-events:none;
+  background:linear-gradient(90deg, transparent, #fff); transform:rotate(28deg); opacity:0; animation:efc-fugaz 6s ease-in infinite; }
+.efc-fugaz.dos { left:60%; top:70%; animation-delay:-3.2s; transform:rotate(200deg); }
+@keyframes efc-fugaz { 0%, 70% { opacity:0; translate:0 0; } 74% { opacity:1; } 86% { opacity:0; translate:90px 48px; } 100% { opacity:0; } }
+
+/* Campeón */
+.efc-oro { position:absolute; inset:-18% -24%; z-index:-1; pointer-events:none; border-radius:50%;
+  background:radial-gradient(closest-side, #ffcf4d88, #ffb02033 55%, transparent); animation:efc-au-late 2.2s ease-in-out infinite alternate; }
+.efc-confeti { position:absolute; z-index:3; top:-24%; width:6px; height:10px; border-radius:1px; pointer-events:none; opacity:0; animation:efc-confeti 4s linear infinite; }
+@keyframes efc-confeti { 0% { top:-24%; opacity:0; transform:translateX(0) rotate(0); } 8% { opacity:1; } 50% { transform:translateX(var(--va)) rotate(calc(var(--giro) / 2)) rotateX(180deg); } 92% { opacity:1; } 100% { top:120%; opacity:0; transform:translateX(0) rotate(var(--giro)); } }
+
+/* Focos: haces de luz que barren por detrás */
+.efc-foco { position:absolute; z-index:-1; bottom:-26%; width:80%; height:185%; pointer-events:none; transform-origin:50% 100%;
+  background:linear-gradient(to top, #fff7d0cc, #fff7d055 35%, transparent 85%); clip-path:polygon(44% 100%, 56% 100%, 100% 0, 0 0);
+  filter:blur(6px); mix-blend-mode:screen; }
+.efc-foco.izq { left:-75%; animation:efc-foco-i 5s ease-in-out infinite alternate; }
+.efc-foco.der { right:-75%; animation:efc-foco-d 5s ease-in-out infinite alternate; animation-delay:-2.5s; }
+@keyframes efc-foco-i { from { transform:rotate(-14deg); opacity:.75; } to { transform:rotate(26deg); opacity:1; } }
+@keyframes efc-foco-d { from { transform:rotate(14deg); opacity:.75; } to { transform:rotate(-26deg); opacity:1; } }
+
+/* Diamante */
+.efc-destello4 { position:absolute; z-index:3; fill:#fff; translate:-50% -50%; pointer-events:none; filter:drop-shadow(0 0 4px #bfe9ff) drop-shadow(0 0 10px #8fd0ff);
+  transform:scale(0); animation:efc-chisp 3s ease-in-out infinite; }
+@keyframes efc-chisp { 0%, 60%, 100% { transform:scale(0) rotate(0); } 70% { transform:scale(1.1) rotate(45deg); } 80% { transform:scale(.6) rotate(70deg); } 88% { transform:scale(0) rotate(90deg); } }
+
+/* Sombra: las capas del aura en negro y morado, con ojos rojos que aparecen y parpadean */
+.efc-sombra .efc-au-capa.humo { background:#07040c; opacity:1; }
+.efc-sombra .efc-au-capa.humo2 { background:#2a0f45; opacity:.9; }
+.efc-sombra .efc-au-capa.nucleo { background:#7a2cff; opacity:.55; }
+.efc-sombra .efc-au-capa.chispas { background:#ff3b3b; opacity:.7; }
+.efc-sombra .efc-au-brillo { box-shadow:0 0 14px 4px #3a145c, 0 0 40px 16px #12061f, 0 0 80px 30px #00000088; }
+.efc-ojos { position:absolute; z-index:-1; display:flex; gap:7px; pointer-events:none; opacity:0; animation:efc-ojos 5s ease-in-out infinite; }
+.efc-ojos i { width:9px; height:4px; border-radius:50% 50% 40% 40%; background:#ff2a2a; box-shadow:0 0 6px 2px #ff0000, 0 0 14px 4px #ff000077; }
+@keyframes efc-ojos { 0%, 30% { opacity:0; } 40% { opacity:1; } 46% { opacity:1; transform:scaleY(1); } 48% { transform:scaleY(.1); } 50% { transform:scaleY(1); } 70% { opacity:1; } 80%, 100% { opacity:0; } }
+
 @media (prefers-reduced-motion: reduce) { .efc *, .efc { animation:none !important; } .efc-rayo:first-of-type { opacity:.9; } }
 
 /* Zona de prueba de efectos (solo admin, entorno Apuestas) */
 .efc-prueba { display:flex; flex-direction:column; align-items:center; gap:12px; padding:18px 14px; }
 .efc-prueba-carta { width:min(230px, 64vw); }
-.efc-prueba-botones { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; width:100%; }
+.efc-prueba-botones { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; width:100%; }
+.efc-prueba-botones button { padding:8px 4px; font-size:12.5px; white-space:nowrap; }
 .efc-prueba-colores { display:flex; gap:8px; }
 .efc-prueba-variantes { display:flex; gap:6px; }
 .efc-prueba-colores button { all:unset; cursor:pointer; width:28px; height:28px; border-radius:50%; border:2px solid #ffffff33; }
