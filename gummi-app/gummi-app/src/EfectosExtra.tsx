@@ -329,25 +329,57 @@ export function FeCristiana() {
   </>
 }
 
-/* ---------- Navidad: guirnalda de luces por el borde, gorro de Papá Noel y nieve ---------- */
+/* ---------- Navidad: guirnalda de luces, nieve acumulada arriba, gorro, acebo, brillo navideño y nieve cayendo ---------- */
 const COLORES_LUCES = ['#ff3b3b', '#ffd23f', '#3ddc84', '#3d9bff']
+// Nieve encima de la carta: sigue el borde de arriba (puntos del contorno con y pequeña), con bultos
+const PUNTOS_CONTORNO = CONTORNO.replace(/[MZ]/g, '').trim().split(' L').map((p) => p.split(',').map(Number) as [number, number])
+const BORDE_ARRIBA = PUNTOS_CONTORNO.filter(([, y]) => y <= 62).sort((a, b) => a[0] - b[0])
+const NIEVE_ARRIBA = (() => {
+  const pts = BORDE_ARRIBA
+  const arriba = pts.map(([x, y], i) => `${x},${y - 7 - 5 * Math.abs(Math.sin(i * 1.7))}`)
+  const abajo = [...pts].reverse().map(([x, y], i) => `${x},${y + 4 + 4 * Math.abs(Math.sin(i * 2.3))}`)
+  return 'M' + arriba.join(' L') + ' L' + abajo.join(' L') + ' Z'
+})()
+const Acebo = () => (
+  <svg viewBox="0 0 80 60" className="efc-acebo" aria-hidden="true">
+    {[[-28, '#1e7a3a'], [18, '#239044'], [-4, '#1a6b33']].map(([r, c], i) => (
+      <path key={i} transform={`rotate(${r} 40 34)`} fill={c as string} stroke="#0f4a22" strokeWidth="1"
+        d="M40 34 C34 30 30 24 18 24 C22 20 20 16 16 12 C22 14 26 12 28 8 C30 14 36 14 40 12 C38 18 42 22 40 34 Z" />
+    ))}
+    {[[38, 34], [46, 36], [41, 41]].map(([x, y], i) => <g key={i}><circle cx={x} cy={y} r="5" fill="#d62828" /><circle cx={x - 1.5} cy={y - 1.8} r="1.4" fill="#fff" opacity=".8" /></g>)}
+  </svg>
+)
 export function Navidad() {
   return <>
+    <span className="efc-caja efc-halo efc-halo-navidad" style={mascara('brillo_carta')} />
     <svg className="efc-borde efc-luces" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
       <path d={CONTORNO} className="cable" />
       {COLORES_LUCES.map((c, i) => (
         <path key={c} d={CONTORNO} pathLength="1000" className="bombilla" stroke={c}
           style={{ strokeDashoffset: -i * 12.5, animationDelay: `-${(i * 0.35).toFixed(2)}s`, ['--c' as any]: c }} />
       ))}
+      {COLORES_LUCES.map((c, i) => (
+        <path key={'b' + c} d={CONTORNO} pathLength="1000" className="reflejo"
+          style={{ strokeDashoffset: -i * 12.5 + 1, animationDelay: `-${(i * 0.35).toFixed(2)}s` }} />
+      ))}
+    </svg>
+    <svg className="efc-borde efc-nieve-arriba" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="efc-nieve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#cfe3ff" /></linearGradient></defs>
+      <path d={NIEVE_ARRIBA} fill="url(#efc-nieve-g)" />
     </svg>
     <svg className="efc-gorro" viewBox="0 0 100 90" aria-hidden="true">
-      <path d="M12 70 C20 30 50 8 82 20 C70 28 66 40 64 70 Z" fill="#d62828" />
-      <path d="M82 20 C88 24 90 32 86 38" fill="none" stroke="#d62828" strokeWidth="6" strokeLinecap="round" />
-      <circle cx="86" cy="40" r="9" fill="#fff" />
+      <defs><linearGradient id="efc-gorro-g" x1="0" x2="1"><stop offset="0" stopColor="#a5121c" /><stop offset=".5" stopColor="#e3262f" /><stop offset="1" stopColor="#a5121c" /></linearGradient></defs>
+      <path d="M12 70 C20 30 50 8 82 20 C70 28 66 40 64 70 Z" fill="url(#efc-gorro-g)" />
+      <path d="M82 20 C88 24 90 32 86 38" fill="none" stroke="#c81d25" strokeWidth="6" strokeLinecap="round" />
+      <circle cx="86" cy="40" r="9" fill="#fff" /><circle cx="83" cy="37" r="3" fill="#e8f1ff" />
       <rect x="4" y="64" width="68" height="16" rx="8" fill="#fff" />
+      <path d="M8 72 h60" stroke="#dbe8ff" strokeWidth="3" strokeDasharray="2 5" strokeLinecap="round" />
     </svg>
-    {Array.from({ length: 16 }, (_, i) => (
-      <span key={i} className="efc-nieve" style={{ left: `${-18 + az(i, 71) * 136}%`, animationDelay: `-${(az(i, 72) * 6).toFixed(2)}s`, animationDuration: `${(5 + az(i, 73) * 3).toFixed(2)}s`, width: `${(1 + az(i, 74) * 1.6).toFixed(1)}cqw` }} />
+    <span className="efc-acebo-pos"><Acebo /></span>
+    {Array.from({ length: 22 }, (_, i) => (
+      i % 4 === 0
+        ? <span key={i} className="efc-copo navideno" style={{ left: `${-18 + az(i, 71) * 136}%`, animationDelay: `-${(az(i, 72) * 6).toFixed(2)}s`, animationDuration: `${(5 + az(i, 73) * 3).toFixed(2)}s` }}>❄</span>
+        : <span key={i} className="efc-nieve" style={{ left: `${-18 + az(i, 71) * 136}%`, animationDelay: `-${(az(i, 72) * 6).toFixed(2)}s`, animationDuration: `${(5 + az(i, 73) * 3).toFixed(2)}s`, width: `${(1 + az(i, 74) * 1.6).toFixed(1)}cqw` }} />
     ))}
   </>
 }

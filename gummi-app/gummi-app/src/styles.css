@@ -1421,3 +1421,13 @@ button.ql15-op { padding:8px 0; }
 
 
 .efc-corona-svg { display:block; width:100%; height:auto; overflow:visible; }
+
+/* Navidad (más currado) */
+.efc-halo-navidad { opacity:.75; animation:efc-halo-navidad 3s ease-in-out infinite alternate; }
+@keyframes efc-halo-navidad { from { background:#ff3b3b; } to { background:#2fd17a; } }
+.efc-luces .bombilla { stroke-width:9; }
+.efc-luces .reflejo { fill:none; stroke:#ffffffcc; stroke-width:2.5; stroke-linecap:round; stroke-dasharray:0 50; vector-effect:non-scaling-stroke; animation:efc-bombilla 1.4s steps(1, end) infinite; }
+.efc-nieve-arriba { z-index:3; filter:drop-shadow(0 .6cqw .8cqw #0005); }
+.efc-acebo-pos { position:absolute; z-index:3; right:-8%; bottom:4%; width:30%; rotate:-10deg; pointer-events:none; filter:drop-shadow(0 1cqw 1.2cqw #0007); }
+.efc-acebo { display:block; width:100%; height:auto; }
+.efc-copo.navideno { font-size:5cqw !important; color:#fff; }
