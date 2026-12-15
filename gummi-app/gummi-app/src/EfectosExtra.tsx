@@ -286,36 +286,54 @@ export function Galaxia() {
 
 /* ---------- Campeón: confeti cayendo y brillo dorado ---------- */
 const CONFETI = ['#ffd23f', '#ffffff', '#3ddcff', '#ff4f8b', '#4fd18b', '#ffb03b']
-// Copa de campeón dorada flotando encima de la carta, con un brillo que la recorre
-const Copa = () => (
-  <svg className="efc-copa" viewBox="0 0 100 110" aria-hidden="true">
+// Corona de laurel dorada alrededor de la parte de abajo de la carta (hojas a lo largo de una curva)
+const LAUREL = (() => {
+  const hojas: { x: number; y: number; r: number; s: number }[] = []
+  const P = (t: number) => {   // curva de abajo-centro a media altura por la izquierda
+    const x0 = 196, y0 = 600, cx = -40, cy = 560, x1 = 18, y1 = 300, u = 1 - t
+    return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]
+  }
+  for (let i = 0; i < 10; i++) {
+    const t = 0.07 + i * 0.096, [x, y] = P(t), [x2, y2] = P(t + 0.01)
+    const ang = Math.atan2(y2 - y, x2 - x) * 180 / Math.PI
+    const s = 1.05 - i * 0.045
+    hojas.push({ x, y, r: ang - 38, s }, { x, y, r: ang + 38, s })
+  }
+  const [xf, yf] = P(1)
+  return { hojas, rama: `M196 600 Q-40 560 18 300`, punta: [xf, yf] }
+})()
+const Laurel = () => (
+  <svg className="efc-borde efc-laurel" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
     <defs>
-      <linearGradient id="efc-copa-g" x1="0" x2="1"><stop offset="0" stopColor="#a86b12" /><stop offset=".3" stopColor="#ffe48a" /><stop offset=".55" stopColor="#f2c14e" /><stop offset="1" stopColor="#8a5a0e" /></linearGradient>
-      <linearGradient id="efc-copa-brillo" x1="0" x2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".9" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
-      <clipPath id="efc-copa-clip"><path d="M24 8 H76 C76 40 66 58 54 62 V76 H46 V62 C34 58 24 40 24 8 Z M30 84 H70 L74 98 H26 Z" /></clipPath>
+      <linearGradient id="efc-laurel-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff1b0" /><stop offset=".45" stopColor="#f2c14e" /><stop offset="1" stopColor="#a86b12" /></linearGradient>
     </defs>
-    <g stroke="#6b430a" strokeWidth="2">
-      <path d="M26 16 C8 16 6 40 30 46" fill="none" stroke="url(#efc-copa-g)" strokeWidth="7" />
-      <path d="M74 16 C92 16 94 40 70 46" fill="none" stroke="url(#efc-copa-g)" strokeWidth="7" />
-      <path d="M24 8 H76 C76 40 66 58 54 62 V76 H46 V62 C34 58 24 40 24 8 Z" fill="url(#efc-copa-g)" />
-      <path d="M36 76 H64 V84 H36 Z" fill="url(#efc-copa-g)" />
-      <path d="M30 84 H70 L74 98 H26 Z" fill="url(#efc-copa-g)" />
-    </g>
-    <path d="M50 18 l3.5 7.2 7.9 1.1-5.7 5.6 1.3 7.9L50 36.1l-7 3.7 1.3-7.9-5.7-5.6 7.9-1.1z" fill="#fff6c8" stroke="#a86b12" strokeWidth="1" />
-    <g clipPath="url(#efc-copa-clip)"><rect className="brillo" x="-60" y="0" width="40" height="110" fill="url(#efc-copa-brillo)" transform="skewX(-20)" /></g>
+    {[0, 1].map((lado) => (
+      <g key={lado} transform={lado ? 'translate(420 0) scale(-1 1)' : undefined}>
+        <path d={LAUREL.rama} fill="none" stroke="#b07a1a" strokeWidth="3" />
+        {LAUREL.hojas.map((h, i) => (
+          <path key={i} transform={`translate(${h.x.toFixed(1)} ${h.y.toFixed(1)}) rotate(${h.r.toFixed(1)}) scale(${h.s.toFixed(2)})`}
+            d="M0 0 C6 -7 20 -8 30 0 C20 8 6 7 0 0 Z" fill="url(#efc-laurel-g)" stroke="#8a5a0e" strokeWidth="1" />
+        ))}
+        <circle cx="196" cy="600" r="7" fill="url(#efc-laurel-g)" stroke="#8a5a0e" />
+      </g>
+    ))}
   </svg>
 )
 export function Campeon() {
-  // Versión sobria: copa flotando, halo dorado, rayos de gloria suaves y un poco de confeti dorado
   return <>
-    <span className="efc-gloria suave" />
+    <span className="efc-gloria" />
     <span className="efc-caja efc-halo efc-halo-oro" style={mascara('brillo_carta')} />
-    <Copa />
-    {Array.from({ length: 10 }, (_, i) => (
+    {[[18, 6, 0], [86, 14, 1.3], [50, -10, 2.4]].map(([x, y, r], i) => (
+      <span key={'f' + i} className="efc-fuegoart" style={{ left: x + '%', top: y + '%', animationDelay: `-${r}s`, ['--c' as any]: ['#ffd23f', '#ff4f8b', '#3ddcff'][i] }}>
+        {Array.from({ length: 12 }, (_, k) => <i key={k} style={{ rotate: `${k * 30}deg` }} />)}
+      </span>
+    ))}
+    <Laurel />
+    {Array.from({ length: 16 }, (_, i) => (
       <span key={i} className="efc-confeti" style={{
-        left: `${-10 + az(i, 5) * 120}%`, background: ['#ffd23f', '#fff1b0', '#f2c14e'][i % 3],
-        animationDelay: `-${(az(i, 6) * 5).toFixed(2)}s`, animationDuration: `${(4.5 + az(i, 7) * 2.5).toFixed(2)}s`,
-        ['--giro' as any]: `${Math.round(360 + az(i, 8) * 540)}deg`, ['--va' as any]: `${Math.round(-15 + az(i, 9) * 30)}px`,
+        left: `${-20 + az(i, 5) * 140}%`, background: CONFETI[i % CONFETI.length],
+        animationDelay: `-${(az(i, 6) * 4).toFixed(2)}s`, animationDuration: `${(3 + az(i, 7) * 2.5).toFixed(2)}s`,
+        ['--giro' as any]: `${Math.round(360 + az(i, 8) * 720)}deg`, ['--va' as any]: `${Math.round(-20 + az(i, 9) * 40)}px`,
       }} />
     ))}
   </>
