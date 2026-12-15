@@ -36,7 +36,8 @@ with c(script, que, ok) as (values
   ('31_cartas_bajas',    'cartas de medias bajas',      (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) like '%cuero%'),
   ('32_coleccionista_25', 'coleccionista a 25',          (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) like '%x.n >= 25%'),
   ('33_medias_tramos',    'medias por tramos',           (select prosrc from pg_proc where oid = to_regprocedure('public.notas_jugadores()')) like '%constancia%'),
-  ('34_historial_media',  'gráfica de la media',         to_regprocedure('public.historial_media(uuid)') is not null)
+  ('34_historial_media',  'gráfica de la media',         to_regprocedure('public.historial_media(uuid)') is not null),
+  ('44_draft_capitanes',  'draft de capitanes',          to_regclass('public.drafts') is not null and to_regprocedure('public.draft_elegir(bigint,uuid)') is not null)
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;

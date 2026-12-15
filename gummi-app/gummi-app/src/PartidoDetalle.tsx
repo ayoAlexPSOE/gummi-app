@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { aviso, confirmar } from './dialogos'
-import { configuracion, invalidar, perfilesActivos } from './datos'
+import { configuracion, invalidar, perfilesActivos, medias as mediasPublicas } from './datos'
 import { ESTADOS, horario, convocados, respuestaLocal, PLAZAS_DEFECTO } from './util'
 import HorarioPicker, { Horario, aTimestamps, desdePartido } from './HorarioPicker'
 import Avatar from './Avatar'
@@ -10,7 +10,7 @@ import FotoPartido from './FotoPartido'
 import { Cargando, anadirCalendario, compartir, vibra } from './movil'
 import { COLORES, color, elegirColores, nombreEquipo, seParecen } from './equipos'
 import { compartirImagen } from './imagen'
-import { EquiposAMano, EquiposCapitanes } from './EquiposModos'
+import { EquiposAMano, EquiposCapitanes, DraftEnVivo } from './EquiposModos'
 
 type Eq = 'A' | 'B'
 
@@ -91,6 +91,8 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const [notas, setNotas] = useState<Record<string, any>>({})
   const [borrador, setBorrador] = useState<Record<string, Eq> | null>(null)
   const [modoEq, setModoEq] = useState<null | 'elegir' | 'mano' | 'capitanes'>(null) // cómo hacer los equipos
+  const [draftActivo, setDraftActivo] = useState(false) // draft de capitanes en marcha (script 44)
+  const [mediasPub, setMediasPub] = useState<Record<string, number>>({})
   const [editando, setEditando] = useState(false)
   const [cont, setCont] = useState<Record<string, { g: number; a: number; p: number }>>({})
   const [ga, setGa] = useState('')
@@ -147,6 +149,11 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     } else {
       setMvp([])
     }
+
+    // ¿Hay un draft de capitanes a medias? (si el script 44 no está, simplemente no hay)
+    const dr = await supabase.from('drafts').select('estado').eq('partido_id', id).maybeSingle()
+    setDraftActivo(!dr.error && dr.data?.estado === 'en_curso')
+    mediasPublicas().then((m) => setMediasPub(m.data || {}), () => {})
 
     if (admin) {
       const n = await supabase.rpc('notas_jugadores')
@@ -216,7 +223,24 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const confirmados = titulares.map((jid) => perfilDe(jid)).filter(Boolean) as any[]
   const reservaDe = (jid: string) => reservas.indexOf(jid)
 
-  const mediaDe = (jid: string) => (notas[jid]?.nota != null ? Math.round(Number(notas[jid].nota)) : NOTA_DEFECTO * 10)
+  const mediaDe = (jid: string) =>
+    notas[jid]?.nota != null ? Math.round(Number(notas[jid].nota)) : mediasPub[jid] != null ? Math.round(mediasPub[jid]) : NOTA_DEFECTO * 10
+  const empezarDraft = async (caps: [string, string], empieza: Eq) => {
+    const c = colores || (p.color_a && p.color_b ? [p.color_a, p.color_b] : null)
+    const r = await supabase.rpc('draft_empezar', {
+      p_partido: id, p_capitan_a: caps[0], p_capitan_b: caps[1], p_jugadores: confirmados.map((j) => j.id),
+      p_empieza: empieza, p_color_a: c?.[0] ?? null, p_color_b: c?.[1] ?? null,
+    })
+    if (r.error) {
+      return aviso(/draft_empezar|does not exist|schema cache/.test(r.error.message) ? 'Falta ejecutar el script 44 en Supabase.' : r.error.message, 'error')
+    }
+    vibra(25)
+    aviso('📱 Draft empezado: avisamos a los capitanes')
+    setModoEq(null)
+    setColores(null)
+    await cargar()
+    irAEquipos()
+  }
   const irAEquipos = () => setTimeout(() => document.getElementById('equipos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
   // Elegir cómo se hacen los equipos: automático, a mano o con capitanes
   const empezarEquipos = (modo: 'auto' | 'mano' | 'capitanes') => {
@@ -597,7 +621,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
         </>
       )}
 
-      {puedeEditarEquipos && !borrador && !modoEq && (
+      {puedeEditarEquipos && !borrador && !modoEq && !draftActivo && (
         <button className="gen-equipos" onClick={() => (confirmados.length < 2 ? aviso('Hacen falta al menos 2 jugadores con "Voy".') : (vibra(10), setModoEq('elegir'), irAEquipos()))}>
           ⚡ {part.length > 0 ? 'Rehacer equipos' : 'Hacer equipos'}
           <span>{confirmados.length} {confirmados.length === 1 ? 'jugador va' : 'jugadores van'}{confirmados.length < 2 ? ' · marca antes quién va, más abajo' : ''}{reservas.length ? ` · ${reservas.length} de reserva` : ''}</span>
@@ -711,10 +735,18 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
           { nombre: nombreEquipo('B', colorDe('B')), ui: color(colorDe('B'))?.ui },
         ]
         const props = { jugadores: confirmados, mediaDe, equipos: eqs, onListo: equiposListos, onCancelar: () => { setModoEq(null); setColores(null) } }
-        return modoEq === 'mano' ? <EquiposAMano {...props} /> : <EquiposCapitanes {...props} />
+        return modoEq === 'mano' ? <EquiposAMano {...props} /> : <EquiposCapitanes {...props} onRemoto={empezarDraft} />
       })()}
-      {(borrador || part.length > 0) && !modoEq && <h2>Equipos</h2>}
-      {modoEq ? null : borrador ? (
+      {draftActivo && !modoEq && (
+        <DraftEnVivo partido={id} yo={yo} admin={admin} perfiles={perfiles} mediaDe={mediaDe}
+          equipos={[
+            { nombre: nombreEquipo('A', colorDe('A')), ui: color(colorDe('A'))?.ui },
+            { nombre: nombreEquipo('B', colorDe('B')), ui: color(colorDe('B'))?.ui },
+          ]}
+          onCambio={() => { invalidar(); cargar() }} />
+      )}
+      {(borrador || part.length > 0) && !modoEq && !draftActivo && <h2>Equipos</h2>}
+      {modoEq || draftActivo ? null : borrador ? (
         <>
           <p className="mut">Toca un jugador para pasarlo al otro equipo.</p>
           <div className="equipos-grid">

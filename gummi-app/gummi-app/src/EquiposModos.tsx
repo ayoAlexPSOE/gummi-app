@@ -4,9 +4,13 @@
 //    Para que acaben igualados, elige siempre el equipo que va "por detrás"
 //    (su suma más lo que le falta, calculado con la media de los que quedan libres).
 // Los dos terminan en un reparto (id → 'A' | 'B') que luego se revisa y se guarda como siempre.
-import { useMemo, useState } from 'react'
+// Capitanes también puede hacerse a distancia: cada capitán elige desde su móvil (DraftEnVivo,
+// script 44): el turno espera lo que haga falta y se avisa al que le toca.
+import { useEffect, useMemo, useState } from 'react'
 import Avatar from './Avatar'
 import { vibra } from './movil'
+import { supabase } from './supabase'
+import { aviso, confirmar } from './dialogos'
 
 type Eq = 'A' | 'B'
 type Equipo = { nombre: string; ui?: string }
@@ -121,10 +125,29 @@ export function EquiposAMano({ jugadores, mediaDe, equipos, onListo, onCancelar 
 }
 
 /* ---------------- Capitanes ---------------- */
+// ¿A quién le toca? Al que va por detrás contando lo que le falta por elegir
+// (lo mismo que calcula Supabase en el draft a distancia).
+export function calcTurno(n: number, a: string[], b: string[], libres: string[], empieza: Eq | null, ultimo: Eq | null, mediaDe: (id: string) => number): Eq | null {
+  const tope = Math.ceil(n / 2)
+  if (!empieza || !libres.length) return null
+  if (a.length >= tope) return 'B'
+  if (b.length >= tope) return 'A'
+  if (!ultimo) return empieza
+  const mediaLibres = suma(libres, mediaDe) / libres.length
+  const proyA = suma(a, mediaDe) + (tope - a.length) * mediaLibres
+  const proyB = suma(b, mediaDe) + (tope - b.length) * mediaLibres
+  if (Math.abs(proyA - proyB) > 0.5) return proyA < proyB ? 'A' : 'B'
+  if (a.length !== b.length) return a.length < b.length ? 'A' : 'B'
+  return ultimo === 'A' ? 'B' : 'A'
+}
+
 // Pareja de capitanes al azar entre los que tienen media parecida (diferencia ≤ 3;
 // si no hay ninguna pareja así, entre las más parecidas). No salen porteros si hay otros.
+// Para poder elegir desde su móvil, los capitanes tienen que tener cuenta (no externos).
 function sortearCapitanes(jugadores: any[], mediaDe: (id: string) => number, evitar?: [string, string]): [string, string] {
-  const pool = jugadores.filter((j) => !esPortero(j)).length >= 2 ? jugadores.filter((j) => !esPortero(j)) : jugadores
+  const conCuenta = jugadores.filter((j) => j.user_id && !j.es_externo)
+  const base = conCuenta.length >= 2 ? conCuenta : jugadores
+  const pool = base.filter((j) => !esPortero(j)).length >= 2 ? base.filter((j) => !esPortero(j)) : base
   const parejas: { p: [string, string]; d: number }[] = []
   for (let i = 0; i < pool.length; i++)
     for (let k = i + 1; k < pool.length; k++)
@@ -136,7 +159,7 @@ function sortearCapitanes(jugadores: any[], mediaDe: (id: string) => number, evi
   return Math.random() < 0.5 ? el : [el[1], el[0]]
 }
 
-export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCancelar }: Props) {
+export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCancelar, onRemoto }: Props & { onRemoto?: (caps: [string, string], empieza: Eq) => Promise<void> }) {
   const jug = useMemo(() => Object.fromEntries(jugadores.map((j) => [j.id, j])), [jugadores])
   const n = jugadores.length
   const tope = Math.ceil(n / 2)
@@ -144,26 +167,14 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
   const [empieza, setEmpieza] = useState<Eq | null>(null) // null = aún no se ha lanzado la moneda
   const [lanzando, setLanzando] = useState(false)
   const [elecciones, setElecciones] = useState<{ id: string; eq: Eq }[]>([])
+  const [enMiMovil, setEnMiMovil] = useState(false) // elegir aquí en vez de cada uno en su móvil
+  const [enviando, setEnviando] = useState(false)
 
   const a = [caps[0], ...elecciones.filter((x) => x.eq === 'A').map((x) => x.id)]
   const b = [caps[1], ...elecciones.filter((x) => x.eq === 'B').map((x) => x.id)]
   const libres = jugadores.filter((j) => !a.includes(j.id) && !b.includes(j.id)).sort((x, y) => mediaDe(y.id) - mediaDe(x.id))
 
-  // ¿A quién le toca? Al que va por detrás contando lo que le falta por elegir.
-  const turno: Eq | null = (() => {
-    if (!empieza || !libres.length) return null
-    if (a.length >= tope) return 'B'
-    if (b.length >= tope) return 'A'
-    if (!elecciones.length) return empieza
-    const mediaLibres = suma(libres.map((j) => j.id), mediaDe) / libres.length
-    const faltanA = tope - a.length
-    const faltanB = tope - b.length
-    const proyA = suma(a, mediaDe) + faltanA * mediaLibres
-    const proyB = suma(b, mediaDe) + faltanB * mediaLibres
-    if (Math.abs(proyA - proyB) > 0.5) return proyA < proyB ? 'A' : 'B'
-    if (a.length !== b.length) return a.length < b.length ? 'A' : 'B'
-    return elecciones[elecciones.length - 1].eq === 'A' ? 'B' : 'A'
-  })()
+  const turno = calcTurno(n, a, b, libres.map((j) => j.id), empieza, elecciones.length ? elecciones[elecciones.length - 1].eq : null, mediaDe)
   // Si solo queda sitio en un equipo, el resto va solo allí
   const soloUno = turno && (a.length >= tope || b.length >= tope)
 
@@ -193,7 +204,19 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
   return (
     <div className="em">
       <h2>👑 Capitanes</h2>
-      {!empieza ? (
+      {empieza && !enMiMovil && onRemoto ? (
+        <>
+          <div className="aviso">🪙 Empieza eligiendo <b>{nombreCorto(capDe(empieza))}</b> ({equipos[empieza === 'A' ? 0 : 1].nombre.toLowerCase()})</div>
+          <p className="mut">Cada capitán elige desde su móvil cuando le toque: le llega un aviso y su turno espera lo que haga falta. Todos podéis ver cómo va. Si falta poco para el partido (3 h) y no han terminado, la app completa los equipos sola.</p>
+          <button style={{ width: '100%' }} disabled={enviando} onClick={async () => { setEnviando(true); await onRemoto(caps, empieza); setEnviando(false) }}>
+            {enviando ? 'Empezando…' : '📱 Empezar el draft (cada uno en su móvil)'}
+          </button>
+          <div className="grid2 mt8">
+            <button className="sec" onClick={() => { vibra(10); setEnMiMovil(true) }}>🤝 Elegir aquí, en mi móvil</button>
+            <button className="sec" onClick={onCancelar}>Cancelar</button>
+          </div>
+        </>
+      ) : !empieza ? (
         <>
           <p className="mut">Salen al azar dos capitanes con media parecida. Luego eligen por turnos: elige siempre el equipo que va por detrás, así acaban igualados.</p>
           <div className="em-caps">
@@ -243,6 +266,119 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
             <button disabled={libres.length > 0} onClick={terminar}>Listo</button>
           </div>
         </>
+      )}
+    </div>
+  )
+}
+
+/* ---------------- Draft a distancia (cada capitán en su móvil) ---------------- */
+// Lo ve todo el mundo. Elige el capitán al que le toca (o el admin por él).
+// Se refresca solo cada pocos segundos mientras esté abierto.
+export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe, equipos, onCambio }: {
+  partido: number; yo: any; admin: boolean; perfiles: any[]; mediaDe: (id: string) => number
+  equipos: [Equipo, Equipo]; onCambio: () => void
+}) {
+  const [d, setD] = useState<any>(null)
+  const [el, setEl] = useState<any[]>([])
+  const [busy, setBusy] = useState(false)
+  const jug = useMemo(() => Object.fromEntries(perfiles.map((j) => [j.id, j])), [perfiles])
+
+  const cargar = async () => {
+    const [r1, r2] = await Promise.all([
+      supabase.from('drafts').select('*').eq('partido_id', partido).maybeSingle(),
+      supabase.from('draft_elecciones').select('*').eq('partido_id', partido).order('orden'),
+    ])
+    if (r1.error) return
+    if (r1.data?.estado !== 'en_curso') { onCambio(); return } // terminado o cancelado: que se recargue el partido
+    setD(r1.data)
+    setEl(r2.data || [])
+  }
+  useEffect(() => {
+    cargar()
+    const t = setInterval(() => { if (document.visibilityState === 'visible') cargar() }, 6000)
+    return () => clearInterval(t)
+  }, [partido])
+
+  if (!d) return null
+  const a = [d.capitan_a, ...el.filter((x) => x.equipo === 'A').map((x) => x.jugador_id)]
+  const b = [d.capitan_b, ...el.filter((x) => x.equipo === 'B').map((x) => x.jugador_id)]
+  const libres = (d.jugadores as string[]).filter((id) => !a.includes(id) && !b.includes(id)).sort((x, y) => mediaDe(y) - mediaDe(x))
+  const turno = calcTurno(d.jugadores.length, a, b, libres, d.empieza, el.length ? el[el.length - 1].equipo : null, mediaDe)
+  const capTurno = turno ? jug[turno === 'A' ? d.capitan_a : d.capitan_b] : null
+  const meToca = !!capTurno && capTurno.id === yo.id
+  const puedoElegir = meToca || admin
+  const ultima = [...el].reverse().find((x) => !x.automatico)
+  const puedoDeshacer = !!ultima && (admin || ultima.elegido_por === yo.id)
+  const eqTurno = turno ? equipos[turno === 'A' ? 0 : 1] : null
+
+  const elegir = async (id: string) => {
+    if (!puedoElegir || busy) return
+    if (!meToca && !(await confirmar(`¿Elegir a ${nombreCorto(jug[id])} por ${nombreCorto(capTurno)}?`))) return
+    setBusy(true)
+    vibra(15)
+    const r = await supabase.rpc('draft_elegir', { p_partido: partido, p_jugador: id })
+    setBusy(false)
+    if (r.error) { aviso(r.error.message, 'error'); return cargar() }
+    if (r.data === 'terminado') { vibra(30); aviso('✅ ¡Equipos hechos!'); return onCambio() }
+    cargar()
+  }
+  const deshacer = async () => {
+    setBusy(true)
+    const r = await supabase.rpc('draft_deshacer', { p_partido: partido })
+    setBusy(false)
+    if (r.error) aviso(r.error.message, 'error')
+    cargar()
+  }
+  const cancelar = async () => {
+    if (!(await confirmar('¿Cancelar el draft? Se pierde lo elegido hasta ahora.'))) return
+    const r = await supabase.rpc('draft_cancelar', { p_partido: partido })
+    if (r.error) return aviso(r.error.message, 'error')
+    onCambio()
+  }
+
+  return (
+    <div className="em draft">
+      <h2>👑 Draft de capitanes</h2>
+      <div className="em-caps peq">
+        {(['A', 'B'] as Eq[]).map((eq, i) => {
+          const c = jug[eq === 'A' ? d.capitan_a : d.capitan_b]
+          return (
+            <div key={eq} className="card em-cap" style={equipos[i].ui ? { ['--eq' as any]: equipos[i].ui } : undefined}>
+              <Avatar p={c} size={40} />
+              <b>{nombreCorto(c)}</b>
+              <span className="mut">Capitán {equipos[i].nombre.toLowerCase()}</span>
+            </div>
+          )
+        })}
+      </div>
+      <Balanza a={a} b={b} mediaDe={mediaDe} equipos={equipos} />
+      {capTurno && (
+        <div className={'em-turno' + (meToca ? ' mio' : '')} style={eqTurno?.ui ? { ['--eq' as any]: eqTurno.ui } : undefined}>
+          <Avatar p={capTurno} size={34} />
+          <span>
+            <b>{meToca ? '¡Te toca elegir!' : `Le toca a ${nombreCorto(capTurno)}`}</b>
+            <small className="mut"> · {eqTurno?.nombre}{!meToca && admin ? ' (puedes elegir por él)' : ''}</small>
+          </span>
+        </div>
+      )}
+      {libres.length > 0 && (
+        <div className="card em-libres">
+          <div className="mut">Por elegir ({libres.length}){puedoElegir ? ' · toca para elegir' : ''}</div>
+          {libres.map((id) => (
+            <FilaJugador key={id} j={jug[id] || { id, nombre: '¿?' }} mediaDe={mediaDe} extra={jug[id]?.posicion || undefined}
+              onClick={puedoElegir && !busy ? () => elegir(id) : undefined} />
+          ))}
+        </div>
+      )}
+      <div className="equipos-grid">
+        <ColumnaEquipo eq="A" ids={a} jug={jug} equipo={equipos[0]} mediaDe={mediaDe} capitan={d.capitan_a} turno={turno === 'A'} />
+        <ColumnaEquipo eq="B" ids={b} jug={jug} equipo={equipos[1]} mediaDe={mediaDe} capitan={d.capitan_b} turno={turno === 'B'} />
+      </div>
+      {(puedoDeshacer || admin) && (
+        <div className="grid2 mt8">
+          {puedoDeshacer ? <button className="sec" disabled={busy} onClick={deshacer}>↩️ Deshacer última</button> : <span />}
+          {admin && <button className="sec" onClick={cancelar}>Cancelar draft</button>}
+        </div>
       )}
     </div>
   )
