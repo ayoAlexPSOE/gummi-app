@@ -4,10 +4,10 @@
 // todo son capas por detrás o por delante.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import FuegoVivo from './FuegoVivo'
-import { V_EFECTOS, Holo, Hielo, Estrellas, Balones, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
+import { V_EFECTOS, FeJudia, FeCristiana, Holo, Hielo, Estrellas, Balones, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
 
 export type Efecto = 'fuego' | 'aura' | 'rayos' | 'holo' | 'hielo' | 'estrellas' | 'electricidad' | 'arcoiris'
-  | 'galaxia' | 'campeon' | 'focos' | 'balones' | 'diamante' | 'sombra'
+  | 'galaxia' | 'campeon' | 'focos' | 'balones' | 'diamante' | 'sombra' | 'judia' | 'cristiana'
 export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'fuego', nombre: '🔥 Fuego' },
   { id: 'aura', nombre: '🌈 Aura' },
@@ -23,13 +23,15 @@ export const EFECTOS: { id: Efecto; nombre: string }[] = [
   { id: 'balones', nombre: '⚽ Balones' },
   { id: 'diamante', nombre: '💎 Diamante' },
   { id: 'sombra', nombre: '🌑 Sombra' },
+  { id: 'judia', nombre: '✡️ Fe judía' },
+  { id: 'cristiana', nombre: '✝️ Fe cristiana' },
 ]
 // Imágenes que necesita cada efecto nuevo (se precargan antes de empezar)
 const FICH_EXTRA: Partial<Record<Efecto, string[]>> = {
   holo: ['mascara_carta'], hielo: ['hielo', 'hielo_niebla'], galaxia: ['galaxia', 'galaxia_borde'],
   electricidad: ['chispa1', 'chispa2', 'chispa3', 'chispa4', 'chispa5'],
   sombra: ['aura_humo', 'aura_nucleo', 'aura_chispas', 'mascara_carta', 'aura_mascara', 'brillo_carta'],
-  campeon: ['brillo_carta'], diamante: ['brillo_carta', 'mascara_carta'],
+  campeon: ['brillo_carta'], diamante: ['brillo_carta', 'mascara_carta'], judia: ['brillo_carta'], cristiana: ['brillo_carta'],
 }
 export const COLORES_AURA = ['#3d8bff', '#b45cff', '#3ddcff', '#ff4fd8', '#ffc83d', '#4fd18b', '#ff4d4d']
 
@@ -152,6 +154,8 @@ function Extra({ efecto }: { efecto: Efecto }) {
     case 'balones': return <Balones />
     case 'diamante': return <Diamante />
     case 'sombra': return <><Aura delanteHumo /><Ojos /></>
+    case 'judia': return <FeJudia />
+    case 'cristiana': return <FeCristiana />
     default: return null
   }
 }

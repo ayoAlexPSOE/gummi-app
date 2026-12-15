@@ -1321,3 +1321,41 @@ button.ql15-op { padding:8px 0; }
 
 /* Fuego en directo (FuegoVivo.tsx): un lienzo por detrás de la carta (el fuego sale de debajo) */
 .efc-fuego-vivo { z-index:-1; }
+
+/* ---------- Fe judía ---------- */
+.efc-halo-judia { background:#4f8fff; opacity:.85; animation:efc-au-late 2.6s ease-in-out infinite alternate; }
+.efc-magen-grande { position:absolute; z-index:-1; left:50%; top:46%; width:150%; translate:-50% -50%; pointer-events:none; overflow:visible;
+  filter:drop-shadow(0 0 2cqw #5fa0ff) drop-shadow(0 0 5cqw #1f5fff); animation:efc-gira 40s linear infinite; }
+.efc-magen-grande.dos { filter:drop-shadow(0 0 1.5cqw #fff); animation-direction:reverse; animation-duration:55s; opacity:.7; width:140%; }
+.efc-bandera { position:absolute; z-index:-1; right:-22%; top:-12%; width:44%; pointer-events:none; transform-origin:0% 100%; rotate:8deg; }
+.efc-mastil { position:absolute; left:-2.5cqw; top:-3cqw; width:1.4cqw; height:calc(100% + 26cqw); border-radius:1cqw; background:linear-gradient(90deg,#9a9a9a,#f2f2f2,#8a8a8a); }
+.efc-bandera-svg { display:block; width:100%; height:auto; border-radius:.6cqw; box-shadow:0 1cqw 3cqw #0006; transform-origin:0 50%; animation:efc-ondea 2.2s ease-in-out infinite; }
+@keyframes efc-ondea { 0%, 100% { transform:skewY(0) scaleX(1); } 25% { transform:skewY(-4deg) scaleX(.97); } 50% { transform:skewY(1deg) scaleX(1); } 75% { transform:skewY(4deg) scaleX(.96); } }
+.efc-menora { position:absolute; z-index:-1; left:-26%; top:-15%; width:46%; pointer-events:none; filter:drop-shadow(0 0 2cqw #ffcc4d88); rotate:-8deg; }
+.efc-menora-svg { display:block; width:100%; height:auto; overflow:visible; }
+.efc-llamita { transform-box:fill-box; transform-origin:50% 100%; animation:efc-llamita .5s ease-in-out infinite alternate; }
+@keyframes efc-llamita { from { transform:scale(.85, .9) skewX(-4deg); opacity:.85; } to { transform:scale(1.05, 1.12) skewX(4deg); opacity:1; } }
+.efc-jai { position:absolute; z-index:3; top:100%; font-size:7cqw; font-weight:700; color:#e6f0ff; text-shadow:0 0 2cqw #5fa0ff, 0 0 4cqw #1f5fff; pointer-events:none; opacity:0;
+  animation:efc-sube-luz 5.4s ease-in-out infinite; font-family:'Arial Hebrew','Noto Sans Hebrew',Arial,sans-serif; }
+.efc-magen-sube { position:absolute; z-index:3; top:100%; width:4.5cqw; pointer-events:none; opacity:0; animation:efc-sube-luz 5s ease-in-out infinite; }
+.efc-magen-chispa { display:block; width:100%; filter:drop-shadow(0 0 1.2cqw #7fb3ff); }
+@keyframes efc-sube-luz { 0% { top:100%; opacity:0; transform:scale(.6); } 15% { opacity:1; } 70% { opacity:.9; } 100% { top:-10%; opacity:0; transform:scale(1.1) rotate(25deg); } }
+
+/* ---------- Fe cristiana ---------- */
+.efc-rayos-luz { position:absolute; inset:-36% -48%; z-index:-3; pointer-events:none; border-radius:50%;
+  background:repeating-conic-gradient(from 0deg at 50% 40%, #fff6d466 0deg 4deg, transparent 4deg 14deg);
+  -webkit-mask-image:radial-gradient(closest-side at 50% 40%, #000 30%, transparent 100%); mask-image:radial-gradient(closest-side at 50% 40%, #000 30%, transparent 100%);
+  animation:efc-gira 40s linear infinite; }
+.efc-halo-cristiana { background:#ffe9a8; opacity:.9; animation:efc-au-late 2.8s ease-in-out infinite alternate; }
+.efc-cruz { position:absolute; z-index:-1; left:50%; top:-38%; width:150%; translate:-50% 0; pointer-events:none; overflow:visible;
+  filter:drop-shadow(0 0 3cqw #ffd76a); animation:efc-cruz 3.6s ease-in-out infinite alternate; }
+@keyframes efc-cruz { from { opacity:.8; } to { opacity:1; filter:drop-shadow(0 0 5cqw #ffe08a) drop-shadow(0 0 10cqw #ffcf4d88); } }
+.efc-aureola { position:absolute; z-index:3; left:50%; top:-17%; width:48%; height:11%; translate:-50% 0; border-radius:50%; pointer-events:none;
+  border:1.4cqw solid #ffe08a; box-shadow:0 0 3cqw #ffd34d, inset 0 0 2cqw #fff3c4; animation:efc-aureola 3s ease-in-out infinite alternate; }
+@keyframes efc-aureola { from { transform:translateY(0); } to { transform:translateY(-3cqw); box-shadow:0 0 5cqw #ffd34d, inset 0 0 3cqw #fff3c4; } }
+.efc-paloma { position:absolute; z-index:3; top:2%; left:-30%; font-size:12cqw; pointer-events:none; filter:drop-shadow(0 0 2cqw #fff); animation:efc-paloma 9s ease-in-out infinite; }
+@keyframes efc-paloma { 0% { left:-30%; top:8%; opacity:0; transform:scaleX(-1) rotate(0); } 8% { opacity:1; } 50% { left:50%; top:-12%; transform:scaleX(-1) rotate(-6deg); }
+  88% { opacity:1; } 100% { left:118%; top:6%; opacity:0; transform:scaleX(-1) rotate(4deg); } }
+.efc-bendicion { position:absolute; z-index:3; top:-14%; width:1.3cqw; height:1.3cqw; border-radius:50%; background:#fff4c2; box-shadow:0 0 1.6cqw #ffd34d; pointer-events:none; opacity:0;
+  animation:efc-bendicion 5s linear infinite; }
+@keyframes efc-bendicion { 0% { top:-14%; opacity:0; } 12% { opacity:1; } 85% { opacity:.8; } 100% { top:112%; opacity:0; transform:translateX(2cqw); } }

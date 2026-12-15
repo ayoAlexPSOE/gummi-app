@@ -234,3 +234,83 @@ export function Ojos() {
     ))}
   </>
 }
+
+/* ---------- Fe judía: estrella de David de luz, bandera de Israel ondeando, menorá encendida y "חי" (vida) ---------- */
+const triangulos = (cx: number, cy: number, r: number) => {
+  const p = (a: number) => `${(cx + r * Math.cos((a * Math.PI) / 180)).toFixed(1)},${(cy + r * Math.sin((a * Math.PI) / 180)).toFixed(1)}`
+  return [`M${p(-90)} L${p(30)} L${p(150)} Z`, `M${p(90)} L${p(210)} L${p(330)} Z`]
+}
+const Magen = ({ className, color = '#0038b8', grosor = 6 }: { className?: string; color?: string; grosor?: number }) => (
+  <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
+    {triangulos(50, 50, 42).map((d, i) => <path key={i} d={d} fill="none" stroke={color} strokeWidth={grosor} strokeLinejoin="miter" />)}
+  </svg>
+)
+const BanderaIsrael = () => (
+  <svg viewBox="0 0 220 160" className="efc-bandera-svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="efc-ondas" x1="0" x2="1">
+        <stop offset="0" stopColor="#000" stopOpacity=".18" /><stop offset=".25" stopColor="#fff" stopOpacity=".15" />
+        <stop offset=".5" stopColor="#000" stopOpacity=".16" /><stop offset=".75" stopColor="#fff" stopOpacity=".14" /><stop offset="1" stopColor="#000" stopOpacity=".18" />
+        <animateTransform attributeName="gradientTransform" type="translate" from="-1 0" to="1 0" dur="2.2s" repeatCount="indefinite" />
+      </linearGradient>
+    </defs>
+    <rect width="220" height="160" fill="#fff" />
+    <rect y="15" width="220" height="25" fill="#0038b8" />
+    <rect y="120" width="220" height="25" fill="#0038b8" />
+    {triangulos(110, 80, 31).map((d, i) => <path key={i} d={d} fill="none" stroke="#0038b8" strokeWidth="5.5" />)}
+    <rect width="220" height="160" fill="url(#efc-ondas)" />
+  </svg>
+)
+const Menora = () => (
+  <svg viewBox="0 0 140 120" className="efc-menora-svg" aria-hidden="true">
+    <g fill="none" stroke="url(#efc-oro-m)" strokeWidth="4.5" strokeLinecap="round">
+      <defs><linearGradient id="efc-oro-m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff2b3" /><stop offset="1" stopColor="#d49a1e" /></linearGradient></defs>
+      <path d="M70 40 V100" />
+      {[20, 40, 60].map((r) => <path key={r} d={`M${70 - r} 40 Q${70 - r} ${40 + r * 1.05} 70 ${40 + r * 1.05} Q${70 + r} ${40 + r * 1.05} ${70 + r} 40`} />)}
+      <path d="M50 112 H90 M58 104 H82" />
+    </g>
+    {[10, 30, 50, 70, 90, 110, 130].map((x, i) => (
+      <g key={x}>
+        <rect x={x - 5} y="36" width="10" height="5" rx="1.5" fill="#e8b84a" />
+        <ellipse className="efc-llamita" cx={x} cy="28" rx="3.6" ry="8" fill="url(#efc-llama-g)" style={{ animationDelay: `-${(i * 0.17).toFixed(2)}s` }} />
+      </g>
+    ))}
+    <defs><radialGradient id="efc-llama-g" cx="50%" cy="70%" r="60%"><stop offset="0" stopColor="#fff" /><stop offset=".45" stopColor="#ffd34d" /><stop offset="1" stopColor="#ff7a1a" stopOpacity="0" /></radialGradient></defs>
+  </svg>
+)
+export function FeJudia() {
+  return <>
+    <span className="efc-caja efc-halo efc-halo-judia" style={mascara('brillo_carta')} />
+    <Magen className="efc-magen-grande" color="#5fa0ff" grosor={3.2} />
+    <Magen className="efc-magen-grande dos" color="#ffffff" grosor={1.2} />
+    <span className="efc-bandera"><span className="efc-mastil" /><BanderaIsrael /></span>
+    <span className="efc-menora"><Menora /></span>
+    {Array.from({ length: 6 }, (_, i) => (
+      <span key={i} className="efc-jai" style={{ left: `${[-14, 104, -10, 100, 8, 88][i]}%`, animationDelay: `-${(i * 0.9).toFixed(1)}s` }}>חי</span>
+    ))}
+    {Array.from({ length: 8 }, (_, i) => (
+      <Magen key={'m' + i} className="efc-magen-chispa" color={i % 2 ? '#ffffff' : '#7fb3ff'} grosor={8} />
+    )).map((el, i) => <span key={'c' + i} className="efc-magen-sube" style={{ left: `${-10 + az(i, 51) * 120}%`, animationDelay: `-${(az(i, 52) * 5).toFixed(2)}s` }}>{el}</span>)}
+  </>
+}
+
+/* ---------- Fe cristiana: cruz de luz, rayos de gloria, aureola, paloma y luz dorada que cae ---------- */
+export function FeCristiana() {
+  return <>
+    <span className="efc-rayos-luz" />
+    <span className="efc-caja efc-halo efc-halo-cristiana" style={mascara('brillo_carta')} />
+    <svg className="efc-cruz" viewBox="0 0 100 140" aria-hidden="true">
+      <defs>
+        <linearGradient id="efc-cruz-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffbe6" /><stop offset=".5" stopColor="#ffe08a" /><stop offset="1" stopColor="#e8a92a" /></linearGradient>
+        <filter id="efc-cruz-f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" /></filter>
+      </defs>
+      <path d="M42 0 H58 V38 H100 V54 H58 V140 H42 V54 H0 V38 H42 Z" fill="#fff3c4" filter="url(#efc-cruz-f)" opacity=".9" />
+      <path d="M44.5 3 H55.5 V40.5 H97 V51.5 H55.5 V137 H44.5 V51.5 H3 V40.5 H44.5 Z" fill="url(#efc-cruz-g)" />
+    </svg>
+    <span className="efc-aureola" />
+    <span className="efc-paloma">🕊️</span>
+    {Array.from({ length: 14 }, (_, i) => (
+      <span key={i} className="efc-bendicion" style={{ left: `${-12 + az(i, 61) * 124}%`, animationDelay: `-${(az(i, 62) * 5).toFixed(2)}s`, animationDuration: `${(4 + az(i, 63) * 2.5).toFixed(2)}s` }} />
+    ))}
+  </>
+}
