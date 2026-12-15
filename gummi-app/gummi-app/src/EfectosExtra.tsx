@@ -334,12 +334,45 @@ const COLORES_LUCES = ['#ff3b3b', '#ffd23f', '#3ddc84', '#3d9bff']
 // Nieve encima de la carta: sigue el borde de arriba (puntos del contorno con y pequeña), con bultos
 const PUNTOS_CONTORNO = CONTORNO.replace(/[MZ]/g, '').trim().split(' L').map((p) => p.split(',').map(Number) as [number, number])
 const BORDE_ARRIBA = PUNTOS_CONTORNO.filter(([, y]) => y <= 62).sort((a, b) => a[0] - b[0])
+// Capa de nieve: curva suave apoyada en el borde de arriba, más gorda en el centro y fina en las puntas,
+// con montoncitos redondeados (sin picos) y algún carámbano pequeño colgando
+const yBorde = (x: number) => {
+  const p = BORDE_ARRIBA
+  for (let i = 0; i < p.length - 1; i++) if (x >= p[i][0] && x <= p[i + 1][0]) {
+    const t = (x - p[i][0]) / Math.max(1e-6, p[i + 1][0] - p[i][0]); return p[i][1] + (p[i + 1][1] - p[i][1]) * t
+  }
+  return x < p[0][0] ? p[0][1] : p[p.length - 1][1]
+}
+const suave = (pts: [number, number][]) => {
+  // Catmull-Rom → curvas de Bézier
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)]
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`
+  }
+  return d
+}
+// La nieve rellena las muescas del borde (se apoya en la "envolvente" del borde, no en cada pico)
+const yEnv = (x: number) => { let m = Infinity; for (let dx = -34; dx <= 34; dx += 2) m = Math.min(m, yBorde(Math.max(0, Math.min(420, x + dx)))); return m }
 const NIEVE_ARRIBA = (() => {
-  const pts = BORDE_ARRIBA
-  const arriba = pts.map(([x, y], i) => `${x},${y - 7 - 5 * Math.abs(Math.sin(i * 1.7))}`)
-  const abajo = [...pts].reverse().map(([x, y], i) => `${x},${y + 4 + 4 * Math.abs(Math.sin(i * 2.3))}`)
-  return 'M' + arriba.join(' L') + ' L' + abajo.join(' L') + ' Z'
+  const xs: number[] = []
+  for (let x = 6; x <= 414; x += 6) xs.push(x)
+  const base = xs.map((x) => yEnv(x))
+  const arriba = xs.map((x, i) => {
+    const t = (x - 6) / 408, punta = Math.sin(Math.PI * t) ** 0.5
+    const pendiente = Math.abs((base[Math.min(i + 1, base.length - 1)] - base[Math.max(i - 1, 0)]) / 12)
+    const plano = Math.max(0.25, 1 - pendiente * 1.4)                         // en los hombros inclinados, menos nieve
+    const bultos = 0.7 + 0.3 * Math.sin(t * Math.PI * 6 + 0.8)
+    return [x, base[i] - (4 + 12 * punta * plano * bultos)] as [number, number]
+  })
+  const abajo = [...xs].reverse().map((x) => [x, Math.max(yBorde(x), yEnv(x)) + 4] as [number, number])
+  return suave(arriba) + ' L' + suave(abajo).slice(1) + ' Z'
 })()
+const CARAMBANOS = [96, 150, 268, 322].map((x, i) => {
+  const y = Math.max(yBorde(x), yEnv(x)) + 3, l = 10 + (i % 2) * 7
+  return `M${x - 4},${y} Q${x},${y + l * 1.15} ${x + 4},${y} Z`
+})
 const Acebo = () => (
   <svg viewBox="0 0 80 60" className="efc-acebo" aria-hidden="true">
     {[[-28, '#1e7a3a'], [18, '#239044'], [-4, '#1a6b33']].map(([r, c], i) => (
@@ -364,8 +397,10 @@ export function Navidad() {
       ))}
     </svg>
     <svg className="efc-borde efc-nieve-arriba" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
-      <defs><linearGradient id="efc-nieve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset="1" stopColor="#cfe3ff" /></linearGradient></defs>
+      <defs><linearGradient id="efc-nieve-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#f2f7ff" /><stop offset="1" stopColor="#c9ddf7" /></linearGradient></defs>
+      {CARAMBANOS.map((d, i) => <path key={i} d={d} fill="#e6f2ff" opacity=".9" />)}
       <path d={NIEVE_ARRIBA} fill="url(#efc-nieve-g)" />
+      <path d={NIEVE_ARRIBA} fill="none" stroke="#b8d3f5" strokeWidth="1" opacity=".6" />
     </svg>
     <svg className="efc-gorro" viewBox="0 0 100 90" aria-hidden="true">
       <defs><linearGradient id="efc-gorro-g" x1="0" x2="1"><stop offset="0" stopColor="#a5121c" /><stop offset=".5" stopColor="#e3262f" /><stop offset="1" stopColor="#a5121c" /></linearGradient></defs>
