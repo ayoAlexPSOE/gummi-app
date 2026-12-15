@@ -1,0 +1,251 @@
+// Tienda: efectos para la carta con las monedas de la app (nada de dinero real). Script 45.
+// - Arriba, tu carta con el efecto que estás mirando (o el que llevas puesto).
+// - Sobres: un efecto al azar según rareza (repetido = te devuelve monedas). Los de temporada, solo en sus fechas.
+// - Mis efectos: los que tienes; tocas uno para verlo y te lo pones.
+// - Comprar: los que se venden sueltos, por rareza. Algunos solo salen en sobres.
+// - Colores del aura: el azul es gratis.
+import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { supabase } from './supabase'
+import { aviso, confirmar } from './dialogos'
+import { medias, invalidar } from './datos'
+import { useAtras, vibra } from './movil'
+import Carta from './Carta'
+import EfectoCarta, { COLORES_AURA, type Efecto } from './EfectoCarta'
+import { pedirInclinacion } from './EfectosExtra'
+import logo from './logo.webp'
+
+type Item = { item: string; tipo: 'efecto' | 'color'; nombre: string; rareza: string; precio: number | null; temporada: string | null; orden: number }
+type Sobre = { sobre: string; nombre: string; precio: number; temporada: string | null }
+type Premio = { item: string; nombre: string; rareza: string; repetido: boolean; devuelto: number; saldo: number }
+
+const RAREZAS: [string, string][] = [['comun', 'Común'], ['rara', 'Rara'], ['epica', 'Épica'], ['legendaria', 'Legendaria'], ['fe', 'Fe'], ['temporada', 'Temporada']]
+const nombreRareza = (r: string) => RAREZAS.find(([k]) => k === r)?.[1] || r
+const AZUL = COLORES_AURA[0]
+const efectoDe = (item: string) => item.replace(/^efecto:/, '') as Efecto
+const mon = (n: number) => n.toLocaleString('es-ES')
+
+export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number | null; onSaldo: (n?: number) => void }) {
+  const [cat, setCat] = useState<Item[]>([])
+  const [tengo, setTengo] = useState<Set<string>>(new Set())
+  const [puesto, setPuesto] = useState<{ efecto: Efecto | null; color: string }>({ efecto: null, color: AZUL })
+  const [sobres, setSobres] = useState<Sobre[]>([])
+  const [mirando, setMirando] = useState<{ efecto: Efecto | null; color: string } | null>(null)
+  const [miMedia, setMiMedia] = useState<number | null>(null)
+  const [premio, setPremio] = useState<Premio | null>(null)
+  const [ocupado, setOcupado] = useState(false)
+  const [falta, setFalta] = useState(false)
+
+  const cargar = async () => {
+    const [c, i, p, s] = await Promise.all([
+      supabase.from('tienda_catalogo').select('*').eq('activo', true).order('orden'),
+      supabase.from('inventario').select('item').eq('jugador_id', yo.id),
+      supabase.from('efecto_puesto').select('efecto,color').eq('jugador_id', yo.id).maybeSingle(),
+      supabase.rpc('tienda_sobres_disponibles'),
+    ])
+    if (c.error) { setFalta(true); return }
+    setCat((c.data as Item[]) || [])
+    setTengo(new Set((i.data || []).map((x: any) => x.item)))
+    if (p.data) setPuesto({ efecto: (p.data as any).efecto || null, color: (p.data as any).color || AZUL })
+    setSobres((s.data as Sobre[]) || [])
+  }
+  useEffect(() => { cargar() }, [yo.id])
+  useEffect(() => { medias().then((m: any) => setMiMedia((m?.data || m || {})[yo.id] ?? null)).catch(() => {}) }, [yo.id])
+
+  const efectos = useMemo(() => cat.filter((x) => x.tipo === 'efecto'), [cat])
+  const colores = useMemo(() => cat.filter((x) => x.tipo === 'color'), [cat])
+  const misEfectos = efectos.filter((x) => tengo.has(x.item))
+  const ver = mirando || puesto
+  const tieneColor = (c: string) => c === AZUL || tengo.has('color:' + c)
+
+  const poner = async (efecto: Efecto | null, color = puesto.color) => {
+    const col = tieneColor(color) ? color : AZUL
+    const r = await supabase.rpc('tienda_poner', { p_efecto: efecto, p_color: col })
+    if (r.error) return aviso(r.error.message, 'error')
+    vibra()
+    setPuesto({ efecto, color: col })
+    setMirando(null)
+    invalidar('efectos')
+    aviso(efecto ? '¡Puesto! Ahora todos lo ven en tu carta' : 'Efecto quitado', 'ok')
+  }
+
+  const comprar = async (x: Item) => {
+    if (x.precio == null) return
+    if (saldo != null && saldo < x.precio) return aviso('No tienes monedas suficientes', 'error')
+    if (!(await confirmar(`¿Comprar ${x.nombre} por 🪙 ${mon(x.precio)}?`, { si: 'Comprar' }))) return
+    setOcupado(true)
+    const r = await supabase.rpc('tienda_comprar', { p_item: x.item })
+    setOcupado(false)
+    if (r.error) return aviso(r.error.message, 'error')
+    onSaldo(r.data as number)
+    setTengo((t) => new Set([...t, x.item]))
+    if (x.tipo === 'efecto') await poner(efectoDe(x.item))
+    else await poner(puesto.efecto, x.item.replace(/^color:/, ''))
+  }
+
+  const abrir = async (s: Sobre) => {
+    if (saldo != null && saldo < s.precio) return aviso('No tienes monedas suficientes', 'error')
+    if (!(await confirmar(`¿Abrir ${s.nombre} por 🪙 ${mon(s.precio)}?`, { si: 'Abrir' }))) return
+    setOcupado(true)
+    const r = await supabase.rpc('tienda_abrir_sobre', { p_sobre: s.sobre })
+    setOcupado(false)
+    if (r.error) return aviso(r.error.message, 'error')
+    const p = ((r.data as any[]) || [])[0] as Premio | undefined
+    if (!p) return
+    onSaldo(p.saldo)
+    if (!p.repetido) setTengo((t) => new Set([...t, p.item]))
+    setPremio(p)
+  }
+
+  if (falta) return <div className="card mut">Falta ejecutar el script 45 en Supabase.</div>
+
+  const mirar = (efecto: Efecto | null, color = ver.color) => {
+    vibra(8)
+    setMirando({ efecto, color })
+    // que se vea la carta con el efecto (aunque estés más abajo en la lista)
+    document.querySelector('.tienda-escaparate')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (efecto === 'holo') pedirInclinacion()
+  }
+  const sel = (e: Efecto | null) => ver.efecto === e
+
+  return (
+    <div className="tienda">
+      <div className="card tienda-escaparate">
+        <div className="tienda-carta">
+          <EfectoCarta efecto={ver.efecto} color={ver.color}><Carta p={yo} nota={miMedia} skin={yo.carta} /></EfectoCarta>
+        </div>
+        <div className="tienda-estado">
+          {mirando
+            ? <>Estás viendo <b>{efectos.find((x) => efectoDe(x.item) === mirando.efecto)?.nombre || 'sin efecto'}</b>
+              <button className="sec mini" onClick={() => setMirando(null)}>Volver al mío</button></>
+            : <>Llevas <b>{efectos.find((x) => efectoDe(x.item) === puesto.efecto)?.nombre || 'ningún efecto'}</b></>}
+        </div>
+      </div>
+
+      {sobres.length > 0 && <>
+        <h3 className="tienda-h">🎁 Sobres</h3>
+        <div className="tienda-sobres">
+          {sobres.map((s) => (
+            <button key={s.sobre} className={'tienda-sobre' + (s.temporada ? ' t-' + s.temporada : '')} disabled={ocupado} onClick={() => abrir(s)}>
+              <img src={logo} alt="" />
+              <b>{s.nombre}</b>
+              <span className="tienda-precio">🪙 {mon(s.precio)}</span>
+              <span className="mut fs12">{s.temporada ? 'Solo estos días · 40 % de que salga el de temporada' : 'Común 60 % · Rara 28 % · Épica 10 % · Legendaria 2 %'}</span>
+            </button>
+          ))}
+        </div>
+        <div className="mut fs12 tienda-nota">Si te sale uno que ya tienes, te devuelve monedas (de 100 a 1.000 según rareza).</div>
+      </>}
+
+      <h3 className="tienda-h">✨ Mis efectos</h3>
+      {!misEfectos.length
+        ? <div className="card mut fs12">Aún no tienes ninguno. Cómpralo suelto o prueba suerte con un sobre.</div>
+        : <div className="tienda-grid">
+            <button className={'tienda-item' + (sel(null) ? ' on' : '')} onClick={() => mirar(null)}><span className="nom">Sin efecto</span></button>
+            {misEfectos.map((x) => (
+              <button key={x.item} className={'tienda-item r-' + x.rareza + (sel(efectoDe(x.item)) ? ' on' : '')} onClick={() => mirar(efectoDe(x.item))}>
+                <span className="nom">{x.nombre}</span>
+                {puesto.efecto === efectoDe(x.item) && <span className="tienda-puesto">Puesto</span>}
+              </button>
+            ))}
+          </div>}
+      {mirando && mirando.efecto !== puesto.efecto && (mirando.efecto == null || tengo.has('efecto:' + mirando.efecto)) && (
+        <button className="tienda-poner" onClick={() => poner(mirando.efecto)}>{mirando.efecto ? 'Ponérmelo' : 'Quitar mi efecto'}</button>
+      )}
+
+      {(ver.efecto === 'aura') && <>
+        <h3 className="tienda-h">🎨 Color del aura</h3>
+        <div className="tienda-colores">
+          {[AZUL, ...colores.map((c) => c.item.replace(/^color:/, ''))].map((c) => {
+            const it = colores.find((x) => x.item === 'color:' + c)
+            const mio = tieneColor(c)
+            return (
+              <button key={c} className={'tienda-color' + (ver.color === c ? ' on' : '')} style={{ ['--c' as any]: c }}
+                onClick={() => mio && puesto.efecto === 'aura' && !mirando ? poner('aura', c) : mirar('aura', c)}>
+                <i />{mio ? <span>{puesto.efecto === 'aura' && puesto.color === c ? 'Puesto' : 'Tuyo'}</span> : <span>🪙 {mon(it?.precio || 0)}</span>}
+              </button>
+            )
+          })}
+        </div>
+        {mirando?.efecto === 'aura' && !tieneColor(mirando.color) && (() => {
+          const it = colores.find((x) => x.item === 'color:' + mirando.color)
+          return it ? <button className="tienda-poner" disabled={ocupado} onClick={() => comprar(it)}>Comprar {it.nombre} · 🪙 {mon(it.precio || 0)}</button> : null
+        })()}
+        {mirando?.efecto === 'aura' && tieneColor(mirando.color) && tengo.has('efecto:aura') && (mirando.color !== puesto.color || puesto.efecto !== 'aura') && (
+          <button className="tienda-poner" onClick={() => poner('aura', mirando.color)}>Ponerme el aura en este color</button>
+        )}
+      </>}
+
+      <h3 className="tienda-h">🛒 Comprar</h3>
+      {RAREZAS.map(([r, nom]) => {
+        const xs = efectos.filter((x) => x.rareza === r && !tengo.has(x.item))
+        if (!xs.length) return null
+        return (
+          <div key={r} className="tienda-rareza">
+            <div className={'tienda-rareza-t r-' + r}>{nom}</div>
+            <div className="tienda-grid">
+              {xs.map((x) => (
+                <button key={x.item} className={'tienda-item r-' + x.rareza + (sel(efectoDe(x.item)) ? ' on' : '')} onClick={() => mirar(efectoDe(x.item))}>
+                  <span className="nom">{x.nombre}</span>
+                  <span className="tienda-precio">{x.precio != null ? '🪙 ' + mon(x.precio) : x.temporada ? '🎁 Sobre de temporada' : '🎁 Solo en sobres'}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+      {mirando?.efecto && !tengo.has('efecto:' + mirando.efecto) && (() => {
+        const it = efectos.find((x) => efectoDe(x.item) === mirando.efecto)
+        if (!it) return null
+        return it.precio != null
+          ? <button className="tienda-poner" disabled={ocupado} onClick={() => comprar(it)}>Comprar {it.nombre} · 🪙 {mon(it.precio)}</button>
+          : <div className="card mut fs12 tienda-nota">{it.nombre} no se vende suelto: solo puede salir en {it.temporada ? 'el sobre de su temporada' : 'un sobre'}.</div>
+      })()}
+
+      {premio && <AbrirSobre yo={yo} nota={miMedia} p={premio} color={puesto.color}
+        onPoner={() => { const e = efectoDe(premio.item); setPremio(null); poner(e) }}
+        onCerrar={() => setPremio(null)} />}
+    </div>
+  )
+}
+
+// Animación de abrir un sobre de efectos (mismo estilo que los sobres de cartas)
+function AbrirSobre({ yo, nota, p, color, onPoner, onCerrar }: { yo: any; nota: number | null; p: Premio; color: string; onPoner: () => void; onCerrar: () => void }) {
+  const nivel = p.rareza === 'legendaria' ? 3 : p.rareza === 'epica' || p.rareza === 'temporada' ? 2 : 1
+  const [s1, s2] = ({ comun: ['#9fd8ff', '#102a4a'], rara: ['#6be0ff', '#06304a'], epica: ['#c77dff', '#2a0b4a'], legendaria: ['#ffd23f', '#3a2808'], temporada: ['#ff8a3d', '#3a1408'], fe: ['#fff1b0', '#2a2410'] } as Record<string, string[]>)[p.rareza] || ['#9fd8ff', '#102a4a']
+  const [fase, setFase] = useState<'sobre' | 'destello' | 'carta'>('sobre')
+  const espera = nivel === 3 ? 2600 : nivel === 2 ? 2000 : 1500
+  const chispas = nivel === 3 ? 26 : nivel === 2 ? 16 : 10
+  useAtras(true, onCerrar)
+  useEffect(() => {
+    vibra(20)
+    const t1 = setTimeout(() => { setFase('destello'); vibra(nivel === 3 ? 80 : 40) }, espera)
+    const t2 = setTimeout(() => setFase('carta'), espera + (nivel === 3 ? 500 : 300))
+    return () => { clearTimeout(t1); clearTimeout(t2) }
+  }, [])
+  const saltar = () => setFase('carta')
+  return createPortal(
+    <div className={'sobre-capa fase-' + fase + ' nivel-' + nivel} style={{ ['--s1' as any]: s1, ['--s2' as any]: s2, ['--dur' as any]: espera / 1000 - 0.5 + 's' }} onClick={saltar} role="dialog" aria-label={`Efecto: ${p.nombre}`}>
+      <div className="sobre-rayos" />
+      {fase !== 'carta' && <div className="sobre"><div className="sobre-brillo" /><img src={logo} alt="" /></div>}
+      {fase === 'destello' && <div className="sobre-flash" />}
+      {nivel === 3 && fase !== 'carta' && <div className="sobre-aura" />}
+      {fase === 'carta' && (
+        <div className="sobre-resultado" onClick={(e) => e.stopPropagation()}>
+          <div className="sobre-titulo">{p.repetido ? 'Repetido' : nivel === 3 ? '¡Efecto legendario!' : nivel === 2 ? '¡Efecto épico!' : '¡Nuevo efecto!'}</div>
+          <div className="sobre-carta tienda-sobre-carta">
+            <EfectoCarta efecto={efectoDe(p.item)} color={color}><Carta p={yo} nota={nota} skin={yo.carta} /></EfectoCarta>
+          </div>
+          <div className="sobre-nombre">{p.nombre}</div>
+          <div className="mut fs12">{nombreRareza(p.rareza)}{p.repetido ? ` · Ya lo tenías: te devolvemos 🪙 ${mon(p.devuelto)}` : ''}</div>
+          <div className="row mt14" style={{ gap: 8, justifyContent: 'center' }}>
+            {!p.repetido && <button onClick={() => { vibra(); onPoner() }}>Ponérmelo</button>}
+            <button className="sec" onClick={onCerrar}>Cerrar</button>
+          </div>
+        </div>
+      )}
+      {[...Array(chispas)].map((_, i) => <i key={i} className="sobre-chispa" style={{ ['--i' as any]: i, ['--n' as any]: chispas }} />)}
+    </div>,
+    document.body,
+  )
+}

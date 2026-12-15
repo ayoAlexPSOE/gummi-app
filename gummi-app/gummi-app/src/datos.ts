@@ -50,3 +50,13 @@ export const medias = () =>
     for (const x of r.data || []) if (x.nota != null) m[x.jugador_id] = Number(x.nota)
     return { data: m, error: null }
   })
+
+// Efectos de carta que lleva cada jugador (script 45): id del jugador -> { efecto, color }.
+// Solo en el entorno de pruebas de apuestas, hasta que la tienda pase a producción.
+export const efectosPuestos = () =>
+  guardado<Record<string, { efecto: string; color: string }>>('efectos', async () => {
+    const r = await supabase.from('efecto_puesto').select('jugador_id,efecto,color').not('efecto', 'is', null)
+    const m: Record<string, { efecto: string; color: string }> = {}
+    for (const x of r.data || []) m[x.jugador_id] = { efecto: x.efecto, color: x.color }
+    return { data: m, error: null }   // si falta el script 45, simplemente nadie lleva efecto
+  })

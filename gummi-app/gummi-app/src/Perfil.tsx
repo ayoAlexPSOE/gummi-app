@@ -5,6 +5,7 @@ import { invalidar, ranking } from './datos'
 import Numero from './Numero'
 import Avatar from './Avatar'
 import Carta from './Carta'
+import EfectoCarta, { useEfectosPuestos, type Efecto } from './EfectoCarta'
 import MisCartas from './MisCartas'
 import SobreCarta from './SobreCarta'
 import { CARTAS, DatosCartas, datosCartas, cartaElegida, elegirCarta, basePorMedia, carta as defCarta, conseguida } from './cartas'
@@ -54,6 +55,7 @@ export async function prepararFoto(file: File): Promise<{ blob: Blob; ext: 'png'
 }
 
 export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo: any; onGuardado: () => void; onAdmin?: () => void; onVistaJugador?: () => void }) {
+  const efectos = useEfectosPuestos()
   // Beta: tu carta (la media solo la tiene el admin por ahora)
   const [miMedia, setMiMedia] = useState<number | null | undefined>(undefined)
   useEffect(() => { if (!yo.es_entrenador) cargarMedias().then((r) => setMiMedia(r.data[yo.id] ?? null)) }, [yo.id])
@@ -171,7 +173,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
     <>
 
       <div className="perfil-cab">
-        {miMedia !== undefined ? <Carta p={yo} nota={miMedia} skin={cartaPuesta} /> : <Avatar p={yo} size={96} />}
+        {miMedia !== undefined ? (efectos?.[yo.id] ? <EfectoCarta efecto={efectos[yo.id].efecto as Efecto} color={efectos[yo.id].color}><Carta p={yo} nota={miMedia} skin={cartaPuesta} /></EfectoCarta> : <Carta p={yo} nota={miMedia} skin={cartaPuesta} />) : <Avatar p={yo} size={96} />}
         <div className="f1 min0">
           <div className="perfil-nombre">{yo.apodo || yo.nombre}</div>
                     <div className="row mt6">
