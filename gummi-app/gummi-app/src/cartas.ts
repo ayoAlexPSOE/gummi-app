@@ -122,6 +122,7 @@ export const CARTAS: DefCarta[] = [
   { id: 'coleccionista', nombre: 'Judio', grupo: 'especial', emoji: '🕎', como: 'Consigue 25 cartas de la colección, solo para absolutos judios sionistas', progreso: (d) => hasta(25, d.cartas ?? 0) },
   // Cartas que solo salen en el sobre de cartas de la tienda (script 47). De momento solo en el entorno de apuestas.
   ...(ENTORNO === 'APUESTAS' ? CARTAS_TIENDA : []),
+  { id: 'coleccionista', nombre: 'Judio', grupo: 'especial', emoji: '🕎', como: 'Consigue 45 cartas de la colección, solo para absolutos judios sionistas', progreso: (d) => hasta(45, d.cartas ?? 0) },
 ]
 
 export const carta = (id?: string | null) => CARTAS.find((c) => c.id === id)

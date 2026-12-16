@@ -48,6 +48,9 @@ with c(script, que, ok) as (values
   ('45_tienda',           'tienda de efectos',           to_regprocedure('public.tienda_abrir_sobre(text)') is not null),
   ('46_tienda_rotacion',  'tienda del día por turnos',   to_regprocedure('public.tienda_diaria()') is not null and pg_get_functiondef('public.tienda_diaria()'::regprocedure) like '%2026-01-01%'),
   ('47_sobre_cartas',     'sobre de cartas en la tienda', to_regprocedure('public.tienda_abrir_sobre_cartas()') is not null)
+  ('32_coleccionista_25', 'coleccionista a 25',          (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) ~ 'x\.n >= (25|45)'),
+  ('33_medias_tramos',    'medias por tramos',           (select prosrc from pg_proc where oid = to_regprocedure('public.notas_jugadores()')) like '%constancia%'),
+  ('48_cartas_sin_sobre', 'cartas sin sobre, coleccionista 45', (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) like '%x.n >= 45%')
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;
