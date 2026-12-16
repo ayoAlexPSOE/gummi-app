@@ -25,7 +25,7 @@ type Props = {
 const esPortero = (j: any) => j.posicion === 'portero'
 const suma = (ids: string[], mediaDe: (id: string) => number) => ids.reduce((s, i) => s + mediaDe(i), 0)
 const mediaIds = (ids: string[], mediaDe: (id: string) => number) => (ids.length ? Math.round(suma(ids, mediaDe) / ids.length) : 0)
-const nombreCorto = (j: any) => j?.nombre || '¿?'
+const nombreCorto = (j: any) => j?.apodo || j?.nombre || '¿?'
 
 // Barra que enseña qué equipo va más fuerte y por cuánto (diferencia de medias)
 function Balanza({ a, b, mediaDe, equipos }: { a: string[]; b: string[]; mediaDe: (id: string) => number; equipos: [Equipo, Equipo] }) {
