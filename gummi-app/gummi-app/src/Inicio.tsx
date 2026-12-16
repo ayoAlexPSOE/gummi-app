@@ -126,7 +126,7 @@ export default function Inicio({ yo, onPartido, onVotar, sobres = 0, onAbrirSobr
                   const c = color(col)
                   const js = d.part.filter((x: any) => x.partido_id === prox.id && x.equipo === eq)
                     .map((x: any) => d.perfiles.find((j: any) => j.id === x.jugador_id) || { id: x.jugador_id, nombre: 'Invitado' })
-                    .sort((a: any, b: any) => (a.posicion === 'portero' ? -1 : 0) - (b.posicion === 'portero' ? -1 : 0) || a.nombre.localeCompare(b.nombre))
+                    .sort((a: any, b: any) => (a.posicion === 'portero' ? -1 : 0) - (b.posicion === 'portero' ? -1 : 0) || (a.apodo || a.nombre).localeCompare(b.apodo || b.nombre))
                   return (
                     <div key={eq} className={'eq-inicio-col' + (miEq?.equipo === eq ? ' mio' : '')} style={{ ['--eq' as any]: c?.ui || (eq === 'A' ? '#5b8cff' : '#ff5a66') }}>
                       <div className="eq-inicio-tit">
@@ -137,7 +137,7 @@ export default function Inicio({ yo, onPartido, onVotar, sobres = 0, onAbrirSobr
                       {js.map((j: any) => (
                         <div key={j.id} className={'eq-inicio-j' + (j.id === yo.id ? ' yo' : '')}>
                           <Avatar p={j} size={22} />
-                          <span>{j.nombre}</span>
+                          <span>{j.apodo || j.nombre}</span>
                           {j.posicion === 'portero' && <span className="eq-inicio-por" title="Portero">🧤</span>}
                         </div>
                       ))}
