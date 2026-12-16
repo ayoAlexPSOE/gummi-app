@@ -655,6 +655,48 @@ export function OroLiquido() {
   </>
 }
 
+/* ---------- Lava: como el oro líquido, pero lava fundida que gotea por la carta, con costra, brillo y brasas ---------- */
+export function LavaGotea() {
+  const k = useK()
+  return <>
+    <span className="efc-caja efc-halo efc-lava-halo" style={mascara('brillo_carta')} />
+    <svg className="efc-borde efc-lavag-capa" viewBox="0 0 420 588" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={k('efc-lava-g')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a0c02" /><stop offset=".03" stopColor="#ff3d00" /><stop offset=".07" stopColor="#ff9a1f" />
+          <stop offset=".11" stopColor="#ff4d00" /><stop offset=".16" stopColor="#b8180a" /><stop offset=".2" stopColor="#ff7a12" />
+        </linearGradient>
+        <filter id={k('efc-lava-f')} x="-5%" y="-20%" width="110%" height="140%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="b" />
+          <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+          <feGaussianBlur in="goo" stdDeviation=".6" result="suave" />
+          {/* costra oscura a manchas por encima de la lava */}
+          <feTurbulence type="fractalNoise" baseFrequency=".03 .05" numOctaves="2" seed="7" result="ruido" />
+          <feColorMatrix in="ruido" type="matrix" values="0 0 0 0 .22  0 0 0 0 .04  0 0 0 0 .01  0 0 0 -16 6.1" result="costra0" />
+          <feComposite in="costra0" in2="suave" operator="in" result="costra" />
+          <feGaussianBlur in="suave" stdDeviation="3" result="relieve" />
+          <feSpecularLighting in="relieve" surfaceScale="5" specularConstant=".8" specularExponent="18" lightingColor="#ffc070" result="esp">
+            <feDistantLight azimuth="235" elevation="50" />
+          </feSpecularLighting>
+          <feComposite in="esp" in2="suave" operator="in" result="esp2" />
+          <feComposite in="suave" in2="esp2" operator="arithmetic" k1="0" k2="1" k3=".7" k4="0" result="brillo" />
+          <feMerge><feMergeNode in="brillo" /><feMergeNode in="costra" /></feMerge>
+        </filter>
+      </defs>
+      <g filter={k.url('efc-lava-f')} fill={k.url('efc-lava-g')}>
+        <path d={NIEVE_ARRIBA} />
+        {GOTAS.map((g, i) => <path key={i} d={g.d} />)}
+      </g>
+    </svg>
+    {GOTAS.filter((_, i) => i % 2 === 1).map((g, i) => (
+      <span key={i} className="efc-lava-gota" style={{ left: `${(g.bx / 420) * 100 + 1}%`, top: `${(g.by / 588) * 100}%`, animationDelay: `-${(az(i, 51) * 3).toFixed(2)}s`, animationDuration: `${(2 + az(i, 52) * 1.5).toFixed(1)}s` }} />
+    ))}
+    {Array.from({ length: 10 }, (_, i) => (
+      <span key={'b' + i} className="efc-lava-brasa" style={{ left: `${-6 + az(i, 53) * 112}%`, animationDelay: `-${(az(i, 54) * 4).toFixed(2)}s`, animationDuration: `${(2.6 + az(i, 55) * 2).toFixed(1)}s` }} />
+    ))}
+  </>
+}
+
 /* ---------- Neón: el borde de la carta como un tubo de neón (rosa y cian) que se enciende y parpadea ---------- */
 export function Neon() {
   return <>

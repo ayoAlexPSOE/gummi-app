@@ -1693,3 +1693,13 @@ button.ql15-op { padding:8px 0; }
 .tienda-carta-mini .nom { font-weight:700; font-size:11px; line-height:1.2; margin-top:4px; }
 .tienda-carta-mini .tienda-precio { font-size:12px; }
 .tienda-carta-mini.fuera { opacity:.55; }
+
+/* ---------- Lava que gotea ---------- */
+.efc-lavag-capa { z-index:3; filter:drop-shadow(0 0 .8cqw #ff6a00) drop-shadow(0 .4cqw .5cqw #000a); animation:efc-lava-late 2.2s ease-in-out infinite alternate; }
+@keyframes efc-lava-late { from { filter:drop-shadow(0 0 .6cqw #ff5a00) drop-shadow(0 .4cqw .5cqw #000a) brightness(.92); } to { filter:drop-shadow(0 0 1.6cqw #ff8a1a) drop-shadow(0 .4cqw .5cqw #000a) brightness(1.12); } }
+.efc-lava-halo { background:radial-gradient(closest-side, #ff8a1a, #c81d0a 70%, transparent); opacity:.55; animation:efc-au-late 2.2s ease-in-out infinite alternate; }
+.efc-lava-gota { position:absolute; z-index:3; width:1.9cqw; height:2.8cqw; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; pointer-events:none; translate:-50% 0;
+  background:radial-gradient(circle at 40% 35%, #fff2b0, #ffb02e 35%, #ff4d00 70%, #7a1404); box-shadow:0 0 1.2cqw #ff6a00, 0 0 2.4cqw #ff3d0066; opacity:0; animation:efc-oro-gota 2.6s ease-in infinite; }
+.efc-lava-brasa { position:absolute; z-index:3; bottom:4%; width:1cqw; height:1cqw; border-radius:50%; pointer-events:none; background:#ffd25a; box-shadow:0 0 1cqw #ff7a12, 0 0 2cqw #ff4d00;
+  opacity:0; animation:efc-lava-brasa 3s ease-out infinite; }
+@keyframes efc-lava-brasa { 0% { transform:translate(0,0) scale(1); opacity:0; } 10% { opacity:1; } 100% { transform:translate(3cqw,-90cqw) scale(.3); opacity:0; } }
