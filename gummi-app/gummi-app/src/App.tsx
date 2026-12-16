@@ -234,6 +234,7 @@ export default function App() {
     else if (destino === 'votar') setTab('votar')
     else if (destino === 'logros') { setVistaRanking('logros'); setTab('ranking') }
     else if (destino === 'sobre') setTab('inicio')
+    else if (destino === 'cartas') setTab('perfil')   // carta nueva por logro (ya sin sobre): a tu colección
     else setTab('partidos')
   }
 
