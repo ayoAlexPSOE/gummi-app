@@ -1670,3 +1670,11 @@ button.ql15-op { padding:8px 0; }
 .tienda-carta-mini .tienda-precio { font-size:12px; }
 .tienda-carta-mini.fuera { opacity:.55; }
 
+
+/* Sitio del efecto en directo (el lienzo WebGL solo existe cuando la carta está cerca de la pantalla) */
+.efc-fuego-sitio { z-index:-1; pointer-events:none; }
+.efc-fuego-sitio > .efc-fuego-vivo { position:absolute; inset:0; width:100%; height:100%; left:0; top:0; }
+.efc-fuego-reposo { position:absolute; inset:18% 20% 14%; border-radius:30%; filter:blur(3cqw); opacity:.55;
+  background:radial-gradient(closest-side, #ff8a1a, #ff3d0088 60%, transparent); }
+.efc-fuego-reposo.m-aura { background:radial-gradient(closest-side, var(--c, #3d8bff), transparent); }
+.efc-fuego-reposo.m-estrellas { background:radial-gradient(closest-side, #ffd76a, #ffb52e66 60%, transparent); }

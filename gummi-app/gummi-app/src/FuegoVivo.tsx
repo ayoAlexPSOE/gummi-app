@@ -191,7 +191,46 @@ const aRGB = (hex: string) => {
   return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
 }
 
-export default function FuegoVivo({ modo = 'fuego', color = '#3d8bff' }: { modo?: 'fuego' | 'aura' | 'estrellas'; color?: string }) {
+// Los móviles (sobre todo iPhone) solo aguantan unos 16 lienzos WebGL a la vez. Para que una plantilla llena
+// de efectos no se quede sin ninguno: el lienzo solo existe mientras la carta está en pantalla (o cerca), y
+// como mucho hay MAX_GL a la vez; si se pasa, esa carta enseña un brillo sencillo hasta que haya hueco.
+const MAX_GL = 10
+let activos = 0
+const esperando = new Set<() => void>()
+const liberar = () => { activos--; const f = esperando.values().next().value; if (f) { esperando.delete(f); f() } }
+
+type Props = { modo?: 'fuego' | 'aura' | 'estrellas'; color?: string }
+export default function FuegoVivo(props: Props) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [cerca, setCerca] = useState(false)
+  const [plaza, setPlaza] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let quitar: ReturnType<typeof setTimeout> | undefined
+    const io = new IntersectionObserver((e) => {
+      clearTimeout(quitar)
+      if (e[0].isIntersecting) setCerca(true)
+      else quitar = setTimeout(() => setCerca(false), 1500)   // al salir de pantalla se libera el lienzo
+    }, { rootMargin: '250px' })
+    io.observe(el)
+    return () => { clearTimeout(quitar); io.disconnect() }
+  }, [])
+  useEffect(() => {
+    if (!cerca) return
+    let mia = false
+    const coger = () => { activos++; mia = true; setPlaza(true) }
+    if (activos < MAX_GL) coger(); else esperando.add(coger)
+    return () => { esperando.delete(coger); if (mia) { setPlaza(false); liberar() } }
+  }, [cerca])
+  return (
+    <span ref={ref} className="efc-caja efc-fuego-sitio" aria-hidden="true">
+      {cerca && plaza ? <FuegoVivoGL {...props} /> : <span className={'efc-fuego-reposo m-' + (props.modo || 'fuego')} style={{ ['--c' as any]: props.color }} />}
+    </span>
+  )
+}
+
+function FuegoVivoGL({ modo = 'fuego', color = '#3d8bff' }: Props) {
   const colorRef = useRef(color)
   colorRef.current = color
   const ref = useRef<HTMLCanvasElement>(null)
