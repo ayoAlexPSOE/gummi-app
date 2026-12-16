@@ -142,123 +142,6 @@ void main(){
   gl_FragColor = vec4(min(rgb, vec3(al)), al);
 }`
 
-// Lava: costra oscura agrietada pegada a la carta; por las grietas asoma lava que late, y suben brasas.
-const FRAG_LAVA = `precision mediump float;
-varying vec2 v; uniform sampler2D uD; uniform float uT; uniform vec3 uC;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
-vec2 hash2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))))*43758.5453); }
-float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x), f.y); }
-float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return s; }
-float D(vec2 q){ return texture2D(uD, q).r*255. - 128.; }
-
-// distancia a la grieta más cercana (borde entre celdas de Voronoi)
-float grieta(vec2 p){
-  vec2 i = floor(p), f = fract(p); float d1 = 8., d2 = 8.;
-  for (int y=-1; y<=1; y++) for (int x=-1; x<=1; x++){
-    vec2 g = vec2(float(x), float(y)); vec2 o = hash2(i+g); o = .5 + .45*sin(uT*.35 + 6.2831*o);
-    float d = length(g + o - f);
-    if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
-  }
-  return d2 - d1;
-}
-void main(){
-  vec2 uv = v*vec2(1., 1.25);
-  float d = D(v);
-  float abajo = smoothstep(.74, .9, v.y);
-  float ancho = mix(46., 26., abajo);
-  float n = fbm(uv*6. + vec2(uT*.08, -uT*.12));
-  float zona = clamp(1. - (d + 4. - (n - .5)*26.)/ancho, 0., 1.); // franja de costra con borde irregular
-  float g = grieta(uv*15. + vec2(0., uT*.05));
-  float pulso = .75 + .25*sin(uT*2.2 + n*6.);
-  float lava = smoothstep(.1, .0, g)*(.6 + .7*n)*pulso*smoothstep(.0, .35, zona);          // brillo en las grietas
-  float calor = clamp(lava + pow(zona, 3.)*.9, 0., 1.5);
-  vec3 c = mix(vec3(.08,.02,.01), vec3(.75,.12,.01), smoothstep(.05,.35,calor));
-  c = mix(c, vec3(1.,.45,.04), smoothstep(.35,.75,calor));
-  c = mix(c, vec3(1.,.9,.5), smoothstep(.8,1.2,calor));
-  float a = smoothstep(.0, .25, zona)*(.85 + .15*n);
-  // brasas que suben
-  vec2 bg = vec2(uv.x*30., uv.y*24. + uT*3.2); vec2 id = floor(bg), fr = fract(bg) - .5;
-  float b = step(.93, hash(id))*smoothstep(.15, 0., length(fr*vec2(1.4,.8)))*clamp(1. - d/120., 0., 1.)*step(2., d)*(1.-abajo);
-  b *= .5 + .5*sin(uT*6. + hash(id+2.)*20.);
-  float halo = .35*clamp(1. - d/80., 0., 1.)*(1.-abajo*.5)*pulso;
-  vec3 col = c*a + vec3(1.,.35,.03)*halo*(1.-a) + vec3(1.,.7,.25)*b;
-  gl_FragColor = vec4(min(col, vec3(1.)), clamp(max(max(a, halo), b), 0., 1.));
-}`
-
-// Tóxico: humo verde espeso que sube desde la carta, burbujas que flotan y revientan, y un brillo radiactivo.
-const FRAG_TOXICO = `precision mediump float;
-varying vec2 v; uniform sampler2D uD; uniform float uT; uniform vec3 uC;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
-vec2 hash2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))))*43758.5453); }
-float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x), f.y); }
-float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return s; }
-float D(vec2 q){ return texture2D(uD, q).r*255. - 128.; }
-
-void main(){
-  vec2 uv = v*vec2(1., 1.25);
-  float d = D(v);
-  float abajo = smoothstep(.72, .88, v.y);
-  // humo en volutas: ruido estirado hacia arriba, que sube despacio y se retuerce
-  float n  = fbm(vec2(uv.x*6.5, uv.y*2.2 + uT*.55));
-  float n2 = fbm(vec2(uv.x*11. + 2., uv.y*4. + uT*1.1));
-  vec2 q = v + vec2((n2-.5)*.05 + .02*sin(uv.y*9. + uT), .13*n*n);
-  float dd = D(q) + 4.;
-  float alt = mix(mix(45., 95., smoothstep(.4,.15,v.y)), 18., abajo);
-  float h = alt*(.12 + 2.3*pow(n*n2, 1.3));
-  float f = clamp(1. - dd/h, 0., 1.);
-  float humo = pow(f, 1.6)*(.5 + .7*n2);
-  vec3 c = mix(vec3(.02,.12,.03), vec3(.2,.7,.08), smoothstep(.05,.45,humo));
-  c = mix(c, vec3(.7,1.,.3), smoothstep(.55,.95,humo));
-  float a = smoothstep(.04, .5, humo)*.78;
-  // burbujas: anillos que suben y a veces revientan
-  vec2 bg = vec2(uv.x*16., uv.y*12. + uT*1.1); vec2 id = floor(bg), fr = fract(bg) - .5;
-  float hb = hash(id); vec2 o = (hash2(id+3.)-.5)*.4;
-  float r = .12 + .14*hash(id+7.);
-  float anillo = smoothstep(.035, .0, abs(length(fr - o) - r));
-  float brillo = smoothstep(.05, .0, length(fr - o - vec2(-r*.4, -r*.4)));
-  float bur = step(.86, hb)*(anillo*.9 + brillo)*clamp(1. - d/110., 0., 1.)*step(3., d)*(1.-abajo);
-  float halo = .3*clamp(1. - d/90., 0., 1.)*(.8 + .2*sin(uT*3.));
-  vec3 col = c*a + vec3(.4,1.,.15)*halo*(1.-a) + vec3(.75,1.,.5)*bur;
-  gl_FragColor = vec4(min(col, vec3(1.)), clamp(max(max(a, halo), bur), 0., 1.));
-}`
-
-// Agujero negro: un remolino que gira detrás de la carta, con brazos en espiral, anillo de luz y partículas que caen dentro.
-const FRAG_PORTAL = `precision mediump float;
-varying vec2 v; uniform sampler2D uD; uniform float uT; uniform vec3 uC;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
-vec2 hash2(vec2 p){ return fract(sin(vec2(dot(p,vec2(127.1,311.7)), dot(p,vec2(269.5,183.3))))*43758.5453); }
-float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x), f.y); }
-float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*noise(p); p=p*2.03+vec2(1.7,9.2); a*=.5; } return s; }
-float D(vec2 q){ return texture2D(uD, q).r*255. - 128.; }
-
-void main(){
-  vec2 uv = (v - vec2(.5, .53))*vec2(1., 1.25);
-  float r = length(uv), ang = atan(uv.y, uv.x);
-  float d = D(v);
-  // espiral: el ángulo se tuerce con el radio y gira con el tiempo
-  float tw = ang*2. - 5.*log(r + .03) - uT*1.3;
-  float brazos = pow(.5 + .5*sin(tw), 2.);
-  float n = fbm(vec2(tw*1.2, r*8.) + vec2(0., uT*.3));
-  float disco = smoothstep(.72, .32, r)*smoothstep(.0, .35, r);
-  float e = disco*(.35 + .9*brazos*n);
-  float anillo = smoothstep(.014, .0, abs(r - .5 - .012*sin(ang*5. + uT*2.)))*.55;
-  vec3 c = mix(vec3(.15,.02,.35), vec3(.55,.2,1.), smoothstep(.1,.6,e));
-  c = mix(c, vec3(.4,.85,1.), smoothstep(.6,1.,e));
-  c = mix(c, vec3(1.), anillo*.8);
-  float a = clamp(smoothstep(.05, .5, e) + anillo, 0., 1.);
-  // partículas que caen en espiral hacia el centro
-  float pr = fract(r*7. + uT*.6);
-  vec2 cel = vec2(floor(r*7. + uT*.6), floor((tw)*4.));
-  float p = step(.85, hash(cel))*smoothstep(.12, .0, abs(pr - .5))*smoothstep(.25, .0, abs(fract(tw*.3183) - .5));
-  p *= disco;
-  float fuera = smoothstep(-4., 8., d);           // solo se ve fuera de la carta
-  vec3 col = (c*a + vec3(.8,.9,1.)*p)*fuera;
-  gl_FragColor = vec4(min(col, vec3(1.)), clamp(max(a, p)*fuera, 0., 1.));
-}`
-
 // Distancia al borde calculada con la silueta real de la carta que lleva el jugador
 // (cada diseño tiene el marco un poco distinto). Rejilla de 200×250 = lienzo 600×750 a 1/3.
 const RW = 200, RH = 250, ESC = 3
@@ -308,7 +191,7 @@ const aRGB = (hex: string) => {
   return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
 }
 
-export default function FuegoVivo({ modo = 'fuego', color = '#3d8bff' }: { modo?: 'fuego' | 'aura' | 'estrellas' | 'lava' | 'toxico' | 'portal'; color?: string }) {
+export default function FuegoVivo({ modo = 'fuego', color = '#3d8bff' }: { modo?: 'fuego' | 'aura' | 'estrellas'; color?: string }) {
   const colorRef = useRef(color)
   colorRef.current = color
   const ref = useRef<HTMLCanvasElement>(null)
@@ -321,7 +204,7 @@ export default function FuegoVivo({ modo = 'fuego', color = '#3d8bff' }: { modo?
     let vivo = true, raf = 0, visible = true
     const sh = (t: number, src: string) => { const s = gl.createShader(t)!; gl.shaderSource(s, src); gl.compileShader(s); return s }
     const pr = gl.createProgram()!
-    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, ({ aura: FRAG_AURA, estrellas: FRAG_ESTRELLAS, lava: FRAG_LAVA, toxico: FRAG_TOXICO, portal: FRAG_PORTAL } as Record<string, string>)[modo] || FRAG_FUEGO)); gl.linkProgram(pr)
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, ({ aura: FRAG_AURA, estrellas: FRAG_ESTRELLAS } as Record<string, string>)[modo] || FRAG_FUEGO)); gl.linkProgram(pr)
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { setSinGL(true); return }
     gl.useProgram(pr)
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b)
