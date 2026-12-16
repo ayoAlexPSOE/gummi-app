@@ -22,6 +22,7 @@ export type DatosCartas = {
   jugoHalloween: boolean
   jugoInvierno: boolean
   jugoVerano: boolean
+  onceIdeal?: number // veces en el once ideal (script 49)
   cartas?: number // cartas conseguidas (sin contar la de Coleccionista)
   tengo?: Set<string> // cartas que Supabase dice que tiene (script 29); si no hay, se calcula aquí
 }
@@ -80,6 +81,8 @@ export const CARTAS: DefCarta[] = [
   { id: 'goleador', nombre: 'Goleador', grupo: 'especial', como: 'Marca 50 goles en la peña', progreso: (d) => hasta(50, d.goles) },
   { id: 'asistente', nombre: 'Asistente', grupo: 'especial', como: 'Da 30 asistencias', progreso: (d) => hasta(30, d.asistencias) },
   { id: 'veterano', nombre: 'Veterano', grupo: 'especial', como: 'Juega 50 partidos', progreso: (d) => hasta(50, d.partidos) },
+  { id: 'fiel', nombre: 'Fiel', grupo: 'especial', emoji: '🛡️', como: 'Juega 25 partidos', progreso: (d) => hasta(25, d.partidos) },
+  { id: 'onceideal', nombre: 'Once ideal', grupo: 'especial', emoji: '⭐', como: 'Sal 20 veces en el once ideal', progreso: (d) => hasta(20, d.onceIdeal ?? 0), etiqueta: (n) => `Has salido ${n} ${n === 1 ? 'vez' : 'veces'}` },
   { id: 'colores', nombre: 'Arcoíris', grupo: 'especial', claro: true, como: 'Juega con los 4 colores de camiseta', progreso: (d) => hasta(4, d.colores) },
   { id: 'navidad', nombre: 'Navidad', grupo: 'especial', emoji: '🎄', como: 'Marca un gol en un partido de diciembre', progreso: (d) => si(d.golEnDiciembre) },
   { id: 'espiritu', nombre: 'Espíritu navideño', grupo: 'especial', emoji: '🎅', claro: true, como: 'Juega 3 partidos en un mismo diciembre', progreso: (d) => hasta(3, d.partidosDiciembre) },
@@ -139,9 +142,10 @@ function mvpDe(partido: number): Promise<string[]> {
 }
 
 export async function datosCartas(jugador: string, stats: any, media: number | null): Promise<DatosCartas> {
-  const [pa, ev] = await Promise.all([
+  const [pa, ev, oi] = await Promise.all([
     supabase.from('participaciones').select('partido_id,equipo').eq('jugador_id', jugador),
     supabase.from('eventos').select('partido_id,tipo').eq('jugador_id', jugador).eq('tipo', 'gol'),
+    supabase.rpc('veces_once_ideal', { p_jugador: jugador }),   // sin el script 49 da error y cuenta 0
   ])
   const mias = pa.data || []
   const ids = [...new Set(mias.map((x: any) => x.partido_id))]
@@ -187,6 +191,7 @@ export async function datosCartas(jugador: string, stats: any, media: number | n
   const d: DatosCartas = {
     media,
     partidos: stats?.partidos || 0,
+    onceIdeal: oi.error ? 0 : Number(oi.data) || 0,
     goles: stats?.goles || 0,
     asistencias: stats?.asistencias || 0,
     mvps: stats?.mvps || 0,
