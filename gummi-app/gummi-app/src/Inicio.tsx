@@ -118,7 +118,34 @@ export default function Inicio({ yo, onPartido, onVotar, sobres = 0, onAbrirSobr
               return <>{dia}<br /><span className="hero-h">{h}</span></>
             })()}</div>
             <div className="mut">📍 {prox.lugar || 'Lugar por confirmar'}</div>
-            {(() => {
+            {prox.estado === 'equipos' && d.part.some((x: any) => x.partido_id === prox.id) ? (
+              // Equipos ya hechos: se ven aquí mismo, sin tener que entrar al partido
+              <div className="eq-inicio" onClick={() => onPartido(prox.id)}>
+                {(['A', 'B'] as const).map((eq) => {
+                  const col = eq === 'A' ? prox.color_a : prox.color_b
+                  const c = color(col)
+                  const js = d.part.filter((x: any) => x.partido_id === prox.id && x.equipo === eq)
+                    .map((x: any) => d.perfiles.find((j: any) => j.id === x.jugador_id) || { id: x.jugador_id, nombre: 'Invitado' })
+                    .sort((a: any, b: any) => (a.posicion === 'portero' ? -1 : 0) - (b.posicion === 'portero' ? -1 : 0) || a.nombre.localeCompare(b.nombre))
+                  return (
+                    <div key={eq} className={'eq-inicio-col' + (miEq?.equipo === eq ? ' mio' : '')} style={{ ['--eq' as any]: c?.ui || (eq === 'A' ? '#5b8cff' : '#ff5a66') }}>
+                      <div className="eq-inicio-tit">
+                        {c ? <span className="camiseta" style={{ ['--m' as any]: c.hex }} /> : null}
+                        <b>{nombreEquipo(eq, col)}</b>
+                        <span className="mut">{js.length}</span>
+                      </div>
+                      {js.map((j: any) => (
+                        <div key={j.id} className={'eq-inicio-j' + (j.id === yo.id ? ' yo' : '')}>
+                          <Avatar p={j} size={22} />
+                          <span>{j.nombre}</span>
+                          {j.posicion === 'portero' && <span className="eq-inicio-por" title="Portero">🧤</span>}
+                        </div>
+                      ))}
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (() => {
               const van = titulares.map((jid: string) => d.perfiles.find((j: any) => j.id === jid)).filter(Boolean)
               return (
                 <div className="pila" onClick={() => onPartido(prox.id)}>
