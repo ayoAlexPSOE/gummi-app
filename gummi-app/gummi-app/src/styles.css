@@ -1682,3 +1682,14 @@ button.ql15-op { padding:8px 0; }
 .eq-inicio-j span:not(.avatar) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .eq-inicio-j.yo span { font-weight:800; color:var(--txt); }
 .eq-inicio-por { margin-left:auto; font-size:12px; }
+
+/* Sobre de cartas */
+.pack.pack-cartas { aspect-ratio:480/672; border-radius:6px; }
+.tienda-cartas-lista { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
+@media (min-width:700px) { .tienda-cartas-lista { grid-template-columns:repeat(6, minmax(0,1fr)); } }
+.tienda-carta-mini { --r1:#a3b0e6; display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 4px 8px; border-radius:12px; text-align:center;
+  background:#ffffff08; border:1px solid color-mix(in srgb, var(--r1) 40%, transparent); font-size:11px; min-width:0; }
+.tienda-carta-mini .carta { width:100%; }
+.tienda-carta-mini .nom { font-weight:700; font-size:11px; line-height:1.2; margin-top:4px; }
+.tienda-carta-mini .tienda-precio { font-size:12px; }
+.tienda-carta-mini.fuera { opacity:.55; }

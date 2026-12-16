@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom'
 import { supabase } from './supabase'
 import { aviso, confirmar } from './dialogos'
 import { medias, invalidar } from './datos'
+import { elegirCarta } from './cartas'
 import { useAtras, vibra } from './movil'
 import Carta from './Carta'
 import EfectoCarta, { COLORES_AURA, type Efecto } from './EfectoCarta'
@@ -19,7 +20,9 @@ import logo from './logo.webp'
 type Item = { item: string; tipo: 'efecto' | 'color'; nombre: string; rareza: string; precio: number | null; temporada: string | null; orden: number }
 type Sobre = { sobre: string; nombre: string; precio: number; temporada: string | null }
 type Diaria = { item: string; nombre: string; rareza: string; precio: number; cambia_en: string }
-type Premio = { item: string; nombre: string; rareza: string; repetido: boolean; devuelto: number; saldo: number }
+type Premio = { item: string; nombre: string; rareza: string; repetido: boolean; devuelto: number; saldo: number; carta?: boolean }
+type CartaTienda = { carta_id: string; nombre: string; rareza: string; temporada: string | null; orden: number }
+const PESO: Record<string, number> = { comun: 55, rara: 28, epica: 12, legendaria: 4, gummi: 1 }
 
 const RAREZAS: [string, string][] = [['comun', 'Común'], ['rara', 'Rara'], ['epica', 'Épica'], ['legendaria', 'Legendaria'], ['gummi', 'Gummi']]
 const PROB: Record<string, string> = { comun: '55 %', rara: '28 %', epica: '12 %', legendaria: '4 %', gummi: '1 %' }
@@ -32,9 +35,12 @@ const mon = (n: number) => n.toLocaleString('es-ES')
 export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number | null; onSaldo: (n?: number) => void }) {
   const [cat, setCat] = useState<Item[]>([])
   const [tengo, setTengo] = useState<Set<string>>(new Set())
+  const [tengoCartas, setTengoCartas] = useState<Set<string>>(new Set())
   const [puesto, setPuesto] = useState<{ efecto: Efecto | null; color: string }>({ efecto: null, color: AZUL })
   const [sobres, setSobres] = useState<Sobre[]>([])
   const [diaria, setDiaria] = useState<Diaria[]>([])
+  const [cartasT, setCartasT] = useState<CartaTienda[] | null>(null)
+  const [sobreCartas, setSobreCartas] = useState<{ precio: number; temporada: string | null } | null>(null)
   const [ahora, setAhora] = useState(Date.now())
   useEffect(() => { const t = setInterval(() => setAhora(Date.now()), 30000); return () => clearInterval(t) }, [])
   const [mirando, setMirando] = useState<{ efecto: Efecto | null; color: string } | null>(null)
@@ -47,12 +53,15 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
   const admin = yo.rol === 'admin'
 
   const cargar = async () => {
-    const [c, i, p, s, dd] = await Promise.all([
+    const [c, i, p, s, dd, tc, sc, cj] = await Promise.all([
       supabase.from('tienda_catalogo').select('*').eq('activo', true).order('orden'),
       supabase.from('inventario').select('item').eq('jugador_id', yo.id),
       supabase.from('efecto_puesto').select('efecto,color').eq('jugador_id', yo.id).maybeSingle(),
       supabase.rpc('tienda_sobres_disponibles'),
       supabase.rpc('tienda_diaria'),
+      supabase.from('tienda_cartas').select('carta_id,nombre,rareza,temporada,orden').eq('activo', true).order('orden'),
+      supabase.rpc('tienda_sobre_cartas'),
+      supabase.from('cartas_jugador').select('carta_id').eq('jugador_id', yo.id),
     ])
     if (c.error) { setFalta(true); return }
     setCat((c.data as Item[]) || [])
@@ -60,6 +69,9 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
     if (p.data) setPuesto({ efecto: (p.data as any).efecto || null, color: (p.data as any).color || AZUL })
     setSobres((s.data as Sobre[]) || [])
     setDiaria((dd.data as Diaria[]) || [])
+    setCartasT(tc.error ? null : ((tc.data as CartaTienda[]) || []))   // sin el script 47 no sale el sobre de cartas
+    setSobreCartas(sc.error ? null : (((sc.data as any[]) || [])[0] || null))
+    setTengoCartas(new Set(((cj as any).data || []).map((x: any) => x.carta_id)))
   }
   useEffect(() => { cargar() }, [yo.id])
   // Al volver a la app (o a la pestaña) se recarga: así a las 00:00 sale la tienda nueva sin tener que cerrar nada
@@ -113,6 +125,39 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
     const x = pool[Math.floor(Math.random() * pool.length)] || efectos[0]
     if (!x) return
     setPremio({ item: x.item, nombre: x.nombre, rareza: x.rareza, repetido: false, devuelto: 0, saldo: saldo ?? 0 })
+  }
+
+  // ---------- Sobre de cartas (script 47) ----------
+  const cartasHoy = (cartasT || []).filter((x) => !x.temporada || x.temporada === sobreCartas?.temporada)
+  const pesoTotal = [...new Set(cartasHoy.map((x) => x.rareza))].reduce((a, r) => a + (PESO[r] || 0), 0)
+  const probCarta = (x: CartaTienda) => {
+    const n = cartasHoy.filter((y) => y.rareza === x.rareza).length
+    return pesoTotal && n ? (100 * (PESO[x.rareza] || 0)) / pesoTotal / n : 0
+  }
+  const abrirCartas = async () => {
+    if (!sobreCartas) return
+    if (prueba) {
+      let r = Math.random() * pesoTotal, rar = ''
+      for (const k of ['comun', 'rara', 'epica', 'legendaria', 'gummi']) {
+        if (!cartasHoy.some((x) => x.rareza === k)) continue
+        rar = k; r -= PESO[k]; if (r < 0) break
+      }
+      const pool = cartasHoy.filter((x) => x.rareza === rar)
+      const x = pool[Math.floor(Math.random() * pool.length)]
+      if (x) setPremio({ item: x.carta_id, nombre: x.nombre, rareza: x.rareza, repetido: false, devuelto: 0, saldo: saldo ?? 0, carta: true })
+      return
+    }
+    if (saldo != null && saldo < sobreCartas.precio) return aviso('No tienes monedas suficientes', 'error')
+    if (!(await confirmar(`¿Abrir un sobre de cartas por 🪙 ${mon(sobreCartas.precio)}?`, { si: 'Abrir' }))) return
+    setOcupado(true)
+    const r = await supabase.rpc('tienda_abrir_sobre_cartas')
+    setOcupado(false)
+    if (r.error) return aviso(r.error.message, 'error')
+    const p = ((r.data as any[]) || [])[0]
+    if (!p) return
+    onSaldo(p.saldo)
+    if (!p.repetido) setTengoCartas((t) => new Set([...t, p.carta_id]))
+    setPremio({ item: p.carta_id, nombre: p.nombre, rareza: p.rareza, repetido: p.repetido, devuelto: p.devuelto, saldo: p.saldo, carta: true })
   }
 
   const abrir = async (s: Sobre) => {
@@ -199,6 +244,39 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
         <div className="mut fs12 tienda-nota">Si te sale uno que ya tienes, te devuelve monedas: 150 · 300 · 600 · 1.500 · 3.000 según rareza.</div>
       </>}
 
+      {cartasT && cartasT.length > 0 && sobreCartas && <>
+        <h3 className="tienda-h">🃏 Sobre de cartas</h3>
+        <button className="tienda-sobre" disabled={ocupado} onClick={abrirCartas}>
+          <span className="tienda-sobre-pack"><Pack cartas /></span>
+          <span className="tienda-sobre-info">
+            <b>Sobre de cartas</b>
+            <span className="tienda-precio grande">{prueba ? '🧪 Gratis (prueba)' : '🪙 ' + mon(sobreCartas.precio)}</span>
+            <span className="mut fs12">Una carta nueva para tu colección, que te puedes poner como cualquier otra.</span>
+            <span className="tienda-probs">
+              {RAREZAS.filter(([r]) => cartasHoy.some((x) => x.rareza === r)).map(([r, nom]) => <span key={r} className={'r-' + r}><i />{nom} <b>{PROB[r]}</b></span>)}
+            </span>
+            <span className="tienda-abrir">Abrir sobre</span>
+          </span>
+        </button>
+        <div className="tienda-cartas-lista">
+          {cartasT.map((x) => {
+            const hoy = !x.temporada || x.temporada === sobreCartas.temporada
+            const mia = tengoCartas.has(x.carta_id)
+            return (
+              <div key={x.carta_id} className={'tienda-carta-mini r-' + x.rareza + (hoy ? '' : ' fuera')}>
+                <Carta p={yo} nota={miMedia} skin={x.carta_id} mini />
+                <span className="nom">{x.nombre}</span>
+                <span className={'tienda-rz r-' + x.rareza}>{nombreRareza(x.rareza)}</span>
+                {mia ? <span className="tienda-ya">Ya la tienes</span>
+                  : hoy ? <span className="tienda-precio">{probCarta(x).toLocaleString('es-ES', { maximumFractionDigits: 1 })} %</span>
+                  : <span className="mut fs11">🗓️ {TEMPORADA[x.temporada!]}</span>}
+              </div>
+            )
+          })}
+        </div>
+        <div className="mut fs12 tienda-nota">Si te sale una que ya tienes, te devuelve monedas: 150 · 300 · 600 · 1.500 · 3.000 según rareza.</div>
+      </>}
+
       <h3 className="tienda-h">✨ Mis efectos</h3>
       {!misEfectos.length
         ? <div className="card mut fs12">Aún no tienes ninguno. Cómpralo suelto o prueba suerte con un sobre.</div>
@@ -266,7 +344,16 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
       })()}
 
       {premio && <AbrirSobre yo={yo} nota={miMedia} p={premio} color={puesto.color} temporada={sobres[0]?.temporada} prueba={prueba}
-        onPoner={() => { const e = efectoDe(premio.item); setPremio(null); if (prueba) mirar(e); else poner(e) }}
+        onPoner={() => {
+          const it = premio.item; setPremio(null)
+          if (premio.carta) {
+            if (prueba) return
+            setTengoCartas((t) => new Set([...t, it]))
+            elegirCarta(yo.id, it).then(() => { invalidar('perfiles'); aviso('¡Carta puesta! Ahora todos la ven', 'ok') })
+            return
+          }
+          const e = efectoDe(it); if (prueba) mirar(e); else poner(e)
+        }}
         onCerrar={() => setPremio(null)} />}
     </div>
   )
@@ -286,11 +373,18 @@ const ESQUIRLAS = [
   'M8 40 L70 40 L20 140 Z', 'M192 60 L120 40 L192 170 Z', 'M8 200 L60 150 L40 280 L8 280 Z', 'M192 210 L150 280 L192 280 Z',
   'M60 40 L140 40 L100 120 Z', 'M20 120 L90 300 L8 300 Z',
 ]
-export function Pack({ temporada }: { temporada?: string | null }) {
+export function Pack({ temporada, cartas }: { temporada?: string | null; cartas?: boolean }) {
   const u = useId().replace(/:/g, '')
   const id = (n: string) => `pk-${n}-${u}`, url = (n: string) => `url(#pk-${n}-${u})`
   const nav = temporada === 'navidad'
   const hw = temporada === 'halloween'
+  // Sobre de cartas: diseño de Alex (imagen)
+  if (cartas) return (
+    <span className="pack pack-img pack-cartas">
+      <img src={`${import.meta.env.BASE_URL}efectos/sobre_cartas.webp?v=${V_EFECTOS}`} alt="" draggable={false} />
+      <i className="pack-brillo" />
+    </span>
+  )
   // Navidad: el diseño de Alex (imagen), con el reflejo por encima
   if (nav) return (
     <span className="pack pack-img t-navidad">
@@ -410,19 +504,21 @@ function AbrirSobre({ yo, nota, p, color, temporada, prueba, onPoner, onCerrar }
   return createPortal(
     <div className={'sobre-capa fase-' + fase + ' nivel-' + nivel} style={{ ['--s1' as any]: s1, ['--s2' as any]: s2, ['--dur' as any]: espera / 1000 - 0.5 + 's' }} onClick={saltar} role="dialog" aria-label={`Efecto: ${p.nombre}`}>
       <div className="sobre-rayos" />
-      {fase !== 'carta' && <div className="sobre sobre-pack"><Pack temporada={temporada} /></div>}
+      {fase !== 'carta' && <div className={'sobre sobre-pack' + (p.carta ? ' de-cartas' : '')}><Pack temporada={temporada} cartas={p.carta} /></div>}
       {fase === 'destello' && <div className="sobre-flash" />}
       {nivel === 3 && fase !== 'carta' && <div className="sobre-aura" />}
       {fase === 'carta' && (
         <div className="sobre-resultado" onClick={(e) => e.stopPropagation()}>
-          <div className="sobre-titulo">{p.repetido ? 'Repetido' : p.rareza === 'gummi' ? '¡Efecto GUMMI!' : nivel === 3 ? '¡Efecto legendario!' : nivel === 2 ? '¡Efecto épico!' : '¡Nuevo efecto!'}</div>
+          <div className="sobre-titulo">{p.repetido ? (p.carta ? 'Repetida' : 'Repetido') : p.carta ? (p.rareza === 'gummi' ? '¡Carta GUMMI!' : nivel === 3 ? '¡Carta legendaria!' : nivel === 2 ? '¡Carta épica!' : '¡Carta nueva!') : p.rareza === 'gummi' ? '¡Efecto GUMMI!' : nivel === 3 ? '¡Efecto legendario!' : nivel === 2 ? '¡Efecto épico!' : '¡Nuevo efecto!'}</div>
           <div className="sobre-carta tienda-sobre-carta">
-            <EfectoCarta efecto={efectoDe(p.item)} color={color}><Carta p={yo} nota={nota} skin={yo.carta} /></EfectoCarta>
+            {p.carta
+              ? <EfectoCarta efecto={null}><Carta p={yo} nota={nota} skin={p.item} /></EfectoCarta>
+              : <EfectoCarta efecto={efectoDe(p.item)} color={color}><Carta p={yo} nota={nota} skin={yo.carta} /></EfectoCarta>}
           </div>
           <div className="sobre-nombre">{p.nombre}</div>
-          <div className="mut fs12">{prueba ? '🧪 Prueba · ' : ''}{nombreRareza(p.rareza)}{p.repetido ? ` · Ya lo tenías: te devolvemos 🪙 ${mon(p.devuelto)}` : ''}</div>
+          <div className="mut fs12">{prueba ? '🧪 Prueba · ' : ''}{nombreRareza(p.rareza)}{p.repetido ? ` · Ya ${p.carta ? 'la' : 'lo'} tenías: te devolvemos 🪙 ${mon(p.devuelto)}` : ''}</div>
           <div className="row mt14" style={{ gap: 8, justifyContent: 'center' }}>
-            {!p.repetido && <button onClick={() => { vibra(); onPoner() }}>{prueba ? 'Verlo en mi carta' : 'Ponérmelo'}</button>}
+            {!p.repetido && !(p.carta && prueba) && <button onClick={() => { vibra(); onPoner() }}>{prueba ? 'Verlo en mi carta' : p.carta ? 'Ponérmela' : 'Ponérmelo'}</button>}
             <button className="sec" onClick={onCerrar}>Cerrar</button>
           </div>
         </div>

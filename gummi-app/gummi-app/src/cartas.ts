@@ -1,6 +1,7 @@
 // Catálogo de cartas que se pueden conseguir (beta).
 // Bases: se desbloquean al llegar a cierta media. Especiales: por hazañas o por jugar en ciertas fechas.
 import { supabase } from './supabase'
+import { ENTORNO } from './version'
 
 export type DatosCartas = {
   media: number | null
@@ -29,7 +30,7 @@ export type DatosCartas = {
 export type DefCarta = {
   id: string
   nombre: string
-  grupo: 'base' | 'especial'
+  grupo: 'base' | 'especial' | 'tienda'
   emoji?: string
   claro?: boolean // fondo claro: texto oscuro
   como: string
@@ -67,6 +68,34 @@ const ESCALERA: [string, string, number, string?, boolean?][] = [
   ['icono', 'Balón de Oro', 95],
 ]
 
+// Rareza y época de las cartas de tienda (igual que en la tabla tienda_cartas del script 47)
+export const RAREZA_CARTA: Record<string, { rareza: string; temporada?: string }> = {
+  gallery: { rareza: 'comun' }, festival: { rareza: 'comun' },
+  otwretro: { rareza: 'rara' }, prolive: { rareza: 'rara' }, uclestrella: { rareza: 'rara' },
+  primehero: { rareza: 'epica' }, scream: { rareza: 'epica', temporada: 'halloween' },
+  brasil: { rareza: 'legendaria' }, screamhero: { rareza: 'legendaria', temporada: 'halloween' },
+  navidadverde: { rareza: 'gummi', temporada: 'navidad' }, halloweengotica: { rareza: 'gummi', temporada: 'halloween' },
+}
+const NOMBRE_RAREZA: Record<string, string> = { comun: 'Común', rara: 'Rara', epica: 'Épica', legendaria: 'Legendaria', gummi: 'Gummi' }
+const tienda = (id: string, nombre: string, emoji: string, claro = false): DefCarta => {
+  const r = RAREZA_CARTA[id]
+  const epoca = r.temporada === 'navidad' ? ' · solo 1 dic – 6 ene' : r.temporada === 'halloween' ? ' · solo 15 oct – 5 nov' : ''
+  return { id, nombre, grupo: 'tienda', emoji, claro, como: `Sale en el sobre de cartas · ${NOMBRE_RAREZA[r.rareza]}${epoca}`, progreso: () => [0, 1] }
+}
+const CARTAS_TIENDA: DefCarta[] = [
+  tienda('gallery', 'Gallery Excellence', '🪟', true),
+  tienda('festival', 'Festival of Football', '🎉'),
+  tienda('otwretro', 'Retro neón', '📼'),
+  tienda('prolive', 'Pro Live', '🔺'),
+  tienda('uclestrella', 'Noche de Champions', '⭐'),
+  tienda('primehero', 'Prime Hero', '🤍', true),
+  tienda('scream', 'Ultimate Scream', '😱'),
+  tienda('brasil', 'Jogo Bonito', '🇧🇷'),
+  tienda('screamhero', 'Scream Hero', '👻'),
+  tienda('navidadverde', 'Navidad dorada', '🎁'),
+  tienda('halloweengotica', 'Noche gótica', '🦇'),
+]
+
 export const CARTAS: DefCarta[] = [
   { id: 'bronce', nombre: 'Bronce', grupo: 'base', claro: true, como: 'La tiene todo el mundo', progreso: () => [1, 1] },
   ...ESCALERA.map(([id, nombre, min, emoji, claro]): DefCarta => ({ id, nombre, grupo: 'base', emoji: emoji || undefined, claro, como: `Llega a media ${min}`, progreso: media(min) })),
@@ -91,6 +120,8 @@ export const CARTAS: DefCarta[] = [
   { id: 'invierno', nombre: 'Invierno', grupo: 'especial', emoji: '❄️', como: 'Juega un partido en enero o febrero', progreso: (d) => si(d.jugoInvierno) },
   { id: 'verano', nombre: 'Verano', grupo: 'especial', emoji: '☀️', como: 'Juega un partido en julio o agosto', progreso: (d) => si(d.jugoVerano) },
   { id: 'coleccionista', nombre: 'Judio', grupo: 'especial', emoji: '🕎', como: 'Consigue 25 cartas de la colección, solo para absolutos judios sionistas', progreso: (d) => hasta(25, d.cartas ?? 0) },
+  // Cartas que solo salen en el sobre de cartas de la tienda (script 47). De momento solo en el entorno de apuestas.
+  ...(ENTORNO === 'APUESTAS' ? CARTAS_TIENDA : []),
 ]
 
 export const carta = (id?: string | null) => CARTAS.find((c) => c.id === id)
