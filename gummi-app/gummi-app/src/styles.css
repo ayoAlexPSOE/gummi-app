@@ -1671,3 +1671,14 @@ button.ql15-op { padding:8px 0; }
   70% { opacity:1; } 71% { opacity:.15; } 72% { opacity:1; } 74% { opacity:.3; } 75%, 88% { opacity:1; } 89% { opacity:.2; } 90%, 100% { opacity:1; stroke-dashoffset:0; } }
 .efc-neon-halo { background:linear-gradient(180deg, #ff2bd6, #20d9ff); opacity:.45; animation:efc-neon-halo 6s linear infinite; }
 @keyframes efc-neon-halo { 0%, 10% { opacity:.1; } 14%, 70% { opacity:.45; } 71% { opacity:.08; } 72%, 100% { opacity:.45; } }
+/* Inicio: equipos ya hechos del próximo partido */
+.eq-inicio { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin:12px 0 4px; cursor:pointer; }
+.eq-inicio-col { padding:8px 8px 6px; border-radius:14px; background:#ffffff08; border:1px solid color-mix(in srgb, var(--eq) 35%, transparent); min-width:0; }
+.eq-inicio-col.mio { background:color-mix(in srgb, var(--eq) 12%, transparent); border-color:color-mix(in srgb, var(--eq) 70%, transparent); }
+.eq-inicio-tit { display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:14px; }
+.eq-inicio-tit b { color:var(--eq); }
+.eq-inicio-tit .mut { margin-left:auto; font-size:12px; }
+.eq-inicio-j { display:flex; align-items:center; gap:6px; padding:3px 0; font-size:13px; min-width:0; }
+.eq-inicio-j span:not(.avatar) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.eq-inicio-j.yo span { font-weight:800; color:var(--txt); }
+.eq-inicio-por { margin-left:auto; font-size:12px; }
