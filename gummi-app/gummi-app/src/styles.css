@@ -1678,3 +1678,9 @@ button.ql15-op { padding:8px 0; }
   background:radial-gradient(closest-side, #ff8a1a, #ff3d0088 60%, transparent); }
 .efc-fuego-reposo.m-aura { background:radial-gradient(closest-side, var(--c, #3d8bff), transparent); }
 .efc-fuego-reposo.m-estrellas { background:radial-gradient(closest-side, #ffd76a, #ffb52e66 60%, transparent); }
+/* Goles en propia */
+.propias { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:6px; }
+.propia-chip { display:inline-flex; align-items:center; gap:6px; padding:3px 4px 3px 10px; border-radius:99px; font-size:13px;
+  background:#ff5a6622; border:1px solid #ff5a6655; }
+.propia-chip .ico { min-width:26px; min-height:26px; padding:0; }
+.eq-propia { color:#ff8a93; }

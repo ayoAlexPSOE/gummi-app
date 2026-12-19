@@ -87,6 +87,9 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const [conv, setConv] = useState<any[]>([])
   const [part, setPart] = useState<any[]>([])
   const [eventos, setEventos] = useState<any[]>([])
+  // Goles en propia (script 50): van aparte para no contar como gol suyo. null = falta el script
+  const [propias, setPropias] = useState<string[] | null>(null)   // jugador_id de cada gol en propia (guardados)
+  const [propiasEd, setPropiasEd] = useState<string[]>([])         // mientras se editan
   const [notas, setNotas] = useState<Record<string, any>>({})
   const [borrador, setBorrador] = useState<Record<string, Eq> | null>(null)
   const [editando, setEditando] = useState(false)
@@ -127,6 +130,10 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
       ]).then(([cf, v, m]) => setVotosP({ votos: v.data || [], mvp: m.data || [], permitido: !!cf.data?.admin_ve_votos }))
     }
     setEventos(ev.data || [])
+    const gp = await supabase.from('goles_propia').select('jugador_id').eq('partido_id', id).order('id')
+    const lp = gp.error ? null : (gp.data || []).map((x: any) => x.jugador_id as string)
+    setPropias(lp)
+    setPropiasEd(lp || [])
 
     const c: Record<string, { g: number; a: number; p: number }> = {}
     for (const x of pa.data || []) c[x.jugador_id] = { g: 0, a: 0, p: x.paradas || 0 }
@@ -164,12 +171,13 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     let b = 0
     for (const x of part) {
       const g = cont[x.jugador_id]?.g || 0
-      if (x.equipo === 'A') a += g
-      else b += g
+      const pp = propiasEd.filter((j) => j === x.jugador_id).length   // en propia: suma al equipo contrario
+      if (x.equipo === 'A') { a += g; b += pp }
+      else { b += g; a += pp }
     }
     setGa(String(a))
     setGb(String(b))
-  }, [cont, manual, part])
+  }, [cont, manual, part, propiasEd])
 
   if (!p) return <Cargando />
 
@@ -360,6 +368,14 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
       const ins = await supabase.from('eventos').insert(filas)
       if (ins.error) { setBusy(false); return aviso(ins.error.message, 'error') }
     }
+    if (propias !== null) {
+      const dp = await supabase.from('goles_propia').delete().eq('partido_id', id)
+      if (dp.error) { setBusy(false); return aviso(dp.error.message, 'error') }
+      if (propiasEd.length) {
+        const ip = await supabase.from('goles_propia').insert(propiasEd.map((jid) => ({ partido_id: id, jugador_id: jid })))
+        if (ip.error) { setBusy(false); return aviso(ip.error.message, 'error') }
+      }
+    }
     const upd = await supabase.from('partidos')
       .update({ goles_a: Number(ga) || 0, goles_b: Number(gb) || 0, estado: 'jugado' })
       .eq('id', id)
@@ -398,6 +414,8 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     if (!(await confirmar(`¿Quitar a ${nombre(jid)} de este partido? Se borrarán sus goles y asistencias de este partido.`, { si: 'Quitar', peligro: true }))) return
     setBusy(true)
     await supabase.from('eventos').delete().eq('partido_id', id).eq('jugador_id', jid)
+    if (propias !== null) await supabase.from('goles_propia').delete().eq('partido_id', id).eq('jugador_id', jid)
+    setPropiasEd((l) => l.filter((x) => x !== jid))
     const { error } = await supabase.from('participaciones').delete().eq('partido_id', id).eq('jugador_id', jid)
     setBusy(false)
     if (error) return aviso(error.message, 'error')
@@ -487,7 +505,9 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
       const goleadores = Object.entries(eventos.reduce((m: any, e: any) => {
         if (e.tipo === 'gol') m[e.jugador_id] = (m[e.jugador_id] || 0) + 1
         return m
-      }, {})).map(([j, n]: any) => `${nombre(j)}${n > 1 ? ' ×' + n : ''}`).join(', ')
+      }, {})).map(([j, n]: any) => `${nombre(j)}${n > 1 ? ' ×' + n : ''}`)
+        .concat([...new Set(propias || [])].map((j) => { const n = (propias || []).filter((x) => x === j).length; return `${nombre(j)} (p.p.${n > 1 ? ' ×' + n : ''})` }))
+        .join(', ')
       return `${cab}\n🏁 ${nombreEquipo('A', p.color_a)} ${p.goles_a} – ${p.goles_b} ${nombreEquipo('B', p.color_b)}${goleadores ? '\n⚽ ' + goleadores : ''}${p.votacion_hasta && new Date(p.votacion_hasta).getTime() > Date.now() ? '\n🗳️ ¡Votación abierta 24 h!' : ''}`
     }
     if (part.length > 0) {
@@ -514,6 +534,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
       {ids.map((jid) => {
         const g = jugado ? golesDe(jid, 'gol') : 0
         const a = jugado ? golesDe(jid, 'asistencia') : 0
+        const pp = jugado ? (propias || []).filter((x) => x === jid).length : 0
         return (
           <div key={jid} className={'eq-jug' + (editable ? ' movible' : '') + (jid === yo.id ? ' yo' : '')} onClick={editable ? () => mover(jid) : undefined}>
             <Avatar p={perfilDe(jid)} size={26} />
@@ -522,6 +543,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
               {admin && !jugado && (notas[jid]?.nota != null ? Math.round(Number(notas[jid].nota)) : '–')}
               {g > 0 && `⚽${g > 1 ? g : ''}`}
               {a > 0 && ` 🅰️${a > 1 ? a : ''}`}
+              {pp > 0 && <span className="eq-propia" title="Gol en propia"> ⚽p.p.{pp > 1 ? '×' + pp : ''}</span>}
               {jugado && esPorteroEn(jid) && (part.find((y) => y.jugador_id === jid)?.paradas || 0) > 0 && ` 🧤${part.find((y) => y.jugador_id === jid)!.paradas}`}
             </span>
           </div>
@@ -803,6 +825,23 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
                     </div>
                   )
                 })}
+                {propias !== null && (() => {
+                  const delEq = part.filter((x) => x.equipo === eq).map((x) => x.jugador_id)
+                  const mias = propiasEd.map((jid, i) => ({ jid, i })).filter((x) => delEq.includes(x.jid))
+                  return (
+                    <div className="propias">
+                      {mias.map(({ jid, i }) => (
+                        <span key={i} className="propia-chip">⚽ p.p. {nombre(jid)}
+                          <button className="sec mini ico" disabled={busy} onClick={() => setPropiasEd((l) => l.filter((_, k) => k !== i))} aria-label={`Quitar gol en propia de ${nombre(jid)}`}>✕</button>
+                        </span>
+                      ))}
+                      <select className="editor-anadir" value="" disabled={busy} onChange={(e) => { if (e.target.value) { vibra(8); setPropiasEd((l) => [...l, e.target.value]) } }} aria-label="Apuntar gol en propia">
+                        <option value="">＋ Gol en propia de…</option>
+                        {delEq.map((jid) => <option key={jid} value={jid}>{nombre(jid)}</option>)}
+                      </select>
+                    </div>
+                  )
+                })()}
                 {(() => {
                   const fuera = jugadoresP.filter((j) => !part.some((x) => x.jugador_id === j.id))
                   if (!fuera.length) return null
