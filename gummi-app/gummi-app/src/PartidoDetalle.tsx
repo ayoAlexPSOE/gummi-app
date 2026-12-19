@@ -351,6 +351,14 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     setCont({ ...cont, [jid]: { ...actual, [campo]: Math.max(0, actual[campo] + delta) } })
   }
 
+  // Gol en propia de alguien del equipo `eq`: suma (o resta) uno al rival. Si el marcador se calcula solo,
+  // ya lo hace el efecto de arriba; si está puesto a mano (p. ej. al editar un partido ya guardado), se ajusta aquí.
+  const sumarRival = (eq: Eq, d: number) => {
+    if (!manual) return
+    if (eq === 'A') setGb((x) => String(Math.max(0, (Number(x) || 0) + d)))
+    else setGa((x) => String(Math.max(0, (Number(x) || 0) + d)))
+  }
+
   const guardarResultado = async () => {
     if (p.estado !== 'jugado' &&
         !(await confirmar('¿Cerrar el partido? Se abrirá la votación durante 24 horas.', { si: 'Cerrar partido' }))) return
@@ -832,10 +840,10 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
                     <div className="propias">
                       {mias.map(({ jid, i }) => (
                         <span key={i} className="propia-chip">⚽ p.p. {nombre(jid)}
-                          <button className="sec mini ico" disabled={busy} onClick={() => setPropiasEd((l) => l.filter((_, k) => k !== i))} aria-label={`Quitar gol en propia de ${nombre(jid)}`}>✕</button>
+                          <button className="sec mini ico" disabled={busy} onClick={() => { setPropiasEd((l) => l.filter((_, k) => k !== i)); sumarRival(eq, -1) }} aria-label={`Quitar gol en propia de ${nombre(jid)}`}>✕</button>
                         </span>
                       ))}
-                      <select className="editor-anadir" value="" disabled={busy} onChange={(e) => { if (e.target.value) { vibra(8); setPropiasEd((l) => [...l, e.target.value]) } }} aria-label="Apuntar gol en propia">
+                      <select className="editor-anadir" value="" disabled={busy} onChange={(e) => { if (e.target.value) { vibra(8); setPropiasEd((l) => [...l, e.target.value]); sumarRival(eq, 1) } }} aria-label="Apuntar gol en propia">
                         <option value="">＋ Gol en propia de…</option>
                         {delEq.map((jid) => <option key={jid} value={jid}>{nombre(jid)}</option>)}
                       </select>
