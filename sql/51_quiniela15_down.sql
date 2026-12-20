@@ -1,6 +1,6 @@
--- GUMMI APP · Script 51 (DESHACER): el pleno al 15 vuelve a ser al azar
--- Quita los partidos del Granada de la quiniela (y los goles que se hubieran puesto en ellos;
--- las monedas ya ganadas se quedan) y borra la tabla liga_granada.
+-- GUMMI APP · Script 51 (DESHACER): vuelve la quiniela de 10 con el pleno al 15 al azar
+-- y los premios de antes (20 / 60 / 300). Quita de la quiniela los partidos de 2ª
+-- (y lo que se hubiera puesto en ellos; las monedas ya ganadas se quedan) y borra liga_segunda.
 
 create or replace function public.resolver_quiniela()
 returns integer language plpgsql security definer set search_path = '' as $$
@@ -81,5 +81,5 @@ begin
 end $$;
 
 delete from public.liga_partidos where id < 0;
-drop table if exists public.liga_granada;
+drop table if exists public.liga_segunda;
 select public.resolver_quiniela();

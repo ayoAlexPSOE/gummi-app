@@ -1,8 +1,8 @@
 // GUMMI · Función "liga-sync"
 // Trae de football-data.org todos los partidos de 1ª División de la temporada,
 // los guarda en liga_partidos y reparte las monedas de la quiniela.
-// También trae de ESPN (gratis, sin clave) los partidos del Granada en 2ª,
-// que son el pleno al 15 (script 51).
+// También trae de ESPN (gratis, sin clave) los partidos de 2ª División: se usan para
+// completar la quiniela de 15 y el del Granada es el pleno al 15 (script 51).
 // La base de datos la llama sola cada hora (tarea "gummi-liga").
 //
 // Secretos que necesita (Supabase > Edge Functions > Secrets):
@@ -23,7 +23,7 @@ async function pedir(ruta: string) {
   return r.json()
 }
 
-// ---- Granada (2ª División) desde ESPN ----
+// ---- 2ª División desde ESPN ----
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.2/scoreboard'
 const dia = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '')
 
@@ -38,7 +38,7 @@ function estadoEspn(st: any, fecha: string): string {
   return new Date(fecha).getUTCHours() === 0 && new Date(fecha).getUTCMinutes() === 0 ? 'SCHEDULED' : 'TIMED'
 }
 
-async function granada() {
+async function segunda() {
   const hoy = new Date()
   const desde = new Date(hoy.getTime() - 10 * 86400000), hasta = new Date(hoy.getTime() + 30 * 86400000)
   const r = await fetch(`${ESPN}?dates=${dia(desde)}-${dia(hasta)}&limit=300`)
@@ -48,7 +48,6 @@ async function granada() {
   for (const ev of d.events ?? []) {
     const c = ev.competitions?.[0]
     const eq = c?.competitors ?? []
-    if (!eq.some((x: any) => /granada/i.test(x.team?.displayName ?? ''))) continue
     const loc = eq.find((x: any) => x.homeAway === 'home'), vis = eq.find((x: any) => x.homeAway === 'away')
     if (!loc || !vis) continue
     const estado = estadoEspn(c.status ?? ev.status, ev.date)
@@ -69,7 +68,7 @@ async function granada() {
     })
   }
   if (filas.length) {
-    const { error } = await sb.from('liga_granada').upsert(filas)
+    const { error } = await sb.from('liga_segunda').upsert(filas)
     if (error) throw error
   }
   return filas.length
@@ -107,11 +106,11 @@ Deno.serve(async (req) => {
       const { error } = await sb.from('liga_partidos').upsert(filas)
       if (error) throw error
     }
-    // si ESPN falla, la quiniela de 1ª sigue igual (ese pleno al 15 saldría al azar)
-    let granadaN: number | string = 0
-    try { granadaN = await granada() } catch (e) { granadaN = 'error: ' + String((e as Error).message ?? e) }
+    // si ESPN falla, la quiniela sigue solo con los de 1ª (y el pleno al 15 al azar), como antes
+    let segundaN: number | string = 0
+    try { segundaN = await segunda() } catch (e) { segundaN = 'error: ' + String((e as Error).message ?? e) }
     const { data: resueltos } = await sb.rpc('resolver_quiniela')
-    return Response.json({ partidos: filas.length, granada: granadaN, resueltos })
+    return Response.json({ partidos: filas.length, segunda: segundaN, resueltos })
   } catch (e) {
     return new Response(String((e as Error).message ?? e), { status: 500 })
   }

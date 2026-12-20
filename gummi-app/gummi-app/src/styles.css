@@ -994,6 +994,7 @@ button.ql-flecha:disabled { opacity:.25; cursor:default; }
 .ql-partido.fallo { background:linear-gradient(90deg,#ff7a6b12,transparent 60%); }
 .ql-enfrentamiento { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; }
 .ql-equipo { display:flex; align-items:center; gap:8px; min-width:0; font-weight:700; font-size:14px; }
+.ql-2a { font-style:normal; font-size:10px; font-weight:800; padding:1px 5px; border-radius:6px; background:var(--borde, rgba(127,127,127,.2)); opacity:.8; flex:none; }
 .ql-equipo.der { justify-content:flex-end; text-align:right; }
 .ql-equipo span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .ql-equipo img, .ql-sin-escudo { width:28px; height:28px; object-fit:contain; flex:none; }

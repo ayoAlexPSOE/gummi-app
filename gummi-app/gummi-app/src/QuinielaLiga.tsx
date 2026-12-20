@@ -1,4 +1,5 @@
-// Quiniela de 1ª División: 1 / X / 2 en cada partido de la jornada (script 36).
+// Quiniela: 1 / X / 2 en cada partido de la jornada (script 36). Desde el script 51:
+// 10 de 1ª + 4 de 2ª (id negativo) y el Granada como pleno al 15.
 // Cada acierto da monedas; los partidos se cierran al empezar.
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
@@ -88,6 +89,8 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
     const g = dias.find((x) => x[0] === d)
     if (g) g[1].push(p); else dias.push([d, [p]])
   }
+  // en cada día, primero los de 1ª y luego los de 2ª
+  for (const d of dias) d[1].sort((a, b) => (a.id < 0 ? 1 : 0) - (b.id < 0 ? 1 : 0))
   const p15 = lista.find((x) => x.pleno15)
   if (p15) dias.push(['⭐ Pleno al 15 · ' + new Date(p15.fecha).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }), [p15]])
   const escudo = (src: string | null) => src
@@ -100,11 +103,11 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
       <div className="card ql-cab">
         <button className="ql-flecha" aria-label="Jornada anterior" disabled={idx <= 0} onClick={() => setJornada(jornadas[idx - 1])}>‹</button>
         <div className="ql-cab-centro">
-          <div className="ql-cab-eti">LaLiga · {!conHorarios && lista.some((p) => p.estado === 'SCHEDULED' || p.estado === 'TIMED') ? 'Próximamente' : jornadaAbierta ? 'Abierta' : quedan ? 'En juego' : 'Terminada'}</div>
+          <div className="ql-cab-eti">Quiniela · {!conHorarios && lista.some((p) => p.estado === 'SCHEDULED' || p.estado === 'TIMED') ? 'Próximamente' : jornadaAbierta ? 'Abierta' : quedan ? 'En juego' : 'Terminada'}</div>
           <b>Jornada {j}</b>
           <div className="ql-cab-dato">
             {decididos
-              ? <><span className="ql-big">{aciertos}</span>/{decididos} aciertos · <span className="ql-gana">+{aciertos * 20} 🪙</span></>
+              ? <><span className="ql-big">{aciertos}</span>/{decididos} aciertos · <span className="ql-gana">+{aciertos * (lista.some((p) => p.id < 0) ? 15 : 20)} 🪙</span></>
               : <><span className="ql-big">{puestos}</span>/{lista.length} puestos</>}
           </div>
           <div className="ql-barra"><i style={{ width: pct + '%' }} className={decididos ? 'res' : ''} /></div>
@@ -125,7 +128,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
               return (
                 <div key={p.id} className={'ql-partido' + (p.pleno15 ? ' es15' : '') + (!p.pleno15 && mio?.resultado ? ' ' + mio.resultado : '')}>
                   <div className="ql-enfrentamiento">
-                    <div className="ql-equipo">{escudo(p.escudo_local)}<span>{p.local_corto || p.local}</span></div>
+                    <div className="ql-equipo">{escudo(p.escudo_local)}<span>{p.local_corto || p.local}</span>{p.id < 0 && !p.pleno15 && <em className="ql-2a">2ª</em>}</div>
                     <div className={'ql-centro' + (vivo ? ' vivo' : '')}>
                       {p.goles_local != null
                         ? <b>{p.goles_local} - {p.goles_visitante}</b>
@@ -150,7 +153,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
                     )
                     return (
                       <div className={'ql15' + (m.resultado ? ' ' + m.resultado : '')}>
-                        <div className="ql15-tit">⭐ Pleno al 15 · acierta los goles de cada uno <span>+60 🪙</span></div>
+                        <div className="ql15-tit">⭐ Pleno al 15 · acierta los goles de cada uno <span>+300 🪙</span></div>
                         {fila('goles_local', p.local_corto || p.local, real(p.goles_local))}
                         {fila('goles_visitante', p.visitante_corto || p.visitante, real(p.goles_visitante))}
                         <div className="ql15-nota">M = 3 goles o más</div>
@@ -175,7 +178,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
           </div>
         </div>
       ))}
-      <div className="mut ql-reglas">Cada partido se cierra al empezar · Cada acierto +20 🪙 · Pleno al 15 +60 🪙 · Pleno de jornada +300 🪙</div>
+      <div className="mut ql-reglas">Cada partido se cierra al empezar · Cada acierto +15 🪙 · Pleno al 15 +300 🪙 · Pleno (los 14 y el pleno al 15) +10.000 🪙</div>
     </>
   )
 }
