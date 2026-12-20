@@ -1,9 +1,4 @@
--- GUMMI APP · Script 53: nuevos premios gordos de la quiniela
---   * Pleno completo (los 14 y el pleno al 15): de 10.000 a 25.000 monedas.
---   * Nuevo: acertar los 14 pero fallar el pleno al 15: 2.500 monedas (no se suma al de 25.000).
--- Qué hace: vuelve a crear resolver_quiniela() igual que en el 51 con esos dos cambios.
--- Los plenos ya cobrados no cambian. No borra ni renombra nada.
--- Para deshacerlo: 53_pleno_25000_down.sql (vuelve el pleno de 10.000 y quita el de 2.500)
+-- GUMMI APP · Script 53 (DESHACER): vuelven los premios del 51 (pleno 10.000, sin premios por 12/13/14)
 
 create or replace function public.resolver_quiniela()
 returns integer language plpgsql security definer set search_path = '' as $$
@@ -67,9 +62,9 @@ begin
      and not exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.id < 0)
   on conflict (jugador_id, ref) do nothing;
 
-  -- +25.000 por PLENO de jornada (quiniela de 15): los 14 1/X/2 acertados y también el pleno al 15
+  -- +10.000 por PLENO de jornada (quiniela de 15): los 14 1/X/2 acertados y también el pleno al 15
   insert into public.monedas_mov (jugador_id, cantidad, motivo, ref)
-  select q.jugador_id, 25000, 'pleno', 'pleno15:' || l.temporada || ':' || l.jornada
+  select q.jugador_id, 10000, 'pleno', 'pleno15:' || l.temporada || ':' || l.jornada
   from public.quiniela q join public.liga_partidos l on l.id = q.partido_id
   where exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.id < 0)
   group by q.jugador_id, l.temporada, l.jornada
@@ -77,19 +72,6 @@ begin
          (select count(*) from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.estado <> 'CANCELLED' and not x.pleno15)
      and not exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.estado not in ('FINISHED', 'CANCELLED'))
      and exists (select 1 from public.quiniela15 q15 join public.liga_partidos p on p.id = q15.partido_id
-                  where q15.jugador_id = q.jugador_id and p.temporada = l.temporada and p.jornada = l.jornada and q15.resultado = 'acierto')
-  on conflict (jugador_id, ref) do nothing;
-
-  -- +2.500 por acertar los 14 1/X/2 sin el pleno al 15 (si también aciertas el pleno al 15 cobras el de 25.000, no los dos)
-  insert into public.monedas_mov (jugador_id, cantidad, motivo, ref)
-  select q.jugador_id, 2500, 'pleno', 'pleno14:' || l.temporada || ':' || l.jornada
-  from public.quiniela q join public.liga_partidos l on l.id = q.partido_id
-  where exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.id < 0)
-  group by q.jugador_id, l.temporada, l.jornada
-  having count(*) filter (where q.resultado = 'acierto') =
-         (select count(*) from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.estado <> 'CANCELLED' and not x.pleno15)
-     and not exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.estado not in ('FINISHED', 'CANCELLED'))
-     and not exists (select 1 from public.quiniela15 q15 join public.liga_partidos p on p.id = q15.partido_id
                   where q15.jugador_id = q.jugador_id and p.temporada = l.temporada and p.jornada = l.jornada and q15.resultado = 'acierto')
   on conflict (jugador_id, ref) do nothing;
 

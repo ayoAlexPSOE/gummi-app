@@ -1,4 +1,9 @@
--- GUMMI APP · Script 53 (DESHACER): el pleno completo vuelve a 10.000 (función como en el 51)
+-- GUMMI APP · Script 53: premios gordos de la quiniela de 15
+--   * Los 14 y el pleno al 15: 25.000 (antes 10.000)
+--   * Los 14 sin el pleno al 15: 2.500 · 13 aciertos: 1.500 · 12 aciertos: 1.000
+--   * Con premio gordo no se suman los aciertos sueltos: se paga lo justo para llegar al premio.
+-- Qué hace: vuelve a crear resolver_quiniela() igual que en el 51 con estos premios. Lo ya cobrado no cambia.
+-- No borra ni renombra nada. Para deshacerlo: 53_premios_quiniela_down.sql
 
 create or replace function public.resolver_quiniela()
 returns integer language plpgsql security definer set search_path = '' as $$
@@ -62,17 +67,38 @@ begin
      and not exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.id < 0)
   on conflict (jugador_id, ref) do nothing;
 
-  -- +10.000 por PLENO de jornada (quiniela de 15): los 14 1/X/2 acertados y también el pleno al 15
+  -- Premios gordos (quiniela de 15), cuando la jornada ha terminado entera:
+  --   los 14 y el pleno al 15: 25.000 · los 14: 2.500 · 13 aciertos: 1.500 · 12 aciertos: 1.000
+  -- Con premio gordo no se cobran además los aciertos sueltos (+15 y +300): como esos ya se pagaron
+  -- según acababan los partidos, aquí se paga solo la diferencia hasta el total del premio.
   insert into public.monedas_mov (jugador_id, cantidad, motivo, ref)
-  select q.jugador_id, 10000, 'pleno', 'pleno15:' || l.temporada || ':' || l.jornada
-  from public.quiniela q join public.liga_partidos l on l.id = q.partido_id
-  where exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.id < 0)
-  group by q.jugador_id, l.temporada, l.jornada
-  having count(*) filter (where q.resultado = 'acierto') =
-         (select count(*) from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.estado <> 'CANCELLED' and not x.pleno15)
-     and not exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.estado not in ('FINISHED', 'CANCELLED'))
-     and exists (select 1 from public.quiniela15 q15 join public.liga_partidos p on p.id = q15.partido_id
-                  where q15.jugador_id = q.jugador_id and p.temporada = l.temporada and p.jornada = l.jornada and q15.resultado = 'acierto')
+  select r.jugador_id, r.premio - r.ya, 'pleno', 'gordo:' || r.temporada || ':' || r.jornada
+  from (
+    select t.*,
+           case when t.total - t.aciertos = 0 and t.p15 then 25000
+                when t.total - t.aciertos = 0 then 2500
+                when t.total - t.aciertos = 1 then 1500
+                when t.total - t.aciertos = 2 then 1000 end as premio,
+           coalesce((select sum(m.cantidad) from public.monedas_mov m
+                      join public.liga_partidos x on x.temporada = t.temporada and x.jornada = t.jornada
+                     where m.jugador_id = t.jugador_id
+                       and m.ref in ('quiniela:' || x.id, 'q15:' || x.id)), 0) as ya
+    from (
+      select q.jugador_id, l.temporada, l.jornada,
+             count(*) filter (where q.resultado = 'acierto' and not l.pleno15) as aciertos,
+             (select count(*) from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada
+                and x.estado <> 'CANCELLED' and not x.pleno15) as total,
+             exists (select 1 from public.quiniela15 q15 join public.liga_partidos p on p.id = q15.partido_id
+                      where q15.jugador_id = q.jugador_id and p.temporada = l.temporada and p.jornada = l.jornada
+                        and q15.resultado = 'acierto') as p15
+      from public.quiniela q join public.liga_partidos l on l.id = q.partido_id
+      where exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada and x.id < 0)
+        and not exists (select 1 from public.liga_partidos x where x.temporada = l.temporada and x.jornada = l.jornada
+                          and x.estado not in ('FINISHED', 'CANCELLED'))
+      group by q.jugador_id, l.temporada, l.jornada
+    ) t
+  ) r
+  where r.premio is not null and r.premio > r.ya
   on conflict (jugador_id, ref) do nothing;
 
   -- Partidos de 2ª (script 51). Los trae liga-sync de ESPN a liga_segunda.

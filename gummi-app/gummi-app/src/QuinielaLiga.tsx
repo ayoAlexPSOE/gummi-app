@@ -178,7 +178,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
           </div>
         </div>
       ))}
-      <div className="mut ql-reglas">Cada partido se cierra al empezar · Cada acierto +15 🪙 · Pleno al 15 +300 🪙 · Los 14 +2.500 🪙 · Pleno (los 14 y el pleno al 15) +25.000 🪙</div>
+      <div className="mut ql-reglas">Cada partido se cierra al empezar · Cada acierto +15 🪙 · Pleno al 15 +300 🪙 · Premios (no se suman a lo anterior): 12 aciertos 1.000 🪙 · 13 aciertos 1.500 🪙 · Los 14 2.500 🪙 · Los 14 y el pleno al 15 25.000 🪙</div>
     </>
   )
 }
