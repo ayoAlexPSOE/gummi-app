@@ -1,6 +1,8 @@
 // GUMMI · Función "liga-sync"
 // Trae de football-data.org todos los partidos de 1ª División de la temporada,
 // los guarda en liga_partidos y reparte las monedas de la quiniela.
+// También trae de ESPN (gratis, sin clave) los partidos del Granada en 2ª,
+// que son el pleno al 15 (script 51).
 // La base de datos la llama sola cada hora (tarea "gummi-liga").
 //
 // Secretos que necesita (Supabase > Edge Functions > Secrets):
@@ -19,6 +21,58 @@ async function pedir(ruta: string) {
   const r = await fetch(API + ruta, { headers: { 'X-Auth-Token': Deno.env.get('FOOTBALL_DATA_KEY') ?? '' } })
   if (!r.ok) throw new Error(`football-data ${r.status}: ${await r.text()}`)
   return r.json()
+}
+
+// ---- Granada (2ª División) desde ESPN ----
+const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.2/scoreboard'
+const dia = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '')
+
+function estadoEspn(st: any, fecha: string): string {
+  const n = String(st?.type?.name ?? '').toUpperCase()
+  if (n.includes('POSTPONED')) return 'POSTPONED'
+  if (n.includes('CANCEL')) return 'CANCELLED'
+  if (n.includes('SUSPENDED') || n.includes('ABANDONED')) return 'SUSPENDED'
+  if (st?.type?.state === 'post' && st?.type?.completed) return 'FINISHED'
+  if (st?.type?.state === 'in') return n.includes('HALFTIME') ? 'PAUSED' : 'IN_PLAY'
+  // hora sin fijar: ESPN la pone a las 00:00 UTC
+  return new Date(fecha).getUTCHours() === 0 && new Date(fecha).getUTCMinutes() === 0 ? 'SCHEDULED' : 'TIMED'
+}
+
+async function granada() {
+  const hoy = new Date()
+  const desde = new Date(hoy.getTime() - 10 * 86400000), hasta = new Date(hoy.getTime() + 30 * 86400000)
+  const r = await fetch(`${ESPN}?dates=${dia(desde)}-${dia(hasta)}&limit=300`)
+  if (!r.ok) throw new Error(`ESPN ${r.status}`)
+  const d = await r.json()
+  const filas: any[] = []
+  for (const ev of d.events ?? []) {
+    const c = ev.competitions?.[0]
+    const eq = c?.competitors ?? []
+    if (!eq.some((x: any) => /granada/i.test(x.team?.displayName ?? ''))) continue
+    const loc = eq.find((x: any) => x.homeAway === 'home'), vis = eq.find((x: any) => x.homeAway === 'away')
+    if (!loc || !vis) continue
+    const estado = estadoEspn(c.status ?? ev.status, ev.date)
+    const goles = (x: any) => (estado === 'SCHEDULED' || estado === 'TIMED' || x.score == null || x.score === '') ? null : Number(x.score)
+    filas.push({
+      id: Number(ev.id),
+      fecha: ev.date,
+      local: loc.team?.displayName ?? '¿?',
+      visitante: vis.team?.displayName ?? '¿?',
+      local_corto: loc.team?.shortDisplayName ?? null,
+      visitante_corto: vis.team?.shortDisplayName ?? null,
+      escudo_local: loc.team?.logo ?? null,
+      escudo_visitante: vis.team?.logo ?? null,
+      estado,
+      goles_local: goles(loc),
+      goles_visitante: goles(vis),
+      actualizado: new Date().toISOString(),
+    })
+  }
+  if (filas.length) {
+    const { error } = await sb.from('liga_granada').upsert(filas)
+    if (error) throw error
+  }
+  return filas.length
 }
 
 Deno.serve(async (req) => {
@@ -53,8 +107,11 @@ Deno.serve(async (req) => {
       const { error } = await sb.from('liga_partidos').upsert(filas)
       if (error) throw error
     }
+    // si ESPN falla, la quiniela de 1ª sigue igual (ese pleno al 15 saldría al azar)
+    let granadaN: number | string = 0
+    try { granadaN = await granada() } catch (e) { granadaN = 'error: ' + String((e as Error).message ?? e) }
     const { data: resueltos } = await sb.rpc('resolver_quiniela')
-    return Response.json({ partidos: filas.length, resueltos })
+    return Response.json({ partidos: filas.length, granada: granadaN, resueltos })
   } catch (e) {
     return new Response(String((e as Error).message ?? e), { status: 500 })
   }
