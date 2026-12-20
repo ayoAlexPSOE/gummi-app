@@ -49,7 +49,8 @@ with c(script, que, ok) as (values
   ('48_cartas_sin_sobre', 'cartas sin sobre, coleccionista 45', (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) like '%x.n >= 45%'),
   ('49_cartas_fiel_once', 'cartas Fiel y Once ideal',   to_regprocedure('public.veces_once_ideal(uuid)') is not null),
   ('50_goles_propia',     'goles en propia',            to_regclass('public.goles_propia') is not null),
-  ('51_quiniela15',       'quiniela de 15 con 2ª y Granada', to_regclass('public.liga_segunda') is not null)
+  ('51_quiniela15',       'quiniela de 15 con 2ª y Granada', to_regclass('public.liga_segunda') is not null),
+  ('52_permisos_liga_segunda', 'liga-sync puede escribir en 2ª', to_regclass('public.liga_segunda') is not null and has_table_privilege('service_role', 'public.liga_segunda', 'INSERT'))
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;
