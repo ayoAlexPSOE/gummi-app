@@ -24,7 +24,10 @@ async function pedir(ruta: string) {
 }
 
 // ---- 2ª División desde ESPN ----
-const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.2/scoreboard'
+const ESPNS = [
+  'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.2/scoreboard',
+  'https://site.web.api.espn.com/apis/site/v2/sports/soccer/esp.2/scoreboard',
+]
 const dia = (d: Date) => d.toISOString().slice(0, 10).replaceAll('-', '')
 
 function estadoEspn(st: any, fecha: string): string {
@@ -41,9 +44,25 @@ function estadoEspn(st: any, fecha: string): string {
 async function segunda() {
   const hoy = new Date()
   const desde = new Date(hoy.getTime() - 10 * 86400000), hasta = new Date(hoy.getTime() + 30 * 86400000)
-  const r = await fetch(`${ESPN}?dates=${dia(desde)}-${dia(hasta)}&limit=300`)
-  if (!r.ok) throw new Error(`ESPN ${r.status}`)
-  const d = await r.json()
+  // ESPN rechaza (403) las llamadas que no parecen de un navegador; si una dirección falla se prueba la otra
+  const cab = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+    'Accept': 'application/json, text/plain, */*',
+    'Accept-Language': 'es-ES,es;q=0.9',
+    'Referer': 'https://www.espn.com/',
+    'Origin': 'https://www.espn.com',
+  }
+  const q = `?dates=${dia(desde)}-${dia(hasta)}&limit=300`
+  let d: any = null
+  const fallos: string[] = []
+  for (const base of ESPNS) {
+    try {
+      const r = await fetch(base + q, { headers: cab })
+      if (r.ok) { d = await r.json(); break }
+      fallos.push(`${new URL(base).host} ${r.status}`)
+    } catch (e) { fallos.push(`${new URL(base).host} ${String((e as Error).message ?? e)}`) }
+  }
+  if (!d) throw new Error('ESPN ' + fallos.join(' / '))
   const filas: any[] = []
   for (const ev of d.events ?? []) {
     const c = ev.competitions?.[0]
