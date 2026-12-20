@@ -44,25 +44,36 @@ function estadoEspn(st: any, fecha: string): string {
 async function segunda() {
   const hoy = new Date()
   const desde = new Date(hoy.getTime() - 10 * 86400000), hasta = new Date(hoy.getTime() + 30 * 86400000)
-  // ESPN rechaza (403) las llamadas que no parecen de un navegador; si una dirección falla se prueba la otra
+  // ESPN rechaza (403) las llamadas que no parecen de un navegador, y a veces (400) los rangos de fechas largos:
+  // se prueba el rango entero y, si falla, se pide día a día.
   const cab = {
     'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
-    'Accept': 'application/json, text/plain, */*',
-    'Accept-Language': 'es-ES,es;q=0.9',
-    'Referer': 'https://www.espn.com/',
-    'Origin': 'https://www.espn.com',
+    'Accept': 'application/json',
   }
-  const q = `?dates=${dia(desde)}-${dia(hasta)}&limit=300`
-  let d: any = null
   const fallos: string[] = []
-  for (const base of ESPNS) {
-    try {
-      const r = await fetch(base + q, { headers: cab })
-      if (r.ok) { d = await r.json(); break }
-      fallos.push(`${new URL(base).host} ${r.status}`)
-    } catch (e) { fallos.push(`${new URL(base).host} ${String((e as Error).message ?? e)}`) }
+  const pedir = async (q: string): Promise<any | null> => {
+    for (const base of ESPNS) {
+      try {
+        const r = await fetch(base + q, { headers: cab })
+        if (r.ok) return await r.json()
+        fallos.push(`${new URL(base).host}${q} ${r.status} ${(await r.text()).slice(0, 80)}`)
+      } catch (e) { fallos.push(`${new URL(base).host} ${String((e as Error).message ?? e)}`) }
+    }
+    return null
   }
-  if (!d) throw new Error('ESPN ' + fallos.join(' / '))
+  let d: any = await pedir(`?dates=${dia(desde)}-${dia(hasta)}`)
+  if (!d) {
+    const eventos: any[] = []
+    let ok = 0
+    const dias: string[] = []
+    for (let t = desde.getTime(); t <= hasta.getTime(); t += 86400000) dias.push(dia(new Date(t)))
+    for (let i = 0; i < dias.length; i += 8) {
+      const res = await Promise.all(dias.slice(i, i + 8).map((x) => pedir(`?dates=${x}`)))
+      for (const r of res) if (r) { ok++; eventos.push(...(r.events ?? [])) }
+    }
+    if (!ok) throw new Error('ESPN ' + fallos.slice(0, 3).join(' / '))
+    d = { events: eventos }
+  }
   const filas: any[] = []
   for (const ev of d.events ?? []) {
     const c = ev.competitions?.[0]
@@ -87,10 +98,12 @@ async function segunda() {
     })
   }
   if (filas.length) {
-    const { error } = await sb.from('liga_segunda').upsert(filas)
+    // sin repetidos (un partido puede salir en dos días si se pide día a día)
+    const unicas = [...new Map(filas.map((f) => [f.id, f])).values()]
+    const { error } = await sb.from('liga_segunda').upsert(unicas)
     if (error) throw error
   }
-  return filas.length
+  return new Set(filas.map((f) => f.id)).size
 }
 
 Deno.serve(async (req) => {
