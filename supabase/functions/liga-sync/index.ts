@@ -80,7 +80,9 @@ async function segunda() {
     const eq = c?.competitors ?? []
     const loc = eq.find((x: any) => x.homeAway === 'home'), vis = eq.find((x: any) => x.homeAway === 'away')
     if (!loc || !vis) continue
-    const estado = estadoEspn(c.status ?? ev.status, ev.date)
+    let estado = estadoEspn(c.status ?? ev.status, ev.date)
+    // ESPN marca así los partidos sin hora fijada (y les pone una hora de relleno)
+    if (estado === 'TIMED' && (c.timeValid === false || /TBD|por confirmar/i.test(String((c.status ?? ev.status)?.type?.detail ?? '')))) estado = 'SCHEDULED'
     const goles = (x: any) => (estado === 'SCHEDULED' || estado === 'TIMED' || x.score == null || x.score === '') ? null : Number(x.score)
     filas.push({
       id: Number(ev.id),
@@ -97,6 +99,11 @@ async function segunda() {
       actualizado: new Date().toISOString(),
     })
   }
+  // Si 5 o más partidos sin jugar del mismo fin de semana tienen exactamente la misma hora,
+  // es la hora de relleno de una jornada sin horarios: se marcan sin hora.
+  const porHora = new Map<string, number>()
+  for (const f of filas) if (f.estado === 'TIMED') porHora.set(f.fecha, (porHora.get(f.fecha) ?? 0) + 1)
+  for (const f of filas) if (f.estado === 'TIMED' && (porHora.get(f.fecha) ?? 0) >= 5) f.estado = 'SCHEDULED'
   if (filas.length) {
     // sin repetidos (un partido puede salir en dos días si se pide día a día)
     const unicas = [...new Map(filas.map((f) => [f.id, f])).values()]
