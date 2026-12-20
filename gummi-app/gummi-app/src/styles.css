@@ -821,7 +821,7 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .foto-partido-img img { display:block; width:100%; max-height:60vh; object-fit:cover; }
 .foto-grande { position:fixed; inset:0; z-index:200; background:#000e; display:flex; align-items:center; justify-content:center; padding:16px; cursor:zoom-out; animation:aparece .2s ease both; }
 .foto-grande img { max-width:100%; max-height:100%; border-radius:10px; }
-.partido-mini-foto { display:block; width:100%; height:120px; object-fit:cover; border-radius:10px; }
+.partido-mini-foto { display:block; width:100%; height:auto; max-height:300px; object-fit:cover; object-position:center 30%; border-radius:10px; background:#0003; }
 
 /* ---------- Sobre de cartas ---------- */
 .sobre-capa { --s1:#ffd86b; --s2:#3a2808; position:fixed; inset:0; z-index:300; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--s2) 70%, #1b2a6b) 0%, #03050f 72%); overflow:hidden; animation:aparece .25s ease both; }
