@@ -46,6 +46,13 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
   const aciertos = lista1x2.filter((p) => mios[p.id]?.resultado === 'acierto').length
   const decididos = lista1x2.filter((p) => mios[p.id]?.resultado === 'acierto' || mios[p.id]?.resultado === 'fallo').length
   const puestos = lista1x2.filter((p) => mios[p.id]).length + lista.filter((p) => p.pleno15 && mios15[p.id]?.goles_local && mios15[p.id]?.goles_visitante).length
+  // lo ganado en la jornada, igual que en el servidor (script 53): con 12 o más aciertos se cobra solo el premio
+  const de15 = lista.some((p) => p.id < 0) // quiniela de 15 (las jornadas antiguas eran de 10)
+  const acierto15 = lista.some((p) => p.pleno15 && mios15[p.id]?.resultado === 'acierto')
+  const terminada = lista.length > 0 && lista.every((p) => p.estado === 'FINISHED' || p.estado === 'CANCELLED')
+  const fallados = lista1x2.filter((p) => p.estado !== 'CANCELLED').length - aciertos
+  const premio = !de15 || !terminada ? 0 : fallados === 0 ? (acierto15 ? 25000 : 2500) : fallados === 1 ? 1500 : fallados === 2 ? 1000 : 0
+  const ganado = premio || aciertos * (de15 ? 15 : 20) + (acierto15 ? (de15 ? 300 : 60) : 0)
   const idx = jornadas.indexOf(j)
   // la jornada entera se cierra cuando empieza su primer partido
   // (igual que en el servidor: los partidos adelantados semanas antes no cuentan, se cierran solos)
@@ -107,7 +114,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
           <b>Jornada {j}</b>
           <div className="ql-cab-dato">
             {decididos
-              ? <><span className="ql-big">{aciertos}</span>/{decididos} aciertos · <span className="ql-gana">+{aciertos * (lista.some((p) => p.id < 0) ? 15 : 20)} 🪙</span></>
+              ? <><span className="ql-big">{aciertos}</span>/{decididos} aciertos · <span className="ql-gana">+{ganado.toLocaleString('es-ES', { useGrouping: 'always' } as any)} 🪙</span></>
               : <><span className="ql-big">{puestos}</span>/{lista.length} puestos</>}
           </div>
           <div className="ql-barra"><i style={{ width: pct + '%' }} className={decididos ? 'res' : ''} /></div>
