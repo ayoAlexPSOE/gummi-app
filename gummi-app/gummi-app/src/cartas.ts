@@ -118,6 +118,7 @@ const CLAVE = 'gummi-carta-'
 export const cartaElegida = (id: string): string | null => { try { return localStorage.getItem(CLAVE + id) } catch { return null } }
 export const elegirCarta = (id: string, c: string): Promise<void> => {
   try { localStorage.setItem(CLAVE + id, c) } catch { /* sin almacenamiento */ }
+  try { window.dispatchEvent(new CustomEvent('gummi-carta', { detail: { id, carta: c } })) } catch { /* nada */ }
   // Si ya está el script 29, se guarda en Supabase para que la vean todos
   return Promise.resolve(supabase.rpc('equipar_carta', { p_carta: c })).then(() => {}, () => {})
 }
