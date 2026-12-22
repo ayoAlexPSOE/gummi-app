@@ -210,7 +210,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
         </p>
       )}
       {!extras && (
-        <p className="mut">Para poder poner foto, dorsal y posiciones extra, el admin tiene que ejecutar en Supabase el script 11_perfil.sql.</p>
+        <p className="mut">Ahora mismo no se puede cambiar la foto, el dorsal ni las posiciones extra. Díselo al admin.</p>
       )}
 
       {!yo.es_entrenador && miMedia != null && (

@@ -88,7 +88,7 @@ export default function OnceIdeal({ perfiles, onFicha }: { perfiles: any[]; onFi
       {!filas && <p className="mut c p12">Cargando…</p>}
       {filas && !hay && (
         <p className="mut c p12">
-          {sinSql ? 'Falta ejecutar en Supabase el script 12_once_ideal.sql.' : 'Sin votos suficientes en este partido.'}
+          {sinSql ? 'No se ha podido cargar el once ideal.' : 'Sin votos suficientes en este partido.'}
         </p>
       )}
       {hay && (

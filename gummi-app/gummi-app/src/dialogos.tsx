@@ -12,7 +12,19 @@ let ponerToast: ((t: Toast) => void) | null = null
 let ponerPregunta: ((p: Pregunta | null) => void) | null = null
 let siguiente = 1
 
-export function aviso(texto: string, tipo: Toast['tipo'] = 'info') {
+// Los errores del servidor que llegan en inglés se dicen en cristiano; los nuestros (en español) pasan tal cual.
+export function enCristiano(t: string): string {
+  if (/failed to fetch|load failed|networkerror|network request|err_internet|fetch failed/i.test(t)) return 'No hay conexión. Inténtalo otra vez.'
+  if (/jwt|refresh token|not authenticated|auth session missing/i.test(t)) return 'Tu sesión ha caducado. Cierra sesión y vuelve a entrar.'
+  if (/row-level security|permission denied/i.test(t)) return 'No tienes permiso para hacer eso.'
+  if (/duplicate key/i.test(t)) return 'Eso ya estaba guardado.'
+  if (/timeout|canceling statement/i.test(t)) return 'Está tardando demasiado. Inténtalo otra vez.'
+  if (/new password should be different/i.test(t)) return 'La contraseña nueva tiene que ser distinta de la anterior.'
+  return t
+}
+
+export function aviso(original: string, tipo: Toast['tipo'] = 'info') {
+  const texto = tipo === 'error' ? enCristiano(original) : original
   if (ponerToast) ponerToast({ id: siguiente++, texto, tipo })
   else window.alert(texto)
 }
