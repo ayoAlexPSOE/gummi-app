@@ -43,7 +43,7 @@ async function guardar(sub: PushSubscription) {
   const { error } = await supabase.rpc('guardar_suscripcion', {
     p_endpoint: sub.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_dispositivo: nombreDispositivo(),
   })
-  if (error) throw new Error(/guardar_suscripcion/.test(error.message) ? 'Falta ejecutar en Supabase el script 15_avisos_push.sql' : error.message)
+  if (error) throw new Error(/guardar_suscripcion/.test(error.message) ? 'No se han podido activar los avisos. Inténtalo otra vez; si sigue igual, díselo al admin.' : error.message)
 }
 
 // Si un paso se queda colgado (pasa en algunos Android), se corta y se explica en vez de no hacer nada

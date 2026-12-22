@@ -875,7 +875,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
             </div>
             <div className="marcador-eq" style={color(p.color_b) ? { ['--eq' as any]: color(p.color_b)!.ui } : undefined}>{color(p.color_b) ? <><span className="camiseta grande" style={{ ['--m' as any]: color(p.color_b)!.hex }} /><b className="pequeno">{color(p.color_b)!.plural}</b></> : <><span className="mut">Equipo</span><b>B</b></>}</div>
           </div>
-          <p className="mut">Si hubo un gol en propia puerta, corrige el marcador a mano.</p>
+          <p className="mut">Los goles en propia se suman solos al otro equipo. Si algo no cuadra, puedes corregir el marcador a mano.</p>
           <div className="row">
             {editando && <button className="sec" onClick={() => { setEditando(false); cargar() }}>Cancelar</button>}
             <button className="f1" disabled={busy} onClick={guardarResultado}>

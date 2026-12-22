@@ -35,7 +35,7 @@ export default function Avisos({ onIr, onCambio }: { onIr: (destino: string | nu
     onCambio()
   }
 
-  if (fallo) return <p className="mut">No se pudieron cargar los avisos. Comprueba que se ha ejecutado en Supabase el script 08_avisos.sql.</p>
+  if (fallo) return <p className="mut">No se ha podido cargar. Cierra la app y vuelve a abrirla; si sigue igual, díselo al admin.</p>
   if (!lista) return <Cargando />
 
   return (
