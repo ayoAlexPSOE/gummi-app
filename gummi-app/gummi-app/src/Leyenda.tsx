@@ -23,6 +23,9 @@ function valor(i: any, c: string) {
   return i.mundial ? 'Sí' : 'No'
 }
 
+// Gummis según el intento en que aciertas (script 55)
+const PREMIOS = [50, 43, 35, 30, 25, 20, 15, 10]
+
 export default function Leyenda({ onMonedas }: { onMonedas?: () => void }) {
   const [lista, setLista] = useState<any[]>([])
   const [estado, setEstado] = useState<any>(null)
@@ -65,7 +68,7 @@ export default function Leyenda({ onMonedas }: { onMonedas?: () => void }) {
   if (!estado) return <div className="card mut">Cargando…</div>
 
   const quedan = estado.max - estado.intentos.length
-  const premio = [100, 85, 70, 60, 50, 40, 30, 20][estado.intentos.length] ?? 0
+  const premio = PREMIOS[estado.intentos.length] ?? 0
 
   return (
     <div className="leyenda">
@@ -103,7 +106,7 @@ export default function Leyenda({ onMonedas }: { onMonedas?: () => void }) {
 
       {estado.terminado && estado.solucion && (
         <div className={'card ly-fin' + (estado.acertado ? ' bien' : '')}>
-          <div className="mut">{estado.acertado ? `¡Acertado en ${estado.intentos.length}! +${[100, 85, 70, 60, 50, 40, 30, 20][estado.intentos.length - 1]} 🪙` : 'Era…'}</div>
+          <div className="mut">{estado.acertado ? `¡Acertado en ${estado.intentos.length}! +${PREMIOS[estado.intentos.length - 1]} 🪙` : 'Era…'}</div>
           <b>{BANDERA[estado.solucion.pais] || ''} {estado.solucion.nombre}</b>
           <button className="sec" onClick={compartir}>Compartir en el grupo</button>
         </div>

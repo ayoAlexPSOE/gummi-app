@@ -106,7 +106,7 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
 
   const comprar = async (x: { item: string; nombre: string; tipo?: string; precio: number | null }) => {
     if (x.precio == null) return
-    if (saldo != null && saldo < x.precio) return aviso('No tienes monedas suficientes', 'error')
+    if (saldo != null && saldo < x.precio) return aviso('No tienes Gummis suficientes', 'error')
     if (!(await confirmar(`¿Comprar ${x.nombre} por 🪙 ${mon(x.precio)}?`, { si: 'Comprar' }))) return
     setOcupado(true)
     const r = await supabase.rpc('tienda_comprar', { p_item: x.item })
@@ -147,7 +147,7 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
       if (x) setPremio({ item: x.carta_id, nombre: x.nombre, rareza: x.rareza, repetido: false, devuelto: 0, saldo: saldo ?? 0, carta: true })
       return
     }
-    if (saldo != null && saldo < sobreCartas.precio) return aviso('No tienes monedas suficientes', 'error')
+    if (saldo != null && saldo < sobreCartas.precio) return aviso('No tienes Gummis suficientes', 'error')
     if (!(await confirmar(`¿Abrir un sobre de cartas por 🪙 ${mon(sobreCartas.precio)}?`, { si: 'Abrir' }))) return
     setOcupado(true)
     const r = await supabase.rpc('tienda_abrir_sobre_cartas')
@@ -162,7 +162,7 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
 
   const abrir = async (s: Sobre) => {
     if (prueba) return abrirPrueba(s)
-    if (saldo != null && saldo < s.precio) return aviso('No tienes monedas suficientes', 'error')
+    if (saldo != null && saldo < s.precio) return aviso('No tienes Gummis suficientes', 'error')
     if (!(await confirmar(`¿Abrir ${s.nombre} por 🪙 ${mon(s.precio)}?`, { si: 'Abrir' }))) return
     setOcupado(true)
     const r = await supabase.rpc('tienda_abrir_sobre', { p_sobre: s.sobre })
@@ -221,7 +221,7 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
         {admin && (
           <label className={'tienda-prueba' + (prueba ? ' on' : '')}>
             <input type="checkbox" checked={prueba} onChange={(e) => setPrueba(e.target.checked)} />
-            <span>🧪 <b>Modo prueba (admin)</b>: sobres gratis e infinitos. No gasta monedas ni guarda nada.</span>
+            <span>🧪 <b>Modo prueba (admin)</b>: sobres gratis e infinitos. No gasta Gummis ni guarda nada.</span>
           </label>
         )}
         <div className="tienda-sobres">
@@ -241,7 +241,7 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
             </button>
           ))}
         </div>
-        <div className="mut fs12 tienda-nota">Si te sale uno que ya tienes, te devuelve monedas: 150 · 300 · 600 · 1.500 · 3.000 según rareza.</div>
+        <div className="mut fs12 tienda-nota">Si te sale uno que ya tienes, te devuelve Gummis: 150 · 300 · 600 · 1.500 · 3.000 según rareza.</div>
       </>}
 
       {cartasT && cartasT.length > 0 && sobreCartas && <>
@@ -274,7 +274,7 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
             )
           })}
         </div>
-        <div className="mut fs12 tienda-nota">Si te sale una que ya tienes, te devuelve monedas: 150 · 300 · 600 · 1.500 · 3.000 según rareza.</div>
+        <div className="mut fs12 tienda-nota">Si te sale una que ya tienes, te devuelve Gummis: 150 · 300 · 600 · 1.500 · 3.000 según rareza.</div>
       </>}
 
       <h3 className="tienda-h">✨ Mis efectos</h3>

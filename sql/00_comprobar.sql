@@ -52,7 +52,8 @@ with c(script, que, ok) as (values
   ('51_quiniela15',       'quiniela de 15 con 2ª y Granada', to_regclass('public.liga_segunda') is not null),
   ('52_permisos_liga_segunda', 'liga-sync puede escribir en 2ª', to_regclass('public.liga_segunda') is not null and has_table_privilege('service_role', 'public.liga_segunda', 'INSERT')),
   ('53_premios_quiniela', 'premios gordos de la quiniela', coalesce(pg_get_functiondef('public.resolver_quiniela()'::regprocedure) like '%25000%', false)),
-  ('54_cartas_once_10_35', 'cartas once ideal 10 y 35', public.nombre_carta('onceideal35') = 'Leyenda del once')
+  ('54_cartas_once_10_35', 'cartas once ideal 10 y 35', public.nombre_carta('onceideal35') = 'Leyenda del once'),
+  ('55_economia',         'nueva economía de Gummis',    coalesce(pg_get_functiondef('public.resolver_apuestas()'::regprocedure) like '%''once:''%', false))
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;

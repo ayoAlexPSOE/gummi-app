@@ -94,8 +94,8 @@ export default function Apuestas({ yo }: { yo: any }) {
 
   const apostar = async () => {
     if (!boleto.length) return
-    if (imp < 10) return aviso('La apuesta mínima es de 10 monedas', 'error')
-    if (saldo != null && imp > saldo) return aviso('No tienes monedas suficientes', 'error')
+    if (imp < 10) return aviso('La apuesta mínima es de 10 Gummis', 'error')
+    if (saldo != null && imp > saldo) return aviso('No tienes Gummis suficientes', 'error')
     setEnviando(true)
     const r = await supabase.rpc('apostar', { p_partido: boleto[0].partido, p_importe: imp, p_sels: boleto.map((s) => ({ mercado: s.mercado, opcion: s.opcion })) })
     setEnviando(false)
@@ -113,10 +113,10 @@ export default function Apuestas({ yo }: { yo: any }) {
     <div className="page apuestas">
       <div className="card ap-saldo">
         <div>
-          <div className="mut">Tus monedas</div>
+          <div className="mut">Tus Gummis</div>
           <b>🪙 {saldo == null ? '…' : monedas(saldo)}</b>
         </div>
-        <div className="mut ap-saldo-nota">Jugar un partido +50 · MVP +100</div>
+        <div className="mut ap-saldo-nota">Jugar +150 · Ganar +50 · Gol +20 · Asistencia +10 · Once ideal +50 · MVP +250</div>
       </div>
 
       <div className="ap-seg">
@@ -259,7 +259,7 @@ export default function Apuestas({ yo }: { yo: any }) {
                 <span className="ap-jug-n">{nombre(r.jugador_id)}</span><b>🪙 {monedas(r.saldo)}</b>
               </div>
             ))}
-            {!ranking.length && <div className="mut">Aún nadie tiene monedas: se reparten al entrar aquí por primera vez.</div>}
+            {!ranking.length && <div className="mut">Aún nadie tiene Gummis: se reparten al entrar aquí por primera vez.</div>}
           </div>
         </>
       )}
@@ -276,7 +276,7 @@ export default function Apuestas({ yo }: { yo: any }) {
           </div>
           <div className="ap-boleto-pie">
             <div className="ap-imp">
-              <input inputMode="numeric" value={importe} onChange={(e) => setImporte(e.target.value.replace(/\D/g, ''))} aria-label="Monedas a apostar" />
+              <input inputMode="numeric" value={importe} onChange={(e) => setImporte(e.target.value.replace(/\D/g, ''))} aria-label="Gummis a apostar" />
               {[10, 50, 100].map((n) => <button key={n} className="sec mini" onClick={() => setImporte(String(n))}>{n}</button>)}
             </div>
             <div className="ap-total">
