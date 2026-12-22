@@ -132,6 +132,13 @@ export default function App() {
     return () => data.subscription.unsubscribe()
   }, [])
 
+  // Al ponerte otra carta (perfil, tienda…) toda la app se entera al momento, sin recargar
+  useEffect(() => {
+    const cambio = (e: any) => setYo((y: any) => (y && y.id === e.detail?.id ? { ...y, carta: e.detail.carta } : y))
+    window.addEventListener('gummi-carta', cambio)
+    return () => window.removeEventListener('gummi-carta', cambio)
+  }, [])
+
   const cargarYo = async () => {
     if (!session) return
     const { data } = await supabase.from('perfiles').select('*').eq('user_id', session.user.id).single()
