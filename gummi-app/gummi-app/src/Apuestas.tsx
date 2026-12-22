@@ -24,8 +24,8 @@ const num = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2,
 const monedas = (n: number) => n.toLocaleString('es-ES')
 const MERCADO: Record<string, string> = { ganador: 'Quién gana', mas: 'Goles', menos: 'Goles', marca: 'Marca', mvp: 'MVP' }
 
-export default function Apuestas({ yo }: { yo: any }) {
-  const [vista, setVista] = useState<'pena' | 'liga' | 'leyenda' | 'tienda'>('pena')
+export default function Apuestas({ yo, inicial = 'pena' }: { yo: any; inicial?: 'pena' | 'liga' }) {
+  const [vista, setVista] = useState<'pena' | 'liga' | 'leyenda' | 'tienda'>(inicial)
   const [saldo, setSaldo] = useState<number | null>(null)
   const [partidos, setPartidos] = useState<any[]>([])
   const [cuotas, setCuotas] = useState<Record<number, Cuota[]>>({})

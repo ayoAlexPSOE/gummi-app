@@ -54,7 +54,8 @@ with c(script, que, ok) as (values
   ('53_premios_quiniela', 'premios gordos de la quiniela', coalesce(pg_get_functiondef('public.resolver_quiniela()'::regprocedure) like '%25000%', false)),
   ('54_cartas_once_10_35', 'cartas once ideal 10 y 35', public.nombre_carta('onceideal35') = 'Leyenda del once'),
   ('55_economia',         'nueva economía de Gummis',    coalesce(pg_get_functiondef('public.resolver_apuestas()'::regprocedure) like '%''once:''%', false)),
-  ('56_textos',           'textos y avisos repasados',   exists (select 1 from pg_proc where proname = 'mantenimiento_interno' and prosrc like '%¡Queda 1 plaza!%'))
+  ('56_textos',           'textos y avisos repasados',   exists (select 1 from pg_proc where proname = 'mantenimiento_interno' and prosrc like '%¡Queda 1 plaza!%')),
+  ('57_avisos_ganancias', 'avisos al ganar Gummis',      to_regprocedure('public.avisar_ganancias()') is not null)
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;

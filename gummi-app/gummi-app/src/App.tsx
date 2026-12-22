@@ -78,6 +78,7 @@ export default function App() {
   const esAdminReal = yoReal?.rol === 'admin'
   const yo = useMemo(() => (yoReal && esAdminReal && vistaJugador ? { ...yoReal, rol: 'jugador' } : yoReal), [yoReal, esAdminReal, vistaJugador])
   const [tab, setTab] = useState('inicio')
+  const [vistaApuestas, setVistaApuestas] = useState<'pena' | 'liga'>('pena') // qué parte de Apuestas abre un aviso
   const [sinLeer, setSinLeer] = useState(0)
   const [irPartido, setIrPartido] = useState<number | null>(null)
   const [vistaRanking, setVistaRanking] = useState('tabla')
@@ -119,6 +120,7 @@ export default function App() {
 
   // Tocar la pestaña en la que ya estás: si has bajado, sube arriba; si no, vuelve a su pantalla principal.
   const irTab = (t: string) => {
+    if (t === 'apuestas') setVistaApuestas('pena')
     if (t === tab) {
       if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' })
       else { olvidarPartido(); refrescar() }
@@ -237,6 +239,7 @@ export default function App() {
     else if (destino === 'votar') setTab('votar')
     else if (destino === 'logros') { setVistaRanking('logros'); setTab('ranking') }
     else if (destino === 'sobre') setTab('inicio')
+    else if (destino === 'apuestas' || destino === 'quiniela') { setVistaApuestas(destino === 'quiniela' ? 'liga' : 'pena'); setTab('apuestas') }
     else if (destino === 'cartas') setTab('perfil')   // carta nueva por logro (ya sin sobre): a tu colección
     else setTab('partidos')
   }
@@ -295,7 +298,7 @@ export default function App() {
           : tab === 'admin' && yo.rol === 'admin' ? <Admin yo={yo} onBack={() => irTab('perfil')} onPartido={(id) => irA('partido', id)} onTab={irTab} />
           : tab === 'avisos' ? <Avisos onIr={irA} onCambio={contarAvisos} />
           : tab === 'votar' ? <Votar yo={yo} />
-          : tab === 'apuestas' ? <Apuestas yo={yo} />
+          : tab === 'apuestas' ? <Apuestas yo={yo} inicial={vistaApuestas} />
           : tab === 'ranking' ? <><PenaSwitch tab={tab} irTab={irTab} /><Ranking key={vistaRanking} yo={yo} vistaInicial={vistaRanking} /></>
           : <><PenaSwitch tab={tab} irTab={irTab} /><Jugadores yo={yo} /></>}
       </main>
