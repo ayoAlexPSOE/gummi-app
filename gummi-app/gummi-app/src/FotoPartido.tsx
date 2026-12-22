@@ -43,7 +43,7 @@ export default function FotoPartido({ p, admin, onCambio }: { p: any; admin: boo
       onCambio()
     } catch (err: any) {
       const m = String(err?.message || err)
-      aviso(/bucket|foto_url|not found/i.test(m) ? 'Falta ejecutar el script 28 en Supabase.\n\n' + m : 'No se pudo subir la foto: ' + m, 'error')
+      aviso(/bucket|foto_url|not found/i.test(m) ? 'No se pudo subir la foto. Inténtalo otra vez; si sigue igual, díselo al admin.' : 'No se pudo subir la foto: ' + m, 'error')
     }
     setBusy(false)
   }

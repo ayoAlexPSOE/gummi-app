@@ -28,7 +28,7 @@ export default function Logros({ yo, onFicha }: { yo: any; onFicha: (id: string)
   useEffect(() => { cargar() }, [])
 
   if (fallo) {
-    return <p className="mut">No se pudieron cargar los logros. Comprueba que se ha ejecutado en Supabase el script 06_logros.sql.</p>
+    return <p className="mut">No se ha podido cargar. Cierra la app y vuelve a abrirla; si sigue igual, díselo al admin.</p>
   }
   if (!cat) return <Cargando />
 

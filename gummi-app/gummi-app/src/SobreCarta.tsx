@@ -63,7 +63,7 @@ export default function SobreCarta({ yo, nota, id, onPoner, onCerrar }: { yo: an
           <div className="sobre-nombre">{def?.emoji ? def.emoji + ' ' : ''}{def?.nombre}</div>
           {def?.como && <div className="mut fs12">{def.como}</div>}
           <div className="row mt14" style={{ gap: 8, justifyContent: 'center' }}>
-            <button onClick={() => { vibra(); onPoner() }}>Equipar</button>
+            <button onClick={() => { vibra(); onPoner() }}>Ponérmela</button>
             <button className="sec" onClick={onCerrar}>Cerrar</button>
           </div>
         </div>
