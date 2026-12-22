@@ -106,7 +106,7 @@ export default function Apuestas({ yo }: { yo: any }) {
   }
 
   if (falta) return (
-    <div className="page"><h2>Apuestas</h2><div className="card mut">Falta ejecutar el script 35 en Supabase.</div></div>
+    <div className="page"><h2>Apuestas</h2><div className="card mut">No se ha podido cargar. Cierra la app y vuelve a abrirla; si sigue igual, díselo al admin.</div></div>
   )
 
   return (

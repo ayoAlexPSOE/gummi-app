@@ -35,9 +35,9 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
   }
   useEffect(() => { cargar() }, [])
 
-  if (falta) return <div className="card mut">Falta ejecutar el script 36 en Supabase.</div>
+  if (falta) return <div className="card mut">No se ha podido cargar. Cierra la app y vuelve a abrirla; si sigue igual, díselo al admin.</div>
   if (!partidos) return <div className="card mut">Cargando…</div>
-  if (!partidos.length) return <div className="card vacio"><span>🏟️</span>Todavía no hay partidos de La Liga cargados. Se traen solos cada hora.</div>
+  if (!partidos.length) return <div className="card vacio"><span>🏟️</span>Todavía no hay partidos. Se cargan solos: vuelve dentro de un rato.</div>
 
   const jornadas = [...new Set(partidos.map((p) => p.jornada))].sort((a, b) => a - b)
   const j = jornada ?? jornadas[0]
@@ -111,7 +111,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
               : <><span className="ql-big">{puestos}</span>/{lista.length} puestos</>}
           </div>
           <div className="ql-barra"><i style={{ width: pct + '%' }} className={decididos ? 'res' : ''} /></div>
-          <div className="ql-cierre">{!conHorarios && quedan === 0 && lista.some((p) => p.estado === 'SCHEDULED' || p.estado === 'TIMED') ? 'Se abre cuando LaLiga fije los horarios' : jornadaAbierta ? `Para optar al pleno, antes del ${hora(new Date(inicio).toISOString())}` : quedan ? `Aún puedes poner ${quedan} ${quedan === 1 ? 'partido' : 'partidos'} (sin opción a pleno)` : 'Ya no se puede cambiar'}</div>
+          <div className="ql-cierre">{!conHorarios && quedan === 0 && lista.some((p) => p.estado === 'SCHEDULED' || p.estado === 'TIMED') ? 'Se abre cuando LaLiga fije los horarios' : jornadaAbierta ? `Para optar a los 14, complétala antes del ${hora(new Date(inicio).toISOString())}` : quedan ? `Aún puedes poner ${quedan} ${quedan === 1 ? 'partido' : 'partidos'} (ya sin opción a los 14)` : 'Ya no se puede cambiar'}</div>
         </div>
         <button className="ql-flecha" aria-label="Jornada siguiente" disabled={idx >= jornadas.length - 1} onClick={() => setJornada(jornadas[idx + 1])}>›</button>
       </div>
@@ -178,7 +178,16 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
           </div>
         </div>
       ))}
-      <div className="mut ql-reglas">Cada partido se cierra al empezar · Cada acierto +15 🪙 · Pleno al 15 +300 🪙 · Premios (no se suman a lo anterior): 12 aciertos 1.000 🪙 · 13 aciertos 1.500 🪙 · Los 14 2.500 🪙 · Los 14 y el pleno al 15 25.000 🪙</div>
+      <div className="card ql-premios">
+        <b>🏆 Premios</b>
+        <div><span>Cada acierto</span><b>+15 🪙</b></div>
+        <div><span>Pleno al 15</span><b>+300 🪙</b></div>
+        <div><span>12 aciertos</span><b>1.000 🪙</b></div>
+        <div><span>13 aciertos</span><b>1.500 🪙</b></div>
+        <div><span>Los 14</span><b>2.500 🪙</b></div>
+        <div><span>Los 14 y el pleno al 15</span><b>25.000 🪙</b></div>
+        <p className="mut">De 12 aciertos en adelante cobras ese premio en total, sin sumar los aciertos sueltos. Cada partido se cierra al empezar.</p>
+      </div>
     </>
   )
 }

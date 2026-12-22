@@ -175,7 +175,7 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
     setPremio(p)
   }
 
-  if (falta) return <div className="card mut">Falta ejecutar el script 45 en Supabase.</div>
+  if (falta) return <div className="card mut">No se ha podido cargar. Cierra la app y vuelve a abrirla; si sigue igual, díselo al admin.</div>
 
   const mirar = (efecto: Efecto | null, color = ver.color) => {
     vibra(8)

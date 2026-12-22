@@ -64,7 +64,7 @@ export default function Leyenda({ onMonedas }: { onMonedas?: () => void }) {
     } catch { /* cancelado */ }
   }
 
-  if (falta) return <div className="card mut">Falta ejecutar el script 38 en Supabase.</div>
+  if (falta) return <div className="card mut">No se ha podido cargar. Cierra la app y vuelve a abrirla; si sigue igual, díselo al admin.</div>
   if (!estado) return <div className="card mut">Cargando…</div>
 
   const quedan = estado.max - estado.intentos.length
