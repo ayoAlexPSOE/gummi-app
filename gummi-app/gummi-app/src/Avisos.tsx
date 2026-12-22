@@ -4,6 +4,12 @@ import { confirmar } from './dialogos'
 import { Cargando } from './movil'
 import { hace } from './util'
 
+// «🏆 MVP del partido» -> ['🏆', 'MVP del partido']: el emoji del título hace de icono y no sale dos veces
+const partirTitulo = (t: string): [string, string] => {
+  const m = t.match(/^(\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*)\s+(.+)$/u)
+  return m ? [m[1], m[2]] : ['', t]
+}
+
 export default function Avisos({ onIr, onCambio }: { onIr: (destino: string | null, ref: number | null) => void; onCambio: () => void }) {
   const [lista, setLista] = useState<any[] | null>(null)
   const [fallo, setFallo] = useState(false)
@@ -45,9 +51,9 @@ export default function Avisos({ onIr, onCambio }: { onIr: (destino: string | nu
       {lista.map((n) => (
         <div key={n.id} className={'card clic ' + (n.leida ? '' : ' unread')} onClick={() => abrir(n)}>
           <div className="row nowrap arriba">
-            <span className="aviso-ic">{n.destino === 'votar' ? '🗳️' : n.destino === 'logros' ? '🏅' : n.destino === 'sobre' ? '🎁' : n.destino === 'cartas' ? '🃏' : '⚽'}</span>
+            <span className="aviso-ic">{partirTitulo(n.titulo)[0] || (n.destino === 'votar' ? '🗳️' : n.destino === 'logros' ? '🏅' : n.destino === 'sobre' ? '🎁' : n.destino === 'cartas' ? '🃏' : '⚽')}</span>
             <span className="f1 min0">
-              <b>{n.titulo}</b>
+              <b>{partirTitulo(n.titulo)[1]}</b>
               {n.cuerpo && <div className="mut">{n.cuerpo}</div>}
             </span>
             <span className="mut" style={{ whiteSpace: 'nowrap', fontSize: 12 }}>{hace(n.created_at)}</span>
