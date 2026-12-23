@@ -32,20 +32,22 @@ with c(script, que, ok) as (values
   ('29_cartas',          'cartas en Supabase',          to_regclass('public.cartas_jugador') is not null and to_regprocedure('public.recalcular_cartas()') is not null),
   ('30_lanzar_cartas',   'medias públicas',             to_regprocedure('public.medias_publicas()') is not null),
   ('31_cartas_bajas',    'cartas de medias bajas',      (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) like '%cuero%'),
+  ('32_coleccionista_25', 'coleccionista a 25',          (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) ~ 'x\.n >= (25|45)'),
+  ('33_medias_tramos',    'medias por tramos',           (select prosrc from pg_proc where oid = to_regprocedure('public.notas_jugadores()')) like '%constancia%'),
+  ('34_historial_media',  'gráfica de la media',         to_regprocedure('public.historial_media(uuid)') is not null),
   ('35_apuestas',         'monedas y apuestas',          to_regprocedure('public.apostar(bigint,integer,jsonb)') is not null),
   ('36_quiniela_liga',    'quiniela de La Liga',         to_regprocedure('public.pronosticar(bigint,text)') is not null),
-  ('37_quiniela_cierre',  'quiniela se cierra por jornada', (select prosrc from pg_proc where oid = to_regprocedure('public.pronosticar(bigint,text)')) like '%primer partido%'),
+  ('37_quiniela_cierre',  'quiniela se cierra por jornada', to_regprocedure('public.pronosticar15(bigint,text,text)') is not null or (select prosrc from pg_proc where oid = to_regprocedure('public.pronosticar(bigint,text)')) like '%primer partido%'),
   ('38_leyenda',          'adivina la leyenda',          to_regprocedure('public.leyenda_intentar(integer)') is not null),
   ('39_leyenda_pistas',   'pistas de la leyenda',        (select prosrc from pg_proc where oid = to_regprocedure('public.leyenda_hoy()')) like '%v_pistas%'),
-  ('40_quiniela_adelantados', 'cierre con adelantados',   (select prosrc from pg_proc where oid = to_regprocedure('public.pronosticar(bigint,text)')) like '%percentile_disc%'),
+  ('40_quiniela_adelantados', 'cierre con adelantados',   to_regprocedure('public.pronosticar15(bigint,text,text)') is not null or (select prosrc from pg_proc where oid = to_regprocedure('public.pronosticar(bigint,text)')) like '%percentile_disc%'),
   ('41_liga_horarios',    'quiniela cada 15 min en partidos', to_regprocedure('public.liga_sync_programada()') is not null),
   ('42_quiniela_por_partido', 'por partido y pleno al 15', to_regprocedure('public.pronosticar15(bigint,text,text)') is not null),
   ('43_pleno15_azar',     'pleno al 15 al azar',         (select prosrc from pg_proc where oid = to_regprocedure('public.resolver_quiniela()')) like '%gummi-pleno15%'),
+  ('44_draft_capitanes',  'draft de capitanes',          to_regclass('public.drafts') is not null and to_regprocedure('public.draft_elegir(bigint,uuid)') is not null),
   ('45_tienda',           'tienda de efectos',           to_regprocedure('public.tienda_abrir_sobre(text)') is not null),
   ('46_tienda_rotacion',  'tienda del día por turnos',   to_regprocedure('public.tienda_diaria()') is not null and pg_get_functiondef('public.tienda_diaria()'::regprocedure) like '%2026-01-01%'),
   ('47_sobre_cartas',     'sobre de cartas en la tienda', to_regprocedure('public.tienda_abrir_sobre_cartas()') is not null),
-  ('32_coleccionista_25', 'coleccionista a 25',          (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) ~ 'x\.n >= (25|45)'),
-  ('33_medias_tramos',    'medias por tramos',           (select prosrc from pg_proc where oid = to_regprocedure('public.notas_jugadores()')) like '%constancia%'),
   ('48_cartas_sin_sobre', 'cartas sin sobre, coleccionista 45', (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) like '%x.n >= 45%'),
   ('49_cartas_fiel_once', 'cartas Fiel y Once ideal',   to_regprocedure('public.veces_once_ideal(uuid)') is not null),
   ('50_goles_propia',     'goles en propia',            to_regclass('public.goles_propia') is not null),
@@ -56,7 +58,8 @@ with c(script, que, ok) as (values
   ('55_economia',         'nueva economía de Gummis',    coalesce(pg_get_functiondef('public.resolver_apuestas()'::regprocedure) like '%''once:''%', false)),
   ('56_textos',           'textos y avisos repasados',   exists (select 1 from pg_proc where proname = 'mantenimiento_interno' and prosrc like '%¡Queda 1 plaza!%')),
   ('57_avisos_ganancias', 'avisos al ganar Gummis',      to_regprocedure('public.avisar_ganancias()') is not null),
-  ('58_bienvenida_2000',  'empezar con 2.000 Gummis',    exists (select 1 from pg_proc where proname = '_saldo' and prosrc like '%1000, ''regalo''%'))
+  ('58_bienvenida_2000',  'empezar con 2.000 Gummis',    exists (select 1 from pg_proc where proname = '_saldo' and prosrc like '%1000, ''regalo''%')),
+  ('59_draft_24h',        'draft se completa a 24 h',   exists (select 1 from pg_proc where proname = 'draft_completar_pendientes' and prosrc like '%24 hours%'))
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;

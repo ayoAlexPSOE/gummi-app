@@ -7,6 +7,7 @@ import Avatar from './Avatar'
 import Carta from './Carta'
 import EfectoCarta, { useEfectosPuestos, type Efecto } from './EfectoCarta'
 import MisCartas from './MisCartas'
+import EvolucionMedia from './EvolucionMedia'
 import SobreCarta from './SobreCarta'
 import { CARTAS, DatosCartas, datosCartas, cartaElegida, elegirCarta, basePorMedia, carta as defCarta, conseguida } from './cartas'
 import { medias as cargarMedias } from './datos'
@@ -212,6 +213,13 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNove
       )}
       {!extras && (
         <p className="mut">Ahora mismo no se puede cambiar la foto, el dorsal ni las posiciones extra. Díselo al admin.</p>
+      )}
+
+      {!yo.es_entrenador && miMedia != null && (
+        <>
+          <h2>Mi media</h2>
+          <EvolucionMedia />
+        </>
       )}
 
       <h2>Mis números</h2>

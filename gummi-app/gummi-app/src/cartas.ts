@@ -1,7 +1,6 @@
 // Catálogo de cartas que se pueden conseguir (beta).
 // Bases: se desbloquean al llegar a cierta media. Especiales: por hazañas o por jugar en ciertas fechas.
 import { supabase } from './supabase'
-import { ENTORNO } from './version'
 
 export type DatosCartas = {
   media: number | null
@@ -125,7 +124,7 @@ export const CARTAS: DefCarta[] = [
   { id: 'invierno', nombre: 'Invierno', grupo: 'especial', emoji: '❄️', como: 'Juega un partido en enero o febrero', progreso: (d) => si(d.jugoInvierno) },
   { id: 'verano', nombre: 'Verano', grupo: 'especial', emoji: '☀️', como: 'Juega un partido en julio o agosto', progreso: (d) => si(d.jugoVerano) },
   // Cartas que solo salen en el sobre de cartas de la tienda (script 47). De momento solo en el entorno de apuestas.
-  ...(ENTORNO === 'APUESTAS' ? CARTAS_TIENDA : []),
+  ...CARTAS_TIENDA,
   { id: 'coleccionista', nombre: 'Judio', grupo: 'especial', emoji: '🕎', como: 'Consigue 45 cartas de la colección, solo para absolutos judios sionistas', progreso: (d) => hasta(45, d.cartas ?? 0) },
 ]
 

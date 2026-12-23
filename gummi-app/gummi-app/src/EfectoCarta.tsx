@@ -5,7 +5,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import FuegoVivo from './FuegoVivo'
 import { efectosPuestos } from './datos'
-import { ENTORNO } from './version'
 import { V_EFECTOS, FeJudia, FeCristiana, Navidad, Halloween, Matrix, Rico, Rey, Glitch, Holo, Hielo, Destellos, Electricidad, Arcoiris, Galaxia, Campeon, Focos, Diamante, Ojos } from './EfectosExtra'
 
 export type Efecto = 'fuego' | 'aura' | 'rayos' | 'holo' | 'hielo' | 'estrellas' | 'electricidad' | 'arcoiris'
@@ -198,7 +197,7 @@ export default function EfectoCarta({ efecto, color, fuego = 'llamaradas', child
 
 // Efectos que lleva cada jugador (tienda, script 45). De momento solo en el entorno de pruebas APUESTAS:
 // en el resto devuelve null y las cartas se ven como siempre.
-export const CON_TIENDA = ENTORNO === 'APUESTAS'
+export const CON_TIENDA = true
 export function useEfectosPuestos() {
   const [m, setM] = useState<Record<string, { efecto: string; color: string }> | null>(null)
   useEffect(() => {
