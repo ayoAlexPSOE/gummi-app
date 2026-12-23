@@ -55,7 +55,7 @@ export default function Novedades({ yo, nota, onCerrar }: { yo: any; nota: numbe
           <li><b>Salen dos capitanes al azar</b>, de nivel parecido.</li>
           <li><b>Eligen por turnos, cada uno en su móvil.</b> Llega un aviso cuando te toca.</li>
           <li><b>Elige siempre el equipo que va por detrás</b>, así quedan igualados.</li>
-          <li><b>Si faltan 3 horas y no han acabado</b>, la app completa los equipos.</li>
+          <li><b>Si faltan 24 horas y no han acabado</b>, la app completa los equipos.</li>
         </ol>
       </> },
     { t: 'Cartas nuevas', d: 'Unas se ganan jugando y otras solo salen en el sobre de cartas.',
