@@ -207,7 +207,7 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
       {empieza && !enMiMovil && onRemoto ? (
         <>
           <div className="aviso">🪙 Empieza eligiendo <b>{nombreCorto(capDe(empieza))}</b> ({equipos[empieza === 'A' ? 0 : 1].nombre.toLowerCase()})</div>
-          <p className="mut">Cada capitán elige desde su móvil cuando le toque: le llega un aviso y su turno espera lo que haga falta. Todos podéis ver cómo va. Si falta poco para el partido (3 h) y no han terminado, la app completa los equipos sola.</p>
+          <p className="mut">Cada capitán elige desde su móvil cuando le toque: le llega un aviso y su turno espera lo que haga falta. Todos podéis ver cómo va. Si 24 horas antes del partido no han terminado, la app completa los equipos sola (si lo lanzas con menos de 30 horas de margen, 3 horas antes).</p>
           <button style={{ width: '100%' }} disabled={enviando} onClick={async () => { setEnviando(true); await onRemoto(caps, empieza); setEnviando(false) }}>
             {enviando ? 'Empezando…' : '📱 Empezar el draft (cada uno en su móvil)'}
           </button>

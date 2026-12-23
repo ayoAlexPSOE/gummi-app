@@ -39,7 +39,8 @@ with c(script, que, ok) as (values
   ('48_cartas_sin_sobre', 'cartas sin sobre, coleccionista 45', (select prosrc from pg_proc where oid = to_regprocedure('public.recalcular_cartas()')) like '%x.n >= 45%'),
   ('49_cartas_fiel_once', 'cartas Fiel y Once ideal',   to_regprocedure('public.veces_once_ideal(uuid)') is not null),
   ('50_goles_propia',     'goles en propia',            to_regclass('public.goles_propia') is not null),
-  ('54_cartas_once_10_35', 'cartas once ideal 10 y 35', public.nombre_carta('onceideal35') = 'Leyenda del once')
+  ('54_cartas_once_10_35', 'cartas once ideal 10 y 35', public.nombre_carta('onceideal35') = 'Leyenda del once'),
+  ('59_draft_24h',        'draft se completa a 24 h',   exists (select 1 from pg_proc where proname = 'draft_completar_pendientes' and prosrc like '%24 hours%'))
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;
