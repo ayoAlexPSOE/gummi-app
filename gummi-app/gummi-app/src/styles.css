@@ -1723,7 +1723,27 @@ header .gm-saldo::before { content:''; position:absolute; inset:5px 0; z-index:-
 .nv-puntos i { width:7px; height:7px; border-radius:99px; background:#ffffff38; transition:width .25s, background .25s; }
 .nv-puntos i.on { width:22px; background:#fff; }
 @media (max-height:640px) { .nv-filas { gap:12px; } .nv section h2 { font-size:25px; } .nv section p { font-size:15px; } }
+.nv-draft { width:100%; border-radius:20px; padding:12px; background:#ffffff0d; box-shadow:inset 0 0 0 1px #ffffff1f; }
+.nv-turno { text-align:center; font-weight:800; font-size:15px; padding:9px; border-radius:12px; background:var(--grad); color:var(--acc-t); }
+.nv-cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; font-size:13.5px; }
+.nv-cols > div { display:grid; gap:5px; align-content:start; }
+.nv-cols span { padding:6px 10px; border-radius:9px; background:#ffffff12; }
+.nv-cols .cap { font-weight:700; }
+.nv-cols .hueco { background:none; box-shadow:inset 0 0 0 1.5px #3ddcff; color:#7fe6ff; font-weight:800; text-align:center; animation:nvHueco 1.6s ease-in-out infinite; }
+@keyframes nvHueco { 50% { background:#3ddcff33; } }
+@media (prefers-reduced-motion:reduce) { .nv-cols .hueco { animation:none; } }
+.nv-pasos { margin:0; padding:0; list-style:none; counter-reset:p; display:grid; gap:9px; width:100%; font-size:14.5px; line-height:1.35; color:#c3cdf5; }
+.nv-pasos li { counter-increment:p; position:relative; padding-left:34px; }
+.nv-pasos li::before { content:counter(p); position:absolute; left:0; top:-1px; width:23px; height:23px; border-radius:50%; display:grid; place-items:center; font-size:12.5px; font-weight:800; background:#3ddcff26; color:#7fe6ff; }
+.nv-pasos b { color:#fff; }
+.nv-abanico { display:flex; justify-content:center; width:100%; }
+.nv-abanico > div { width:min(33%, 15vh); }
+.nv-abanico > div:nth-child(1) { transform:rotate(-8deg) translateY(8px); }
+.nv-abanico > div:nth-child(2) { z-index:1; transform:scale(1.12); }
+.nv-abanico > div:nth-child(3) { transform:rotate(8deg) translateY(8px); }
 .nv-efectos { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; width:min(100%, 40vh); }
 .nv-efectos > div { min-width:0; text-align:center; }
 .nv-efectos b { display:block; font-size:14px; margin-top:-2px; }
 @media (max-height:640px) { .nv-efectos { width:29vh; gap:0 12px; } .nv-visual:has(.nv-efectos) { padding-bottom:10px; } }
+@media (max-height:720px) { .nv section p { min-height:0; } .nv-visual { gap:12px; padding-bottom:12px; justify-content:safe center; } .nv-pasos { font-size:13.5px; gap:6px; } }
+@media (max-height:600px) { .nv-draft, .nv-abanico { display:none; } }
