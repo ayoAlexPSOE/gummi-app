@@ -3,7 +3,7 @@ import { supabase } from './supabase'
 import Avatar from './Avatar'
 import { aviso, confirmar } from './dialogos'
 import { hace } from './util'
-import { vibra } from './movil'
+import { useAMedias, vibra } from './movil'
 
 const MAX = 500
 
@@ -13,6 +13,7 @@ export default function Comentarios({ partidoId, yo, perfiles }: { partidoId: nu
   const [falta, setFalta] = useState(false)
   const [texto, setTexto] = useState('')
   const [busy, setBusy] = useState(false)
+  useAMedias(!!texto.trim())
 
   const cargar = async () => {
     const r = await supabase.from('comentarios').select('*').eq('partido_id', partidoId).order('created_at')

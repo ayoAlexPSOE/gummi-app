@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Media from './Media'
 import Carta from './Carta'
+import EfectoCarta, { useEfectosPuestos, type Efecto } from './EfectoCarta'
 import { cartaElegida } from './cartas'
 import { aviso, confirmar } from './dialogos'
 import { invalidar, perfilesActivos, medias } from './datos'
@@ -12,6 +13,7 @@ import { useAtras } from './movil'
 import { POSICIONES, abrevPos } from './equipos'
 
 export default function Jugadores({ yo }: { yo: any }) {
+  const efectos = useEfectosPuestos()
   const admin = yo.rol === 'admin'
   const [lista, setLista] = useState<any[]>([])
   const [notas, setNotas] = useState<Record<string, any>>({})
@@ -42,8 +44,8 @@ export default function Jugadores({ yo }: { yo: any }) {
 
   const cargar = async () => {
     const { data } = await perfilesActivos()
-    // Los entrenadores van al final
-    setLista([...(data || [])].sort((a, b) => Number(!!a.es_entrenador) - Number(!!b.es_entrenador)))
+    // Por el nombre que se ve; los entrenadores van al final
+    setLista([...(data || [])].sort((a, b) => Number(!!a.es_entrenador) - Number(!!b.es_entrenador) || (a.apodo || a.nombre).localeCompare(b.apodo || b.nombre, 'es')))
     if (!admin) {
       // Jugadores: las medias públicas, para las cartas
       const md = await medias()
@@ -106,7 +108,7 @@ export default function Jugadores({ yo }: { yo: any }) {
   const vincular = async (externo: string) => {
     const c = cuentas.find((x) => x.user_id === vincCuenta)
     if (!c) return
-    if (!(await confirmar(`Vincular este externo con la cuenta "${c.nombre}"? Conservará todo su histórico.`))) return
+    if (!(await confirmar(`¿Vincular este externo con la cuenta "${c.nombre}"? Conservará todo su histórico.`))) return
     const { error } = await supabase.rpc('vincular_externo', { p_externo: externo, p_user_id: c.user_id })
     if (error) return aviso(error.message, 'error')
     setVincId(null); setVincCuenta('')
@@ -131,7 +133,10 @@ export default function Jugadores({ yo }: { yo: any }) {
         <div className="cartas">
           {lista.filter((j) => !j.es_entrenador)
             .sort((a, b) => (Number(notas[b.id]?.nota) || -1) - (Number(notas[a.id]?.nota) || -1))
-            .map((j) => <Carta key={j.id} p={j} nota={notas[j.id]?.nota} skin={j.carta || cartaElegida(j.id)} onClick={() => setFicha(j.id)} />)}
+            .map((j) => {
+              const c = <Carta key={j.id} p={j} nota={notas[j.id]?.nota} skin={j.carta || cartaElegida(j.id)} onClick={() => setFicha(j.id)} />
+              return efectos ? <EfectoCarta key={j.id} efecto={(efectos[j.id]?.efecto as Efecto) || null} color={efectos[j.id]?.color}>{c}</EfectoCarta> : c
+            })}
         </div>
       )}
       {!verCartas && lista.map((j) => {
@@ -167,7 +172,7 @@ export default function Jugadores({ yo }: { yo: any }) {
                   {(
                     <input
                       key={j.id + ':' + (manual?.nota ?? '')}
-                      style={{ width: 110 }}
+                      style={{ width: 140 }}
                       inputMode="decimal"
                       placeholder="Tu nota 0-10"
                       defaultValue={manual ? String(Math.round(Number(manual.nota)) / 10) : ''}

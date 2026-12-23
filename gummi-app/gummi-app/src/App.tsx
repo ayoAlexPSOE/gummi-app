@@ -1,18 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { invalidar } from './datos'
-import { Dialogos } from './dialogos'
+import { Dialogos, confirmar } from './dialogos'
 import Bienvenida from './Bienvenida'
 import Jugadores from './Jugadores'
 import Partidos, { olvidarPartido } from './Partidos'
 import Votar from './Votar'
+import Apuestas from './Apuestas'
+import Tienda from './Tienda'
+import PruebaEfectos from './PruebaEfectos'
+import Gummis from './Gummis'
+import Novedades, { novedadesVistas } from './Novedades'
 import Ranking from './Ranking'
 import Avisos from './Avisos'
 import Inicio from './Inicio'
 import Perfil from './Perfil'
 import Admin from './Admin'
 import Avatar from './Avatar'
-import { Cargando, useAtras } from './movil'
+import { Cargando, hayAMedias, useAtras } from './movil'
 import { GuiaInstalar, refrescarSuscripcion } from './push'
 import { BETA, ENTORNO } from './version'
 import { sobresPendientes, marcarAbierto } from './sobres'
@@ -77,9 +82,12 @@ export default function App() {
   const esAdminReal = yoReal?.rol === 'admin'
   const yo = useMemo(() => (yoReal && esAdminReal && vistaJugador ? { ...yoReal, rol: 'jugador' } : yoReal), [yoReal, esAdminReal, vistaJugador])
   const [tab, setTab] = useState('inicio')
+  const [vistaApuestas, setVistaApuestas] = useState<'pena' | 'liga'>('pena') // qué parte de Apuestas abre un aviso
   const [sinLeer, setSinLeer] = useState(0)
   const [irPartido, setIrPartido] = useState<number | null>(null)
   const [vistaRanking, setVistaRanking] = useState('tabla')
+  const ultimaPena = useRef<'ranking' | 'jugadores'>('ranking')
+  useEffect(() => { if (tab === 'ranking' || tab === 'jugadores') ultimaPena.current = tab }, [tab])
   const [vuelta, setVuelta] = useState(0) // al cambiar, la pantalla actual se recarga
   // Sobres de cartas sin abrir (aviso en Inicio y punto rojo en tu foto)
   const [sobres, setSobres] = useState<string[]>([])
@@ -101,6 +109,15 @@ export default function App() {
     if (equipar) { await elegirCarta(yo.id, id); setVuelta((v) => v + 1) }
   }
 
+  // Novedades de la 2.0: una vez, o cuando se piden desde el perfil
+  const [novedades, setNovedades] = useState(false)
+  useEffect(() => { if (yo?.id && !novedadesVistas(yo.id)) setNovedades(true) }, [yo?.id])
+
+  // Tus Gummis: se ven siempre arriba, y se ponen al día al cambiar de pantalla o al ganar o gastar
+  const [saldo, setSaldo] = useState<number | null>(null)
+  const cargarSaldo = () => { supabase.rpc('mi_saldo').then((r) => { if (!r.error && r.data != null) setSaldo(r.data as number) }) }
+  useEffect(() => { if (yo?.id) cargarSaldo(); else setSaldo(null) }, [yo?.id, tab, vuelta])
+
   const refrescar = () => { invalidar(); setVuelta((v) => v + 1) }
   const setVistaJugador = (v: boolean) => {
     try { localStorage.setItem('gummi-vista-jugador', v ? '1' : '0') } catch { /* sin almacenamiento */ }
@@ -116,6 +133,7 @@ export default function App() {
 
   // Tocar la pestaña en la que ya estás: si has bajado, sube arriba; si no, vuelve a su pantalla principal.
   const irTab = (t: string) => {
+    if (t === 'apuestas') setVistaApuestas('pena')
     if (t === tab) {
       if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: 'smooth' })
       else { olvidarPartido(); refrescar() }
@@ -139,10 +157,19 @@ export default function App() {
     return () => window.removeEventListener('gummi-carta', cambio)
   }, [])
 
+  const [sinPerfil, setSinPerfil] = useState<null | 'red' | 'cuenta'>(null)
+  // Sin conexión al abrir: se reintenta solo en cuanto vuelve
+  useEffect(() => {
+    if (yoReal || sinPerfil !== 'red') return
+    const otra = () => cargarYo()
+    window.addEventListener('online', otra)
+    return () => window.removeEventListener('online', otra)
+  }, [yoReal, sinPerfil])
   const cargarYo = async () => {
     if (!session) return
-    const { data } = await supabase.from('perfiles').select('*').eq('user_id', session.user.id).single()
-    setYo(data)
+    const { data, error } = await supabase.from('perfiles').select('*').eq('user_id', session.user.id).single()
+    if (data) { setYo(data); setSinPerfil(null) }
+    else setSinPerfil(error?.code === 'PGRST116' ? 'cuenta' : 'red') // un fallo de red no borra lo que ya había
   }
   useEffect(() => {
     if (!session) { setYo(null); return }
@@ -199,7 +226,7 @@ export default function App() {
     // Al volver a la app tras un rato fuera, se ponen los datos al día.
     const cambio = () => {
       if (document.hidden) { oculto.current = Date.now(); return }
-      if (oculto.current && Date.now() - oculto.current > 60000) { refrescar(); ciclo() }
+      if (oculto.current && Date.now() - oculto.current > 60000) { if (!hayAMedias()) refrescar(); ciclo() }
       oculto.current = 0
     }
     document.addEventListener('visibilitychange', cambio)
@@ -220,7 +247,12 @@ export default function App() {
       if (Math.abs(nk - k) > 0.04 || nk === 1) { k = nk; setTirando(nk) }
     }
     const fin = () => {
-      if (y0 >= 0 && k >= 1) { refrescar(); contarAvisos(); try { navigator.vibrate?.(10) } catch { /* */ } }
+      if (y0 >= 0 && k >= 1) {
+        try { navigator.vibrate?.(10) } catch { /* */ }
+        contarAvisos()
+        if (!hayAMedias()) refrescar()
+        else confirmar('Tienes cambios sin guardar. ¿Recargar y perderlos?', { si: 'Recargar', peligro: true }).then((si) => { if (si) refrescar() })
+      }
       y0 = -1; k = 0; setTirando(0)
     }
     window.addEventListener('touchstart', ini, { passive: true })
@@ -241,6 +273,7 @@ export default function App() {
     else if (destino === 'votar') setTab('votar')
     else if (destino === 'logros') { setVistaRanking('logros'); setTab('ranking') }
     else if (destino === 'sobre') setTab('inicio')
+    else if (destino === 'apuestas' || destino === 'quiniela') { setVistaApuestas(destino === 'quiniela' ? 'liga' : 'pena'); setTab('apuestas') }
     else if (destino === 'cartas') setTab('perfil')   // carta nueva por logro (ya sin sobre): a tu colección
     else setTab('partidos')
   }
@@ -270,9 +303,11 @@ export default function App() {
   return (
     <div className="app">
       {abriendo && <SobreCarta key={abriendo} yo={yo} nota={miMedia} id={abriendo} onPoner={() => cerrarSobre(true)} onCerrar={() => cerrarSobre(false)} />}
+      {novedades && yo && <Novedades yo={yo} nota={miMedia} onCerrar={() => setNovedades(false)} />}
       {BETA && <div className="beta-banda">🧪 {ENTORNO} · versión de pruebas</div>}
       <header>
         <b className="brand" onClick={() => irTab('inicio')}><img className="brand-logo" src={logoCab} alt="Gummi" /></b>
+        <Gummis saldo={saldo} onTienda={() => irTab('tienda')} />
         <span className="quien clic" onClick={() => irTab('perfil')}>
           <b>{yo?.apodo || yo?.nombre}{yo?.rol === 'admin' ? ' · admin' : ''}</b>
           <Avatar p={yo} size={32} />
@@ -292,24 +327,40 @@ export default function App() {
         <div className={'tirar' + (tirando >= 1 ? ' listo' : '')} style={{ transform: `translate(-50%, ${Math.round(tirando * 56)}px) rotate(${Math.round(tirando * 300)}deg)`, opacity: tirando }}>⚽</div>
       )}
       <main key={tab + ':' + vuelta} className="vista">
-        {!yo ? <Cargando texto="Cargando perfil…" />
+        {!yo ? (sinPerfil ? (
+            <div className="vacio" style={{ marginTop: '18vh' }}>
+              <span>{sinPerfil === 'red' ? '📡' : '🤔'}</span>
+              <b>{sinPerfil === 'red' ? 'No hay conexión' : 'Tu cuenta no tiene jugador'}</b>
+              <div className="mut">{sinPerfil === 'red' ? 'Comprueba el wifi o los datos y vuelve a intentarlo.' : 'Díselo al admin de la peña para que lo arregle.'}</div>
+              <button className="mt14" onClick={() => (sinPerfil === 'red' ? cargarYo() : supabase.auth.signOut())}>{sinPerfil === 'red' ? 'Reintentar' : 'Cerrar sesión'}</button>
+            </div>
+          ) : <Cargando texto="Cargando perfil…" />)
           : tab === 'inicio' ? <Inicio yo={yo} onPartido={(id) => irA('partido', id)} onVotar={() => irTab('votar')} sobres={sobres.length} onAbrirSobre={() => setAbriendo(sobres[0])} />
-          : tab === 'partidos' ? <Partidos yo={yo} abrirInicial={irPartido} onUsado={() => setIrPartido(null)} />
-          : tab === 'perfil' ? <Perfil yo={yo} onGuardado={cargarYo} onAdmin={() => irTab('admin')} onVistaJugador={esAdminReal && !vistaJugador ? () => setVistaJugador(true) : undefined} />
+          : tab === 'partidos' ? <Partidos yo={yo} abrirInicial={irPartido} onUsado={() => setIrPartido(null)} onVotar={() => irTab('votar')} />
+          : tab === 'perfil' ? <Perfil yo={yo} onGuardado={cargarYo} onNovedades={() => setNovedades(true)} onAdmin={() => irTab('admin')} onVistaJugador={esAdminReal && !vistaJugador ? () => setVistaJugador(true) : undefined} />
           : tab === 'admin' && yo.rol === 'admin' ? <Admin yo={yo} onBack={() => irTab('perfil')} onPartido={(id) => irA('partido', id)} onTab={irTab} />
           : tab === 'avisos' ? <Avisos onIr={irA} onCambio={contarAvisos} />
           : tab === 'votar' ? <Votar yo={yo} />
-          : tab === 'ranking' ? <Ranking key={vistaRanking} yo={yo} vistaInicial={vistaRanking} />
-          : <Jugadores yo={yo} />}
+          : tab === 'apuestas' ? <Apuestas yo={yo} saldo={saldo} onSaldo={cargarSaldo} inicial={vistaApuestas} />
+          : tab === 'tienda' ? <div className="page apuestas"><Tienda yo={yo} saldo={saldo} onSaldo={(n) => n != null ? setSaldo(n) : cargarSaldo()} />{yo.rol === 'admin' && <PruebaEfectos yo={yo} />}</div>
+          : tab === 'ranking' ? <><PenaSwitch tab={tab} irTab={irTab} /><Ranking key={vistaRanking} yo={yo} vistaInicial={vistaRanking} /></>
+          : <><PenaSwitch tab={tab} irTab={irTab} /><Jugadores yo={yo} /></>}
       </main>
       <Dialogos />
       <nav>
         <img className="nav-logo solo-pc" src={logo} alt="Gummi" onClick={() => irTab('inicio')} />
-        {([['inicio', '🏠', 'Inicio'], ['partidos', '⚽', 'Partidos'], ['votar', '🗳️', 'Votar'], ['ranking', '🏆', 'Ranking'], ['jugadores', '👥', 'Plantilla']] as const).map(([id, ic, tx]) => (
-          <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id ? 'page' : undefined} onClick={() => { if (id === 'ranking' && tab !== 'ranking') setVistaRanking('tabla'); irTab(id) }}>
+        {([['inicio', '🏠', 'Inicio'], ['partidos', '⚽', 'Partidos'], ['ranking', '🏆', 'Peña'], ['apuestas', '🎮', 'Juegos'], ['tienda', '🛒', 'Tienda']] as const).map(([id, ic, tx]) => {
+          // "Peña" junta la clasificación y la plantilla; vuelve a la última que viste
+          const on = tab === id || (id === 'ranking' && tab === 'jugadores')
+          return (
+          <button key={id} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined} onClick={() => {
+            if (id === 'ranking') { if (on) return; irTab(ultimaPena.current === 'jugadores' ? 'jugadores' : 'ranking'); setVistaRanking('tabla'); return }
+            irTab(id)
+          }}>
             <span className="ic">{ic}</span>{tx}
           </button>
-        ))}
+          )
+        })}
         <button className={'solo-pc' + (tab === 'avisos' ? ' on' : '')} onClick={() => irTab('avisos')}>
           <span className="ic">🔔</span>Avisos{sinLeer > 0 && <span className="nav-badge">{sinLeer}</span>}
         </button>
@@ -317,6 +368,16 @@ export default function App() {
           <Avatar p={yo} size={26} />{yo?.apodo || yo?.nombre || 'Perfil'}
         </button>
       </nav>
+    </div>
+  )
+}
+
+// Interruptor de la sección "Peña": Clasificación (ranking) o Plantilla
+function PenaSwitch({ tab, irTab }: { tab: string; irTab: (t: string) => void }) {
+  return (
+    <div className="pena-sw">
+      <button className={'sec' + (tab === 'ranking' ? ' on2' : '')} onClick={() => irTab('ranking')}>🏆 Ranking</button>
+      <button className={'sec' + (tab === 'jugadores' ? ' on2' : '')} onClick={() => irTab('jugadores')}>👥 Plantilla</button>
     </div>
   )
 }

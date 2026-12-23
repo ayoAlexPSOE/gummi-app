@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { aviso, confirmar } from './dialogos'
-import { configuracion, invalidar, perfilesActivos } from './datos'
-import { ESTADOS, horario, convocados, respuestaLocal, PLAZAS_DEFECTO } from './util'
+import { configuracion, invalidar, perfilesActivos, medias as mediasPublicas } from './datos'
+import { ESTADOS, decimales, horario, convocados, respuestaLocal, PLAZAS_DEFECTO } from './util'
 import HorarioPicker, { Horario, aTimestamps, desdePartido } from './HorarioPicker'
 import Avatar from './Avatar'
 import Comentarios from './Comentarios'
 import FotoPartido from './FotoPartido'
-import { Cargando, anadirCalendario, compartir, vibra } from './movil'
+import { Cargando, anadirCalendario, compartir, useAMedias, vibra } from './movil'
 import { COLORES, color, elegirColores, nombreEquipo, seParecen } from './equipos'
 import { compartirImagen } from './imagen'
+import { EquiposAMano, EquiposCapitanes, DraftEnVivo } from './EquiposModos'
 
 type Eq = 'A' | 'B'
 
@@ -76,7 +77,7 @@ function generarEquipos(jug: any[], notaDe: (id: string) => number): Record<stri
 }
 
 
-export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any; onBack: () => void }) {
+export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number; yo: any; onBack: () => void; onVotar?: () => void }) {
   const admin = yo.rol === 'admin'
   const [p, setP] = useState<any>(null)
   const [perfiles, setPerfiles] = useState<any[]>([])
@@ -92,6 +93,9 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const [propiasEd, setPropiasEd] = useState<string[]>([])         // mientras se editan
   const [notas, setNotas] = useState<Record<string, any>>({})
   const [borrador, setBorrador] = useState<Record<string, Eq> | null>(null)
+  const [modoEq, setModoEq] = useState<null | 'elegir' | 'mano' | 'capitanes'>(null) // cómo hacer los equipos
+  const [draftActivo, setDraftActivo] = useState(false) // draft de capitanes en marcha (script 44)
+  const [mediasPub, setMediasPub] = useState<Record<string, number>>({})
   const [editando, setEditando] = useState(false)
   const [cont, setCont] = useState<Record<string, { g: number; a: number; p: number }>>({})
   const [ga, setGa] = useState('')
@@ -106,7 +110,11 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const [nuevoExt, setNuevoExt] = useState('')
   const [votosP, setVotosP] = useState<{ votos: any[]; mvp: any[]; permitido: boolean } | null>(null) // solo admin
 
-  const cargar = async () => {
+  const [tocado, setTocado] = useState(false) // goles o marcador cambiados sin guardar
+  useAMedias(tocado || !!borrador || (modoEq !== null && modoEq !== 'elegir') || !!editDatos)
+
+  // conservar = true: no pisa los goles y el marcador que se estén apuntando y aún no se han guardado
+  const cargar = async (conservar = false) => {
     const [pp, pr, cv, pa, ev] = await Promise.all([
       supabase.from('partidos').select('*').eq('id', id).single(),
       perfilesActivos(),
@@ -133,17 +141,21 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     const gp = await supabase.from('goles_propia').select('jugador_id').eq('partido_id', id).order('id')
     const lp = gp.error ? null : (gp.data || []).map((x: any) => x.jugador_id as string)
     setPropias(lp)
-    setPropiasEd(lp || [])
+    if (!conservar) setPropiasEd(lp || [])
 
     const c: Record<string, { g: number; a: number; p: number }> = {}
     for (const x of pa.data || []) c[x.jugador_id] = { g: 0, a: 0, p: x.paradas || 0 }
     for (const e of ev.data || []) {
       if (c[e.jugador_id]) c[e.jugador_id][e.tipo === 'gol' ? 'g' : 'a']++
     }
-    setCont(c)
-    setManual(pp.data?.goles_a != null)
-    setGa(pp.data?.goles_a != null ? String(pp.data.goles_a) : '')
-    setGb(pp.data?.goles_b != null ? String(pp.data.goles_b) : '')
+    if (conservar) setCont((antes) => Object.fromEntries(Object.keys(c).map((j) => [j, antes[j] || c[j]])))
+    else {
+      setTocado(false)
+      setCont(c)
+      setManual(pp.data?.goles_a != null)
+      setGa(pp.data?.goles_a != null ? String(pp.data.goles_a) : '')
+      setGb(pp.data?.goles_b != null ? String(pp.data.goles_b) : '')
+    }
 
     // El MVP solo se muestra cuando ha terminado la ventana de votación.
     if (pp.data?.votacion_hasta && new Date(pp.data.votacion_hasta).getTime() < Date.now()) {
@@ -152,6 +164,11 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     } else {
       setMvp([])
     }
+
+    // ¿Hay un draft de capitanes a medias? (si el script 44 no está, simplemente no hay)
+    const dr = await supabase.from('drafts').select('estado').eq('partido_id', id).maybeSingle()
+    setDraftActivo(!dr.error && dr.data?.estado === 'en_curso')
+    mediasPublicas().then((m) => setMediasPub(m.data || {}), () => {})
 
     if (admin) {
       const n = await supabase.rpc('notas_jugadores')
@@ -222,6 +239,40 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   const confirmados = titulares.map((jid) => perfilDe(jid)).filter(Boolean) as any[]
   const reservaDe = (jid: string) => reservas.indexOf(jid)
 
+  const mediaDe = (jid: string) =>
+    notas[jid]?.nota != null ? Math.round(Number(notas[jid].nota)) : mediasPub[jid] != null ? Math.round(mediasPub[jid]) : NOTA_DEFECTO * 10
+  const empezarDraft = async (caps: [string, string], empieza: Eq) => {
+    const c = colores || (p.color_a && p.color_b ? [p.color_a, p.color_b] : null)
+    const r = await supabase.rpc('draft_empezar', {
+      p_partido: id, p_capitan_a: caps[0], p_capitan_b: caps[1], p_jugadores: confirmados.map((j) => j.id),
+      p_empieza: empieza, p_color_a: c?.[0] ?? null, p_color_b: c?.[1] ?? null,
+    })
+    if (r.error) {
+      return aviso(/draft_empezar|does not exist|schema cache/.test(r.error.message) ? 'Falta ejecutar el script 44 en Supabase.' : r.error.message, 'error')
+    }
+    vibra(25)
+    aviso('📱 Draft empezado: avisamos a los capitanes')
+    setModoEq(null)
+    setColores(null)
+    await cargar()
+    irAEquipos()
+  }
+  const irAEquipos = () => setTimeout(() => document.getElementById('equipos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  // Elegir cómo se hacen los equipos: automático, a mano o con capitanes
+  const empezarEquipos = (modo: 'auto' | 'mano' | 'capitanes') => {
+    if (confirmados.length < 2) return aviso('Hacen falta al menos 2 jugadores con "Voy".')
+    if (modo === 'auto') { setModoEq(null); return generar() }
+    vibra(15)
+    if (!colores) setColores(p.color_a && p.color_b ? [p.color_a, p.color_b] : elegirColores())
+    setBorrador(null)
+    setModoEq(modo)
+    irAEquipos()
+  }
+  const equiposListos = (b: Record<string, Eq>) => {
+    setModoEq(null)
+    setBorrador(b)
+    irAEquipos()
+  }
   const generar = () => {
     if (confirmados.length < 2) return aviso('Hacen falta al menos 2 jugadores con "Voy".')
     if (confirmados.length > 20) return aviso('Demasiados jugadores para repartir (máximo 20).')
@@ -348,12 +399,14 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   }
   const ajustar = (jid: string, campo: 'g' | 'a' | 'p', delta: number) => {
     const actual = cont[jid] || { g: 0, a: 0, p: 0 }
+    setTocado(true)
     setCont({ ...cont, [jid]: { ...actual, [campo]: Math.max(0, actual[campo] + delta) } })
   }
 
   // Gol en propia de alguien del equipo `eq`: suma (o resta) uno al rival. Si el marcador se calcula solo,
   // ya lo hace el efecto de arriba; si está puesto a mano (p. ej. al editar un partido ya guardado), se ajusta aquí.
   const sumarRival = (eq: Eq, d: number) => {
+    setTocado(true)
     if (!manual) return
     if (eq === 'A') setGb((x) => String(Math.max(0, (Number(x) || 0) + d)))
     else setGa((x) => String(Math.max(0, (Number(x) || 0) + d)))
@@ -416,7 +469,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     if (error) return aviso(error.message, 'error')
     vibra(15)
     aviso(`✅ ${nombre(jid)} añadido a ${nombreEquipo(eq, colorDe(eq)).toLowerCase()}`, 'ok')
-    cargar()
+    cargar(true)
   }
   const quitarDelEquipo = async (jid: string) => {
     if (!(await confirmar(`¿Quitar a ${nombre(jid)} de este partido? Se borrarán sus goles y asistencias de este partido.`, { si: 'Quitar', peligro: true }))) return
@@ -427,7 +480,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
     const { error } = await supabase.from('participaciones').delete().eq('partido_id', id).eq('jugador_id', jid)
     setBusy(false)
     if (error) return aviso(error.message, 'error')
-    cargar()
+    cargar(true)
   }
 
   const editarDatos = () => setEditDatos({ hor: desdePartido(p), lugar: p.lugar || '' })
@@ -455,7 +508,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
   // ---------- cerrar la votación antes de las 24 h (admin) ----------
   const cerrarVotacion = async () => {
     const votaron = new Set((votosP?.votos || []).map((v) => v.votante_id)).size
-    if (!(await confirmar(`¿Cerrar ya la votación?${votosP ? ` Han votado ${votaron} de ${part.length}.` : ''} Se calcula el MVP y se avisa a todos.`, { si: 'Cerrar votación' }))) return
+    if (!(await confirmar(`¿Cerrar ya la votación?${votosP ? ` Han votado ${votaron} de ${part.filter((x) => !perfilDe(x.jugador_id)?.es_externo).length}.` : ''} Se calcula el MVP y se avisa a todos.`, { si: 'Cerrar votación' }))) return
     setBusy(true)
     const { error } = await supabase.rpc('cerrar_votacion', { p_partido: id })
     setBusy(false)
@@ -608,9 +661,9 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
         </>
       )}
 
-      {puedeEditarEquipos && !borrador && (
-        <button className="gen-equipos" onClick={generar}>
-          ⚡ {part.length > 0 ? 'Rehacer equipos' : 'Generar equipos automáticos'}
+      {puedeEditarEquipos && !borrador && !modoEq && !draftActivo && (
+        <button className="gen-equipos" onClick={() => (confirmados.length < 2 ? aviso('Hacen falta al menos 2 jugadores con "Voy".') : (vibra(10), setModoEq('elegir'), irAEquipos()))}>
+          ⚡ {part.length > 0 ? 'Rehacer equipos' : 'Hacer equipos'}
           <span>{confirmados.length} {confirmados.length === 1 ? 'jugador va' : 'jugadores van'}{confirmados.length < 2 ? ' · marca antes quién va, más abajo' : ''}{reservas.length ? ` · ${reservas.length} de reserva` : ''}</span>
         </button>
       )}
@@ -647,7 +700,8 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
         </details>
       )}
       {jugado && p.votacion_hasta && new Date(p.votacion_hasta).getTime() > Date.now() && (
-        <div className="aviso">🗳️ Votación abierta hasta el {new Date(p.votacion_hasta).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}. Ve a la pestaña <b>Votar</b>.
+        <div className="aviso">🗳️ Votación abierta hasta el {new Date(p.votacion_hasta).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.
+          {onVotar && (part.some((x) => x.jugador_id === yo.id) || entrenadores.includes(yo.id)) && <button className="w100 mt8" onClick={onVotar}>Votar o cambiar mi voto</button>}
           {admin && <button className="sec mini w100 mt8" disabled={busy} onClick={cerrarVotacion}>🔒 Cerrar la votación ya (sale el MVP)</button>}
         </div>
       )}
@@ -676,7 +730,7 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
                 .map(({ jid, recibidos, media }) => (
                   <div key={jid} className="voto-admin">
                     <span className="conv-nombre"><Avatar p={perfilDe(jid)} size={26} /><span>{nombre(jid)}</span></span>
-                    <span className="voto-admin-media">{media !== null ? media.toFixed(1) : '–'}<small>{recibidos.length} {recibidos.length === 1 ? 'voto' : 'votos'}</small></span>
+                    <span className="voto-admin-media">{media !== null ? decimales(media, 1) : '–'}<small>{recibidos.length} {recibidos.length === 1 ? 'voto' : 'votos'}</small></span>
                     {recibidos.length > 0 && (
                       <div className="voto-admin-lista">
                         {recibidos.sort((a, b) => Number(b.nota) - Number(a.nota)).map((v) => (
@@ -704,12 +758,36 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
       )}
 
       {/* ---- Foto del equipo ganador ---- */}
-      {jugado && <FotoPartido p={p} admin={admin} onCambio={cargar} />}
+      {jugado && <FotoPartido p={p} admin={admin} onCambio={() => cargar(tocado)} />}
 
       {/* ---- Equipos ---- */}
       <div id="equipos" style={{ scrollMarginTop: 70 }} />
-      {(borrador || part.length > 0) && <h2>Equipos</h2>}
-      {borrador ? (
+      {modoEq === 'elegir' && (
+        <div className="card modos-eq">
+          <div className="row"><b className="f1">¿Cómo hacemos los equipos?</b><button className="sec mini" onClick={() => setModoEq(null)}>Cerrar</button></div>
+          <button className="modo-eq" onClick={() => empezarEquipos('auto')}><span>⚡</span><b>Automático</b><small>Los iguala la app por medias y posiciones. Luego puedes mover a quien quieras.</small></button>
+          <button className="modo-eq" onClick={() => empezarEquipos('mano')}><span>✋</span><b>A mano</b><small>Los haces tú, viendo cómo de igualados quedan.</small></button>
+          <button className="modo-eq" onClick={() => empezarEquipos('capitanes')}><span>👑</span><b>Capitanes</b><small>Salen 2 capitanes al azar con media parecida y eligen por turnos.</small></button>
+        </div>
+      )}
+      {(modoEq === 'mano' || modoEq === 'capitanes') && (() => {
+        const eqs: [{ nombre: string; ui?: string }, { nombre: string; ui?: string }] = [
+          { nombre: nombreEquipo('A', colorDe('A')), ui: color(colorDe('A'))?.ui },
+          { nombre: nombreEquipo('B', colorDe('B')), ui: color(colorDe('B'))?.ui },
+        ]
+        const props = { jugadores: confirmados, mediaDe, equipos: eqs, onListo: equiposListos, onCancelar: () => { setModoEq(null); setColores(null) } }
+        return modoEq === 'mano' ? <EquiposAMano {...props} /> : <EquiposCapitanes {...props} onRemoto={empezarDraft} />
+      })()}
+      {draftActivo && !modoEq && (
+        <DraftEnVivo partido={id} yo={yo} admin={admin} perfiles={perfiles} mediaDe={mediaDe}
+          equipos={[
+            { nombre: nombreEquipo('A', colorDe('A')), ui: color(colorDe('A'))?.ui },
+            { nombre: nombreEquipo('B', colorDe('B')), ui: color(colorDe('B'))?.ui },
+          ]}
+          onCambio={() => { invalidar(); cargar() }} />
+      )}
+      {(borrador || part.length > 0) && !modoEq && !draftActivo && <h2>Equipos</h2>}
+      {modoEq || draftActivo ? null : borrador ? (
         <>
           <p className="mut">Toca un jugador para pasarlo al otro equipo.</p>
           <div className="equipos-grid">
@@ -869,9 +947,9 @@ export default function PartidoDetalle({ id, yo, onBack }: { id: number; yo: any
           <div className="marcador editable">
             <div className="marcador-eq" style={color(p.color_a) ? { ['--eq' as any]: color(p.color_a)!.ui } : undefined}>{color(p.color_a) ? <><span className="camiseta grande" style={{ ['--m' as any]: color(p.color_a)!.hex }} /><b className="pequeno">{color(p.color_a)!.plural}</b></> : <><span className="mut">Equipo</span><b>A</b></>}</div>
             <div className="marcador-num">
-              <input type="number" inputMode="numeric" min={0} value={ga} onChange={(e) => { setManual(true); setGa(e.target.value) }} aria-label="Goles equipo A" />
+              <input type="number" inputMode="numeric" min={0} value={ga} onChange={(e) => { setTocado(true); setManual(true); setGa(e.target.value) }} aria-label="Goles equipo A" />
               <i>–</i>
-              <input type="number" inputMode="numeric" min={0} value={gb} onChange={(e) => { setManual(true); setGb(e.target.value) }} aria-label="Goles equipo B" />
+              <input type="number" inputMode="numeric" min={0} value={gb} onChange={(e) => { setTocado(true); setManual(true); setGb(e.target.value) }} aria-label="Goles equipo B" />
             </div>
             <div className="marcador-eq" style={color(p.color_b) ? { ['--eq' as any]: color(p.color_b)!.ui } : undefined}>{color(p.color_b) ? <><span className="camiseta grande" style={{ ['--m' as any]: color(p.color_b)!.hex }} /><b className="pequeno">{color(p.color_b)!.plural}</b></> : <><span className="mut">Equipo</span><b>B</b></>}</div>
           </div>

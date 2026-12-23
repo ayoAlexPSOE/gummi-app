@@ -4,7 +4,7 @@ import { aviso } from './dialogos'
 import { configuracion, perfilesActivos } from './datos'
 import Avatar from './Avatar'
 import { fecha } from './util'
-import { Cargando, vibra } from './movil'
+import { Cargando, useAMedias, vibra } from './movil'
 
 const NOTAS = Array.from({ length: 11 }, (_, i) => i)
 
@@ -40,6 +40,7 @@ export default function Votar({ yo }: { yo: any }) {
   const [mvpEd, setMvpEd] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [editando, setEditando] = useState<Record<string, boolean>>({})
+  useAMedias(Object.keys(ed).length > 0 || Object.keys(mvpEd).length > 0)
   const [comoEntrenador, setComoEntrenador] = useState<number[]>([])
 
   const cargar = async () => {

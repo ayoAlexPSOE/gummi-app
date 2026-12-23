@@ -5,7 +5,10 @@ import { invalidar, ranking } from './datos'
 import Numero from './Numero'
 import Avatar from './Avatar'
 import Carta from './Carta'
+import EfectoCarta, { useEfectosPuestos, type Efecto } from './EfectoCarta'
 import MisCartas from './MisCartas'
+import SelectorEstilo from './SelectorEstilo'
+import EvolucionMedia from './EvolucionMedia'
 import SobreCarta from './SobreCarta'
 import { CARTAS, DatosCartas, datosCartas, cartaElegida, elegirCarta, basePorMedia, carta as defCarta, conseguida } from './cartas'
 import { medias as cargarMedias } from './datos'
@@ -14,6 +17,7 @@ import { useAtras, vibra } from './movil'
 import { POSICIONES, nombrePos } from './equipos'
 import { TarjetaAvisos } from './push'
 import { FIRMA } from './version'
+import { decimales } from './util'
 
 const POS = POSICIONES
 const PIERNAS: [string, string][] = [['derecha', 'Derecha'], ['izquierda', 'Izquierda'], ['ambas', 'Ambas']]
@@ -53,7 +57,8 @@ export async function prepararFoto(file: File): Promise<{ blob: Blob; ext: 'png'
   return { blob: await reducir(file), ext: 'jpg', tipo: 'image/jpeg' }
 }
 
-export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo: any; onGuardado: () => void; onAdmin?: () => void; onVistaJugador?: () => void }) {
+export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNovedades }: { yo: any; onGuardado: () => void; onNovedades?: () => void; onAdmin?: () => void; onVistaJugador?: () => void }) {
+  const efectos = useEfectosPuestos()
   // Beta: tu carta (la media solo la tiene el admin por ahora)
   const [miMedia, setMiMedia] = useState<number | null | undefined>(undefined)
   useEffect(() => { if (!yo.es_entrenador) cargarMedias().then((r) => setMiMedia(r.data[yo.id] ?? null)) }, [yo.id])
@@ -172,7 +177,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
     <>
 
       <div className="perfil-cab">
-        {miMedia !== undefined ? <Carta p={yo} nota={miMedia} skin={cartaPuesta} /> : <Avatar p={yo} size={96} />}
+        {miMedia !== undefined ? (efectos?.[yo.id] ? <EfectoCarta efecto={efectos[yo.id].efecto as Efecto} color={efectos[yo.id].color}><Carta p={yo} nota={miMedia} skin={cartaPuesta} /></EfectoCarta> : <Carta p={yo} nota={miMedia} skin={cartaPuesta} />) : <Avatar p={yo} size={96} />}
         <div className="f1 min0">
           <div className="perfil-nombre">{yo.apodo || yo.nombre}</div>
                     <div className="row mt6">
@@ -190,11 +195,16 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
         <div className="perfil-info">
           {yo.dorsal != null && <div className="dorsal" title="Dorsal"><small>DORSAL</small>{yo.dorsal}</div>}
           <div>Socio desde {new Date(yo.created_at).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })}</div>
-          {stats && stats.partidos > 0 && <div>⚽ {(stats.goles / stats.partidos).toFixed(2)} goles/partido</div>}
+          {stats && stats.partidos > 0 && <div>⚽ {decimales(stats.goles / stats.partidos)} goles/partido</div>}
           {stats && stats.partidos > 0 && <div>🏆 {Math.round((100 * stats.victorias) / stats.partidos)}% victorias</div>}
           {yo.pierna && <div>🦶 Pierna {yo.pierna}</div>}
           {logros.length > 0 && <div>🏅 {logros.length} {logros.length === 1 ? 'logro' : 'logros'}</div>}
         </div>
+      </div>
+
+      <div className="card estilo-app">
+        <div className="estilo-tit">🎨 Estilo de la app</div>
+        <SelectorEstilo />
       </div>
 
       {extras && (
@@ -211,6 +221,13 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
       )}
       {!extras && (
         <p className="mut">Ahora mismo no se puede cambiar la foto, el dorsal ni las posiciones extra. Díselo al admin.</p>
+      )}
+
+      {!yo.es_entrenador && miMedia != null && (
+        <>
+          <h2>Mi media</h2>
+          <EvolucionMedia />
+        </>
       )}
 
       <h2>Mis números</h2>
@@ -308,6 +325,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
         </form>
       </details>
 
+      {onNovedades && <button className="sec w100 mt14" onClick={onNovedades}>✨ Novedades de la 2.0</button>}
       <button className="sec w100 mt14" onClick={async () => { if (await confirmar('¿Cerrar sesión en este móvil?', { si: 'Cerrar sesión' })) supabase.auth.signOut() }}>Cerrar sesión</button>
       <p className="firma">Gummi · {FIRMA}</p>
     </>

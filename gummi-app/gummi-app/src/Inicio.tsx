@@ -5,6 +5,7 @@ import { configuracion, perfilesActivos, ranking } from './datos'
 import { color, nombreEquipo } from './equipos'
 import { TarjetaAvisos } from './push'
 import { fecha, horario, convocados, respuestaLocal, PLAZAS_DEFECTO } from './util'
+import { decimales } from './util'
 import Numero from './Numero'
 import Avatar from './Avatar'
 import { Cargando, anadirCalendario, vibra } from './movil'
@@ -232,7 +233,11 @@ export default function Inicio({ yo, onPartido, onVotar, sobres = 0, onAbrirSobr
       {pendientes.length > 0 && (
         <div className="card alerta" onClick={onVotar}>
           <b>🗳️ Tienes {pendientes.length === 1 ? 'un partido' : pendientes.length + ' partidos'} por votar</b>
-          <div className="mut">Quedan {(() => { const c = cuenta(new Date(pendientes[0].votacion_hasta).getTime()); return c.d * 24 + c.h })()} h en el más urgente · Toca para votar</div>
+          <div className="mut">{(() => {
+            const hasta = Math.min(...pendientes.map((p: any) => new Date(p.votacion_hasta).getTime()))
+            const c = cuenta(hasta), h = c.d * 24 + c.h
+            return h ? `Quedan ${h} h` : `Quedan ${Math.max(1, c.m)} min`
+          })()}{pendientes.length > 1 ? ' en el más urgente' : ''} · Toca para votar</div>
         </div>
       )}
       {d.cfg?.votacion_inicial_abierta && !yo.es_entrenador && (
@@ -277,6 +282,7 @@ export default function Inicio({ yo, onPartido, onVotar, sobres = 0, onAbrirSobr
             <div className="tile"><b><Numero v={d.yoStats.mvps} /></b><span className="mut">MVP</span></div>
             <div className="tile"><b><Numero v={d.yoStats.goles} /></b><span className="mut">Goles</span></div>
             <div className="tile"><b><Numero v={d.yoStats.asistencias} /></b><span className="mut">Asistencias</span></div>
+            <div className="tile"><b>{decimales(d.yoStats.goles / d.yoStats.partidos)}</b><span className="mut">Goles/partido</span></div>
           </div>
         </>
       )}
@@ -296,7 +302,7 @@ export default function Inicio({ yo, onPartido, onVotar, sobres = 0, onAbrirSobr
           </div>
         </>
       )}
-      {pc && <OnceIdeal perfiles={d.perfiles} onFicha={() => {}} />}
+      {pc && <OnceIdeal perfiles={d.perfiles} />}
     </div>
     </div>
   )

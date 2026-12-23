@@ -5,8 +5,10 @@ import { abrevPos } from './equipos'
 import { recortar } from './recorte'
 import { carta as defCarta, basePorMedia } from './cartas'
 
-// Todas las cartas del catálogo tienen fondo de imagen (public/cartas/<id>.webp)
-const fondo = (t: string) => (defCarta(t) ? { backgroundImage: `url(${import.meta.env.BASE_URL}cartas/${t}.webp)` } : {})
+// Todas las cartas del catálogo tienen fondo de imagen (public/cartas/<id>.webp).
+// La imagen mide 510×714: el marco (420×588) en el centro y alrededor sitio para puntas y adornos.
+// v=2 obliga a los móviles a bajar las nuevas.
+const fondo = (t: string) => (defCarta(t) ? { backgroundImage: `url(${import.meta.env.BASE_URL}cartas/${t}.webp?v=2)` } : {})
 const clases = (t: string) => { const d = defCarta(t); return d ? ' con-fondo' + (d.claro ? ' fondo-claro' : '') : '' }
 
 // Nombres largos: letra más pequeña y más junta para que quepan enteros

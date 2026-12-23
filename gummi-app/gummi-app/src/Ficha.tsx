@@ -4,7 +4,7 @@ import Media from './Media'
 import { perfilesActivos, ranking } from './datos'
 import { nombreEquipo } from './equipos'
 import Numero from './Numero'
-import { fecha, traerTodo } from './util'
+import { decimales, fecha, traerTodo } from './util'
 import Avatar from './Avatar'
 import { Cargando } from './movil'
 import { nombrePos } from './equipos'
@@ -142,16 +142,16 @@ export default function Ficha({ id, yo, onBack }: { id: string; yo: any; onBack:
   }
 
   const pct = stats.partidos > 0 ? Math.round((100 * stats.victorias) / stats.partidos) : null
-  const gpp = stats.partidos > 0 ? (stats.goles / stats.partidos).toFixed(2) : null
+  const gpp = stats.partidos > 0 ? decimales(stats.goles / stats.partidos) : null
   const fmt = (iso: string) => fecha(iso, 'dia')
   const textoRacha =
     historial.length === 0
       ? ''
       : historial[0].res === 'V'
-        ? `${racha} ${racha === 1 ? 'victoria' : 'victorias'} seguidas`
+        ? racha === 1 ? 'Ganó el último' : `${racha} victorias seguidas`
         : historial[0].res === 'D'
-          ? `${racha} ${racha === 1 ? 'derrota' : 'derrotas'} seguidas`
-          : `${racha} ${racha === 1 ? 'empate' : 'empates'} seguidos`
+          ? racha === 1 ? 'Perdió el último' : `${racha} derrotas seguidas`
+          : racha === 1 ? 'Empató el último' : `${racha} empates seguidos`
 
   const Tile = ({ valor, titulo }: { valor: any; titulo: string }) => (
     <div className="tile">
@@ -195,7 +195,7 @@ export default function Ficha({ id, yo, onBack }: { id: string; yo: any; onBack:
         {portero?.es && <Tile valor={portero.ceros} titulo="Porterías a cero" />}
       </div>
       <p className="mut">
-        {stats.victorias} victorias · {stats.empates} empates · {stats.derrotas} derrotas
+        {stats.victorias} {stats.victorias === 1 ? 'victoria' : 'victorias'} · {stats.empates} {stats.empates === 1 ? 'empate' : 'empates'} · {stats.derrotas} {stats.derrotas === 1 ? 'derrota' : 'derrotas'}
       </p>
 
       {logros.length > 0 && (
@@ -229,7 +229,7 @@ export default function Ficha({ id, yo, onBack }: { id: string; yo: any; onBack:
             <div className="my4">
               🤝 <b>Mejor pareja:</b> {mejorComp.nombre}{' '}
               <span className="mut">
-                (ganáis el {Math.round((100 * mejorComp.v) / mejorComp.n)}% de {mejorComp.n} partidos juntos)
+                ({id === yo.id ? 'ganáis' : 'ganan'} el {Math.round((100 * mejorComp.v) / mejorComp.n)}% de {mejorComp.n} partidos juntos)
               </span>
             </div>
           )}
@@ -237,7 +237,7 @@ export default function Ficha({ id, yo, onBack }: { id: string; yo: any; onBack:
             <div className="my4">
               😈 <b>Bestia negra:</b> {peorRival.nombre}{' '}
               <span className="mut">
-                (solo gana el {Math.round((100 * peorRival.v) / peorRival.n)}% de {peorRival.n} partidos en contra)
+                (solo {id === yo.id ? 'ganas' : 'gana'} el {Math.round((100 * peorRival.v) / peorRival.n)}% de {peorRival.n} partidos en contra)
               </span>
             </div>
           )}

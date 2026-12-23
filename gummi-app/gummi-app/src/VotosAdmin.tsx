@@ -3,7 +3,7 @@
 // al tocarlo se despliegan los votos que ha recibido o, en modo "emitidos", los que ha dado.
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
-import { horario } from './util'
+import { decimales, horario, traerTodo } from './util'
 import Avatar from './Avatar'
 
 type Voto = { votante_id: string; votado_id: string; nota: number; partido_id: number | null }
@@ -20,13 +20,13 @@ export default function VotosAdmin({ perfiles }: { perfiles: any[] }) {
   useEffect(() => {
     ;(async () => {
       const [a, b, c] = await Promise.all([
-        supabase.from('votos').select('votante_id,votado_id,nota,partido_id').limit(5000),
-        supabase.from('votos_mvp').select('votante_id,votado_id,partido_id').limit(5000),
+        traerTodo('votos', ['id']), // de mil en mil: Supabase no da más de 1000 filas por consulta
+        traerTodo('votos_mvp', ['partido_id', 'votante_id']),
         supabase.from('perfiles').select('id,nombre,apodo,foto_url,es_externo'),
       ])
-      const vs: Voto[] = a.data || []
+      const vs: Voto[] = a
       setVotos(vs)
-      setMvps(b.data || [])
+      setMvps(b)
       if (c.data) setTodos(c.data)
       const ids = [...new Set(vs.map((v) => v.partido_id).filter((x): x is number => x != null))]
       if (ids.length) {
@@ -97,7 +97,7 @@ export default function VotosAdmin({ perfiles }: { perfiles: any[] }) {
                 <Avatar p={perfil(f.id)} size={28} />
                 <span className="f1 min0 va-nom">{nombre(f.id)}</span>
                 <span className="mut fs12">{f.vs.length} {modo === 'recibidos' ? (f.vs.length === 1 ? 'voto' : 'votos') : (f.vs.length === 1 ? 'dado' : 'dados')}</span>
-                <b className="va-media">{f.media.toFixed(1)}</b>
+                <b className="va-media">{decimales(f.media, 1)}</b>
                 <span className="va-flecha">{open ? '▴' : '▾'}</span>
               </button>
               {open && (

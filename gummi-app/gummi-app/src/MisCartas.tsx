@@ -7,7 +7,7 @@ import { vibra } from './movil'
 export default function MisCartas({ yo, nota, datos, elegida, onElegir }: { yo: any; nota: number | null; datos: DatosCartas | null; elegida: string; onElegir: (id: string) => void }) {
   if (!datos) return <p className="mut">Cargando cartas…</p>
   const total = CARTAS.filter((c) => conseguida(c, datos)).length
-  const grupo = (g: 'base' | 'especial', titulo: string) => (
+  const grupo = (g: 'base' | 'especial' | 'tienda', titulo: string) => (
     <>
       <div className="mc-titulo">{titulo}</div>
       <div className="mc-grid">
@@ -39,6 +39,7 @@ export default function MisCartas({ yo, nota, datos, elegida, onElegir }: { yo: 
       <p className="mut">Tienes <b>{total}</b> de {CARTAS.length}. Toca una conseguida para ponértela.</p>
       {grupo('base', 'Por media')}
       {grupo('especial', 'Especiales')}
+      {CARTAS.some((c) => c.grupo === 'tienda') && grupo('tienda', 'De la tienda (sobre de cartas)')}
     </div>
   )
 }
