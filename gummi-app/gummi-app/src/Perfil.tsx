@@ -202,6 +202,17 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNove
         </div>
       </div>
 
+      <div className="card estilo-app">
+        <div className="estilo-tit" id="estilo-tit">🎨 Estilo de la app</div>
+        <div className="estilos" role="radiogroup" aria-labelledby="estilo-tit">
+          {TEMAS.map(([id, n]) => (
+            <button type="button" key={id} role="radio" aria-checked={tema === id} className={'sec estilo-' + id + (tema === id ? ' puesto' : '')} onClick={() => { ponerTema(id); setTema(id); vibra(10) }}>
+              <span className="muestra" aria-hidden="true"><i /><i /><i /></span><b>{n}{tema === id ? ' ✓' : ''}</b>
+            </button>
+          ))}
+        </div>
+      </div>
+
       {extras && (
         <div className="row" style={{ margin: '4px 0 10px' }}>
           <button className="sec mini" disabled={busy} onClick={() => fileRef.current?.click()}>📷 {yo.foto_url ? 'Cambiar foto' : 'Subir foto'}</button>
@@ -267,15 +278,6 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNove
 
         </>
       )}
-
-      <h2>Estilo de la app</h2>
-      <div className="estilos" role="radiogroup" aria-label="Estilo de la app">
-        {TEMAS.map(([id, n, d]) => (
-          <button type="button" key={id} role="radio" aria-checked={tema === id} className={'sec estilo-' + id + (tema === id ? ' puesto' : '')} onClick={() => { ponerTema(id); setTema(id); vibra(10) }}>
-            <span className="muestra" aria-hidden="true"><i /><i /><i /></span><b>{n}</b><small>{d}</small>
-          </button>
-        ))}
-      </div>
 
       <h2>Avisos</h2>
       <TarjetaAvisos />

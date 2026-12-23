@@ -152,7 +152,9 @@ function distanciaDe(src: string): Promise<Uint8Array> {
     im.onload = () => {
       const cv = document.createElement('canvas'); cv.width = RW; cv.height = RH
       const cx = cv.getContext('2d', { willReadFrequently: true })!
-      cx.drawImage(im, 142.5 / ESC, 154.5 / ESC, 315 / ESC, 441 / ESC)
+      // la imagen trae un margen alrededor del marco (510×714 para un marco de 420×588)
+      const mx = 315 * 45 / 420, my = 441 * 63 / 588
+      cx.drawImage(im, (142.5 - mx) / ESC, (154.5 - my) / ESC, (315 + 2 * mx) / ESC, (441 + 2 * my) / ESC)
       const px = cx.getImageData(0, 0, RW, RH).data
       const N = RW * RH, INF = 1e9
       const fuera = new Float32Array(N), dentro = new Float32Array(N)
@@ -183,7 +185,7 @@ function distanciaDe(src: string): Promise<Uint8Array> {
   }))
   return cache.get(src)!
 }
-const MARCO_POR_DEFECTO = `${import.meta.env.BASE_URL}cartas/elite.webp`
+const MARCO_POR_DEFECTO = `${import.meta.env.BASE_URL}cartas/elite.webp?v=2`
 
 const aRGB = (hex: string) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())

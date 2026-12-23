@@ -1,8 +1,8 @@
 // Estilo de la app: el de siempre, Estadio o Calle. Se elige en el perfil y se guarda en este móvil.
 export const TEMAS = [
-  ['actual', 'Actual', 'Azul Champions con brillos'],
-  ['estadio', 'Estadio', 'Azul noche, sobrio'],
-  ['calle', 'Calle', 'Negro y naranja'],
+  ['actual', 'Actual'],
+  ['estadio', 'Estadio'],
+  ['calle', 'Calle'],
 ] as const
 export type Tema = (typeof TEMAS)[number][0]
 const CLAVE = 'gummi-tema'

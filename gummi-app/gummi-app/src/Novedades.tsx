@@ -30,7 +30,7 @@ export default function Novedades({ yo, nota, onCerrar }: { yo: any; nota: numbe
     <div className="nv-filas">{xs.map(([ic, t, d]) => <div key={t}><span>{ic}</span><div><b>{t}</b><small>{d}</small></div></div>)}</div>
   )
   const hojas: { t: string; d: string; v: ReactNode }[] = [
-    { t: 'Llega Gummi 2.0', d: 'Ahora lo que haces en el campo te da Gummis, y con ellos juegas y personalizas tu carta.',
+    { t: 'Llega Gummi 2.0', d: 'Ahora lo que haces en el campo te da Gummis, y con ellos juegas y personalizas tu carta. Y en tu perfil puedes elegir el estilo de la app.',
       v: <div className="nv-carta"><EfectoCarta efecto="holo"><Carta p={yo} nota={nota} skin={yo.carta} /></EfectoCarta></div> },
     { t: 'Empiezas con 2.000 Gummis', d: 'Tu saldo está siempre arriba; tócalo para ver todo lo que suma. Te avisamos cada vez que ganes.',
       v: <><div className="nv-saldo">🪙 2.000</div>{filas([['⚽', 'Jugar', '+150, y +50 si ganas'], ['🥅', 'Goles y asistencias', '+20 y +10 cada uno'], ['⭐', 'Ser MVP', '+250']])}</> },

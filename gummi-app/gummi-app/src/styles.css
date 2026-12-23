@@ -746,7 +746,9 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 .podio-foto .carta-mini { margin:0 auto; }
 
 /* ---------- Cartas con fondo de imagen ---------- */
-.carta.con-fondo { clip-path:none; background-color:transparent; background-size:100% 100%; background-repeat:no-repeat; aspect-ratio:420/588; }
+.carta.con-fondo { clip-path:none; overflow:visible; isolation:isolate; background-color:transparent; background-size:0 0; background-repeat:no-repeat; aspect-ratio:420/588; }
+/* el dibujo se pinta algo más grande que la carta, para que las puntas y los adornos salgan enteros (45/420 y 63/588) */
+.carta.con-fondo::before { content:''; position:absolute; inset:-10.714%; z-index:-1; background-image:inherit; background-size:100% 100%; background-repeat:no-repeat; pointer-events:none; }
 .carta.con-fondo .carta-media { font-size:20cqw; }
 .carta.con-fondo .carta-pos { font-size:8cqw; }
 .carta.con-fondo .carta-brillo { display:none; }
@@ -770,7 +772,7 @@ button.logro-fila:active { transform:none; background:#ffffff0a; }
 
 /* Colección en el perfil */
 .mc-titulo { font-weight:800; font-size:13px; letter-spacing:.06em; text-transform:uppercase; opacity:.8; margin:14px 0 8px; }
-.mc-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px 10px; }
+.mc-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:20px 18px; padding:8px 6px 0; }
 @media (min-width:560px) { .mc-grid { grid-template-columns:repeat(4, 1fr); } }
 .mc-item { position:relative; text-align:center; }
 .mc-item .carta { width:100%; }
@@ -1721,7 +1723,7 @@ button.ql15-op { padding:8px 0; }
 @media (min-width:700px) { .tienda-cartas-lista { grid-template-columns:repeat(6, minmax(0,1fr)); } }
 .tienda-carta-mini { --r1:#a3b0e6; display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 4px 8px; border-radius:12px; text-align:center;
   background:#ffffff08; border:1px solid color-mix(in srgb, var(--r1) 40%, transparent); font-size:11px; min-width:0; }
-.tienda-carta-mini .carta { width:100%; }
+.tienda-carta-mini .carta { width:82%; margin:4px 0; }
 .tienda-carta-mini .nom { font-weight:700; font-size:11px; line-height:1.2; margin-top:4px; }
 .tienda-carta-mini .tienda-precio { font-size:12px; }
 .tienda-carta-mini.fuera { opacity:.55; }
@@ -1808,14 +1810,21 @@ header .gm-saldo::before { content:''; position:absolute; inset:5px 0; z-index:-
 /* que "100%" quepa en las filas de cuatro del perfil */
 @media (max-width:560px) { .grid4 > .tile b { font-size:clamp(16px, 5.8vw, 32px); } }
 
-/* Elegir estilo (perfil): cada botón enseña sus propios colores */
-.estilos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
-.estilos button.sec { display:flex; flex-direction:column; align-items:stretch; gap:4px; padding:8px 8px 11px; min-height:0; text-align:left; border-radius:14px; }
-.estilos .muestra { display:grid; gap:5px; padding:10px; height:74px; border-radius:9px; align-content:end; background:linear-gradient(160deg,#1b2f9c,#040826); margin-bottom:4px; }
-.estilos .muestra i { height:7px; border-radius:4px; background:#ffffff30; width:60%; }
-.estilos .muestra i:first-child { width:85%; background:#fff; }
-.estilos .muestra i:last-child { height:14px; width:100%; background:linear-gradient(90deg,#3ddcff,#6a5cff); }
-.estilos .estilo-estadio .muestra { background:#0f1520; } .estilos .estilo-estadio .muestra i:last-child { background:#9cc2ff; }
-.estilos .estilo-calle .muestra { background:#0c0c0c; } .estilos .estilo-calle .muestra i:last-child { background:#ff4d2e; border-radius:99px; }
-.estilos b { font-size:14.5px; } .estilos small { font-size:11.5px; line-height:1.3; color:var(--mut); font-weight:500; }
+/* Elegir estilo (arriba del perfil): cada botón enseña sus propios colores */
+.estilo-app { padding:12px 14px 14px; margin:0 0 12px; }
+.estilo-tit { font-weight:800; font-size:15px; margin-bottom:10px; }
+.estilos { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; }
+.estilos button.sec { display:flex; flex-direction:column; align-items:stretch; gap:7px; padding:6px 6px 9px; min-height:0; text-align:center; border-radius:13px; }
+.estilos .muestra { display:grid; gap:5px; box-sizing:border-box; width:100%; height:58px; padding:9px 10px; margin:0; border:0; border-radius:8px; align-content:center; justify-items:start; background:linear-gradient(160deg,#1b2f9c,#040826); }
+.estilos .muestra i { display:block; height:6px; width:45%; border-radius:4px; background:#ffffff38; }
+.estilos .muestra i:first-child { width:75%; background:#fff; }
+.estilos .muestra i:last-child { height:12px; width:100%; background:linear-gradient(90deg,#3ddcff,#6a5cff); }
+.estilos .estilo-estadio .muestra { background:#141c2a; } .estilos .estilo-estadio .muestra i:last-child { background:#9cc2ff; }
+.estilos .estilo-calle .muestra { background:#050505; } .estilos .estilo-calle .muestra i:last-child { background:#ff4d2e; border-radius:99px; }
+.estilos b { font-size:14px; }
 .estilos button.sec.puesto { outline:2px solid var(--acc); outline-offset:1px; }
+
+/* Los efectos de las cartas sobresalen: que no ensanchen la página (en el móvil descolocaba la barra de abajo).
+   "clip" y no "hidden", para no romper la cabecera fija. */
+#root { overflow-x:clip; }
+@media (max-width:350px) { .tienda-probs { grid-template-columns:1fr; } }
