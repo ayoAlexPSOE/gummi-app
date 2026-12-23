@@ -54,7 +54,7 @@ export async function prepararFoto(file: File): Promise<{ blob: Blob; ext: 'png'
   return { blob: await reducir(file), ext: 'jpg', tipo: 'image/jpeg' }
 }
 
-export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo: any; onGuardado: () => void; onAdmin?: () => void; onVistaJugador?: () => void }) {
+export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNovedades }: { yo: any; onGuardado: () => void; onNovedades?: () => void; onAdmin?: () => void; onVistaJugador?: () => void }) {
   const efectos = useEfectosPuestos()
   // Beta: tu carta (la media solo la tiene el admin por ahora)
   const [miMedia, setMiMedia] = useState<number | null | undefined>(undefined)
@@ -309,6 +309,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
         </form>
       </details>
 
+      {onNovedades && <button className="sec w100 mt14" onClick={onNovedades}>✨ Novedades de la 2.0</button>}
       <button className="sec w100 mt14" onClick={async () => { if (await confirmar('¿Cerrar sesión en este móvil?', { si: 'Cerrar sesión' })) supabase.auth.signOut() }}>Cerrar sesión</button>
       <p className="firma">Gummi · {FIRMA}</p>
     </>

@@ -1695,3 +1695,31 @@ header .gm-saldo::before { content:''; position:absolute; inset:5px 0; z-index:-
 .gm-modal p { font-size:12.5px; margin:12px 0 16px; }
 @media (max-width:560px) { header .quien > b { display:none; } nav button { font-size:11px; } }
 @media (min-width:1000px) { .tienda-diaria, .tienda-sobre { max-width:620px; } }
+
+/* Novedades de la 2.0 */
+.nv { position:fixed; inset:0; z-index:60; background:radial-gradient(120% 60% at 50% 0%, #1b2f9c 0%, #0a1250 45%, #040826 100%); display:flex; flex-direction:column; padding:env(safe-area-inset-top) 0 calc(18px + env(safe-area-inset-bottom)); }
+.nv .nv-saltar { align-self:flex-end; width:auto; min-height:44px; margin:8px 10px 0; padding:0 14px; background:none; border:0; box-shadow:none; color:var(--mut); font-size:15px; font-weight:600; }
+.nv-pista { flex:1; min-height:0; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior:contain; }
+.nv-pista::-webkit-scrollbar { display:none; }
+.nv-pista section { flex:0 0 100%; scroll-snap-align:center; scroll-snap-stop:always; overflow-y:auto; display:flex; flex-direction:column; align-items:center; padding:0 26px; }
+.nv-visual { flex:1; width:100%; max-width:420px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:8px 0 22px; }
+.nv section h2 { display:block; margin:0; font-size:29px; line-height:1.1; text-align:center; text-transform:none; text-wrap:balance; }
+.nv section h2::before, .nv section h2::after { display:none; }
+.nv section p { margin:10px 0 14px; max-width:380px; min-height:4.4em; font-size:16px; line-height:1.45; text-align:center; color:#c3cdf5; text-wrap:pretty; }
+.nv-carta { width:min(270px, 34vh); }
+.nv-saldo { font-size:46px; font-weight:900; font-variant-numeric:tabular-nums; color:#ffd766; }
+.nv-filas { width:100%; display:grid; gap:18px; }
+.nv-filas > div { display:flex; gap:16px; align-items:center; }
+.nv-filas > div > span { font-size:32px; width:42px; text-align:center; flex:none; }
+.nv-filas b { display:block; font-size:17px; }
+.nv-filas small { display:block; margin-top:2px; font-size:14px; line-height:1.35; color:var(--mut); }
+.nv-sobres { display:flex; justify-content:center; width:100%; }
+.nv-sobres > div { flex:none; width:min(52%, 26vh); transform:rotate(-8deg); }
+.nv-sobres > div + div { transform:rotate(8deg) translateY(14px); margin-left:-9%; }
+.nv-sobres > div > *, .nv-sobres img, .nv-sobres svg { width:100% !important; max-width:none; height:auto !important; display:block; }
+.nv-pie { width:100%; max-width:472px; margin:0 auto; padding:0 26px; }
+.nv-pie button { width:100%; min-height:54px; font-size:17px; }
+.nv-puntos { display:flex; justify-content:center; gap:7px; margin-bottom:16px; }
+.nv-puntos i { width:7px; height:7px; border-radius:99px; background:#ffffff38; transition:width .25s, background .25s; }
+.nv-puntos i.on { width:22px; background:#fff; }
+@media (max-height:640px) { .nv-filas { gap:12px; } .nv section h2 { font-size:25px; } .nv section p { font-size:15px; } }

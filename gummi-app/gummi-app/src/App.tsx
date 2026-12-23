@@ -10,6 +10,7 @@ import Apuestas from './Apuestas'
 import Tienda from './Tienda'
 import PruebaEfectos from './PruebaEfectos'
 import Gummis from './Gummis'
+import Novedades, { novedadesVistas } from './Novedades'
 import Ranking from './Ranking'
 import Avisos from './Avisos'
 import Inicio from './Inicio'
@@ -107,6 +108,10 @@ export default function App() {
     // se espera a que quede guardada antes de recargar, para que se vea ya puesta
     if (equipar) { await elegirCarta(yo.id, id); setVuelta((v) => v + 1) }
   }
+
+  // Novedades de la 2.0: una vez, o cuando se piden desde el perfil
+  const [novedades, setNovedades] = useState(false)
+  useEffect(() => { if (yo?.id && !novedadesVistas(yo.id)) setNovedades(true) }, [yo?.id])
 
   // Tus Gummis: se ven siempre arriba, y se ponen al día al cambiar de pantalla o al ganar o gastar
   const [saldo, setSaldo] = useState<number | null>(null)
@@ -284,6 +289,7 @@ export default function App() {
   return (
     <div className="app">
       {abriendo && <SobreCarta key={abriendo} yo={yo} nota={miMedia} id={abriendo} onPoner={() => cerrarSobre(true)} onCerrar={() => cerrarSobre(false)} />}
+      {novedades && yo && <Novedades yo={yo} nota={miMedia} onCerrar={() => setNovedades(false)} />}
       {BETA && <div className="beta-banda">🧪 {ENTORNO} · versión de pruebas</div>}
       <header>
         <b className="brand" onClick={() => irTab('inicio')}><img className="brand-logo" src={logoCab} alt="Gummi" /></b>
@@ -310,7 +316,7 @@ export default function App() {
         {!yo ? <Cargando texto="Cargando perfil…" />
           : tab === 'inicio' ? <Inicio yo={yo} onPartido={(id) => irA('partido', id)} onVotar={() => irTab('votar')} sobres={sobres.length} onAbrirSobre={() => setAbriendo(sobres[0])} />
           : tab === 'partidos' ? <Partidos yo={yo} abrirInicial={irPartido} onUsado={() => setIrPartido(null)} />
-          : tab === 'perfil' ? <Perfil yo={yo} onGuardado={cargarYo} onAdmin={() => irTab('admin')} onVistaJugador={esAdminReal && !vistaJugador ? () => setVistaJugador(true) : undefined} />
+          : tab === 'perfil' ? <Perfil yo={yo} onGuardado={cargarYo} onNovedades={() => setNovedades(true)} onAdmin={() => irTab('admin')} onVistaJugador={esAdminReal && !vistaJugador ? () => setVistaJugador(true) : undefined} />
           : tab === 'admin' && yo.rol === 'admin' ? <Admin yo={yo} onBack={() => irTab('perfil')} onPartido={(id) => irA('partido', id)} onTab={irTab} />
           : tab === 'avisos' ? <Avisos onIr={irA} onCambio={contarAvisos} />
           : tab === 'votar' ? <Votar yo={yo} />
