@@ -12,6 +12,7 @@ import { aviso, confirmar } from './dialogos'
 import { medias, invalidar } from './datos'
 import { elegirCarta } from './cartas'
 import { useAtras, vibra } from './movil'
+import { miles as mon } from './util'
 import Carta from './Carta'
 import EfectoCarta, { COLORES_AURA, type Efecto } from './EfectoCarta'
 import { pedirInclinacion, V_EFECTOS } from './EfectosExtra'
@@ -30,7 +31,6 @@ const TEMPORADA: Record<string, string> = { navidad: '1 dic – 6 ene', hallowee
 const nombreRareza = (r: string) => RAREZAS.find(([k]) => k === r)?.[1] || r
 const AZUL = COLORES_AURA[0]
 const efectoDe = (item: string) => item.replace(/^efecto:/, '') as Efecto
-const mon = (n: number) => n.toLocaleString('es-ES')
 
 export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number | null; onSaldo: (n?: number) => void }) {
   const [cat, setCat] = useState<Item[]>([])
@@ -253,7 +253,7 @@ export default function Tienda({ yo, saldo, onSaldo }: { yo: any; saldo: number 
             <span className="tienda-precio grande">{prueba ? '🧪 Gratis (prueba)' : '🪙 ' + mon(sobreCartas.precio)}</span>
             <span className="mut fs12">Una carta nueva para tu colección, que te puedes poner como cualquier otra.</span>
             <span className="tienda-probs">
-              {RAREZAS.filter(([r]) => cartasHoy.some((x) => x.rareza === r)).map(([r, nom]) => <span key={r} className={'r-' + r}><i />{nom} <b>{PROB[r]}</b></span>)}
+              {RAREZAS.filter(([r]) => cartasHoy.some((x) => x.rareza === r)).map(([r, nom]) => <span key={r} className={'r-' + r}><i />{nom} <b>{Math.round((100 * PESO[r]) / pesoTotal)} %</b></span>)}
             </span>
             <span className="tienda-abrir">Abrir sobre</span>
           </span>

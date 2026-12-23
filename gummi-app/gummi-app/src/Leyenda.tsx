@@ -75,7 +75,7 @@ export default function Leyenda({ onMonedas }: { onMonedas?: () => void }) {
       <div className="card ly-cab">
         <div>
           <b>Adivina la leyenda #{estado.numero}</b>
-          <div className="mut">{estado.terminado ? 'Vuelve mañana a las 00:00' : `${quedan} intentos · ahora vale ${premio} 🪙`}</div>
+          <div className="mut">{estado.terminado ? 'Vuelve mañana a las 00:00' : `${quedan === 1 ? 'Último intento' : quedan + ' intentos'} · ahora vale ${premio} 🪙`}</div>
         </div>
         {estado.racha > 0 && <div className="ly-racha">🔥 {estado.racha}</div>}
       </div>

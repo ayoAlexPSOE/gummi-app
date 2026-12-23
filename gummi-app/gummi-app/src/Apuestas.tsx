@@ -7,17 +7,17 @@ import { createPortal } from 'react-dom'
 import { supabase } from './supabase'
 import { perfilesActivos } from './datos'
 import { nombreEquipo, color } from './equipos'
-import { horario } from './util'
+import { horario, miles as monedas } from './util'
 import { aviso } from './dialogos'
 import Avatar from './Avatar'
 import QuinielaLiga from './QuinielaLiga'
 import Leyenda from './Leyenda'
+import { useAMedias } from './movil'
 
 type Cuota = { mercado: string; opcion: string; etiqueta: string | null; cuota: number }
 type Sel = Cuota & { partido: number; texto: string }
 
 const num = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const monedas = (n: number) => n.toLocaleString('es-ES')
 const MERCADO: Record<string, string> = { ganador: 'Quién gana', mas: 'Goles', menos: 'Goles', marca: 'Marca', mvp: 'MVP' }
 
 export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo: any; saldo: number | null; onSaldo: () => void; inicial?: 'pena' | 'liga' }) {
@@ -27,8 +27,10 @@ export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo:
   const [part, setPart] = useState<any[]>([])
   const [perfiles, setPerfiles] = useState<Map<string, any>>(new Map())
   const [mias, setMias] = useState<any[]>([])
+  const [coloresDe, setColoresDe] = useState<Record<number, any>>({}) // colores de cada partido apostado ("Ganan los negros")
   const [ranking, setRanking] = useState<any[]>([])
   const [boleto, setBoleto] = useState<Sel[]>([])
+  useAMedias(boleto.length > 0)
   const [importe, setImporte] = useState('50')
   const [enviando, setEnviando] = useState(false)
   const [abiertos, setAbiertos] = useState<Record<string, boolean>>({})
@@ -47,6 +49,8 @@ export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo:
     setPartidos(ps)
     setPerfiles(new Map((per.data || []).map((p: any) => [p.id, p])))
     setMias((ma.data as any[]) || [])
+    const idsMias = [...new Set(((ma.data as any[]) || []).map((a) => a.partido_id).filter(Boolean))]
+    if (idsMias.length) supabase.from('partidos').select('id,color_a,color_b').in('id', idsMias).then((r) => setColoresDe(Object.fromEntries((r.data || []).map((x: any) => [x.id, x]))))
     setRanking((rk.data as any[]) || [])
     if (ps.length) {
       const ids = ps.map((p: any) => p.id)
@@ -63,6 +67,11 @@ export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo:
   useEffect(() => { cargar() }, [])
 
   const nombre = (id: string) => { const p = perfiles.get(id); return p?.apodo || p?.nombre || '—' }
+  const ganan = (pid: number | null, eq: 'A' | 'B') => {
+    const c = pid ? coloresDe[pid] : null
+    const id = eq === 'A' ? c?.color_a : c?.color_b
+    return id ? `Ganan los ${nombreEquipo(eq, id).toLowerCase()}` : `Gana el equipo ${eq}`
+  }
   const total = useMemo(() => boleto.reduce((a, s) => a * s.cuota, 1), [boleto])
   const imp = Math.max(0, Math.floor(Number(importe) || 0))
 
@@ -115,6 +124,7 @@ export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo:
             const cs = cuotas[p.id] || []
             const mio = part.find((x) => x.partido_id === p.id && x.jugador_id === yo.id)?.equipo as 'A' | 'B' | undefined
             const eq = (l: 'A' | 'B') => nombreEquipo(l, l === 'A' ? p.color_a : p.color_b)
+            const gana = (l: 'A' | 'B') => ((l === 'A' ? p.color_a : p.color_b) ? 'Ganan los ' + eq(l).toLowerCase() : 'Gana el ' + eq(l).toLowerCase())
             const enBoleto = (c: Cuota) => boleto.some((s) => s.partido === p.id && s.mercado === c.mercado && s.opcion === c.opcion)
             const boton = (c: Cuota, texto: string, corto = texto, bloq = false) => (
               <button key={c.mercado + c.opcion} className={'ap-cuota' + (enBoleto(c) ? ' sel' : '')} disabled={bloq} onClick={() => elegir(p, c, texto)}>
@@ -150,9 +160,9 @@ export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo:
                 <div className="ap-mercado">
                   <div className="ap-mercado-t">🏆 Quién gana</div>
                   <div className="ap-fila3">
-                    {g('A') && boton(g('A')!, 'Ganan los ' + eq('A'), (color(p.color_a)?.emoji || '') + ' ' + eq('A'), !!mio && mio !== 'A')}
+                    {g('A') && boton(g('A')!, gana('A'), (color(p.color_a)?.emoji || '') + ' ' + eq('A'), !!mio && mio !== 'A')}
                     {g('X') && boton(g('X')!, 'Empate', 'Empate', !!mio)}
-                    {g('B') && boton(g('B')!, 'Ganan los ' + eq('B'), (color(p.color_b)?.emoji || '') + ' ' + eq('B'), !!mio && mio !== 'B')}
+                    {g('B') && boton(g('B')!, gana('B'), (color(p.color_b)?.emoji || '') + ' ' + eq('B'), !!mio && mio !== 'B')}
                   </div>
                   {mio && <div className="mut ap-nota">Juegas este partido: en "quién gana" solo puedes ir con tu equipo.</div>}
                 </div>
@@ -178,7 +188,7 @@ export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo:
                     {(a.selecciones || []).map((s: any, i: number) => (
                       <div key={i}>
                         <span className={'ap-res ' + (s.resultado || '')}>{s.resultado === 'ganada' ? '✓' : s.resultado === 'perdida' ? '✗' : s.resultado === 'anulada' ? '–' : '·'}</span>{' '}
-                        {s.mercado === 'ganador' ? (s.opcion === 'X' ? 'Empate' : 'Gana equipo ' + s.opcion)
+                        {s.mercado === 'ganador' ? (s.opcion === 'X' ? 'Empate' : ganan(a.partido_id, s.opcion))
                           : s.mercado === 'mas' ? 'Más de ' + String(s.opcion).replace('.', ',') + ' goles'
                           : s.mercado === 'menos' ? 'Menos de ' + String(s.opcion).replace('.', ',') + ' goles'
                           : (MERCADO[s.mercado] + ': ' + nombre(s.opcion))}
@@ -208,7 +218,7 @@ export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo:
         </>
       )}
 
-      {boleto.length > 0 && createPortal(
+      {vista === 'pena' && boleto.length > 0 && createPortal(
         <div className="ap-boleto">
           <div className="ap-boleto-sels">
             {boleto.map((s) => (

@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { aviso } from './dialogos'
+import { miles } from './util'
 
 const hora = (iso: string) => new Date(iso).toLocaleString('es-ES', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
 // LaLiga fija los horarios unas semanas antes; hasta entonces football-data pone las 00:00 UTC
@@ -59,7 +60,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
   const fechas = lista.filter((p) => p.estado !== 'POSTPONED' && p.estado !== 'CANCELLED').map((p) => new Date(p.fecha).getTime()).sort((a, b) => a - b)
   const centro = fechas.length ? fechas[Math.ceil(fechas.length / 2) - 1] : 0
   const inicio = Math.min(...fechas.filter((f) => f >= centro - 4 * 86400000))
-  const jornadaAbierta = inicio > Date.now()
+  const jornadaAbierta = Number.isFinite(inicio) && inicio > Date.now() // sin fechas (todo aplazado) no está abierta
   // cada partido se cierra al empezar él (quien llega tarde puede poner los que quedan, pero ya no hará pleno)
   // la jornada se abre cuando LaLiga fija sus horarios (entonces se elige el pleno al 15, que es el último partido)
   const conHorarios = lista.some((p) => p.pleno15)
@@ -103,7 +104,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
   const escudo = (src: string | null) => src
     ? <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
     : <span className="ql-sin-escudo" />
-  const pct = lista.length ? Math.round(((decididos ? decididos : puestos) / lista.length) * 100) : 0
+  const pct = !lista.length ? 0 : Math.round(decididos ? (100 * decididos) / Math.max(1, lista1x2.length) : (100 * puestos) / lista.length)
 
   return (
     <>
@@ -114,7 +115,7 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
           <b>Jornada {j}</b>
           <div className="ql-cab-dato">
             {decididos
-              ? <><span className="ql-big">{aciertos}</span>/{decididos} aciertos · <span className="ql-gana">+{ganado.toLocaleString('es-ES', { useGrouping: 'always' } as any)} 🪙</span></>
+              ? <><span className="ql-big">{aciertos}</span>/{decididos} aciertos · <span className="ql-gana">+{miles(ganado)} 🪙</span></>
               : <><span className="ql-big">{puestos}</span>/{lista.length} puestos</>}
           </div>
           <div className="ql-barra"><i style={{ width: pct + '%' }} className={decididos ? 'res' : ''} /></div>
@@ -135,12 +136,13 @@ export default function QuinielaLiga({ yo, onMonedas }: { yo: string; onMonedas?
               return (
                 <div key={p.id} className={'ql-partido' + (p.pleno15 ? ' es15' : '') + (!p.pleno15 && mio?.resultado ? ' ' + mio.resultado : '')}>
                   <div className="ql-enfrentamiento">
-                    <div className="ql-equipo">{escudo(p.escudo_local)}<span>{p.local_corto || p.local}</span>{p.id < 0 && !p.pleno15 && <em className="ql-2a">2ª</em>}</div>
+                    <div className="ql-equipo">{escudo(p.escudo_local)}<span>{p.local_corto || p.local}</span></div>
                     <div className={'ql-centro' + (vivo ? ' vivo' : '')}>
                       {p.goles_local != null
                         ? <b>{p.goles_local} - {p.goles_visitante}</b>
                         : sinHora(p) ? <b className="ql-hora pend">Por fijar</b>
                         : <b className="ql-hora">{new Date(p.fecha).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</b>}
+                      {p.id < 0 && !p.pleno15 && <em className="ql-2a">2ª</em>}
                       <small>{p.estado === 'FINISHED' ? 'Final' : vivo ? 'En juego' : p.estado === 'POSTPONED' ? 'Aplazado' : ''}</small>
                     </div>
                     <div className="ql-equipo der"><span>{p.visitante_corto || p.visitante}</span>{escudo(p.escudo_visitante)}</div>

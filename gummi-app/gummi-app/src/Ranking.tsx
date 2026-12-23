@@ -8,6 +8,7 @@ import Carta from './Carta'
 import { cartaElegida } from './cartas'
 import { medias as cargarMedias } from './datos'
 import { Cargando, useAtras } from './movil'
+import { decimales } from './util'
 
 type Cat = {
   id: string
@@ -205,6 +206,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
   }
 
   const actual = CATEGORIAS.find((c) => c.id === cat) as Cat
+  const valorTxt = (v: any) => (actual.id === 'gp' ? decimales(v) : v)
   const ordenados = filas
     .map((r) => ({ r, v: actual.valor(r) }))
     .filter((x) => x.v !== null && (x.v > 0 || actual.id === 'pct'))
@@ -250,7 +252,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
                   {med ? <Carta mini p={x.r} nota={med[x.r.id]} skin={x.r.carta || cartaElegida(x.r.id)} ancho={i === 0 ? 66 : 54} /> : <Avatar p={x.r} size={i === 0 ? 60 : 48} />}
                 </div>
                 <div className="podio-n">{x.r.apodo || x.r.nombre}</div>
-                <div className="podio-v">{x.v}<span> {uni(actual.unidad, x.v)}</span></div>
+                <div className="podio-v">{valorTxt(x.v)}<span> {uni(actual.unidad, x.v)}</span></div>
                 <div className="podio-base">{puestos[i]}</div>
               </div>
             )
@@ -269,7 +271,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
             <div className="mut">{x.r.partidos} PJ · {x.r.victorias}V {x.r.empates}E {x.r.derrotas}D</div>
           </span>
           <span className="rank-val">
-            {x.v}
+            {valorTxt(x.v)}
             <span className="mut"> {uni(actual.unidad, x.v)}</span>
           </span>
         </div>

@@ -27,7 +27,8 @@ export function horario(p: any, largo = false): string {
     ? { weekday: 'long', day: 'numeric', month: 'long' }
     : { weekday: 'short', day: 'numeric', month: 'short' })
   const h = (x: Date) => x.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })
-  return `${dia} · ${h(d)}${p.fecha_fin ? '–' + h(new Date(p.fecha_fin)) : ''}`
+  // el carácter invisible \u2060 evita que "21:00–22:00" se parta en dos líneas
+  return `${dia} · ${h(d)}${p.fecha_fin ? '\u2060–\u2060' + h(new Date(p.fecha_fin)) : ''}`
 }
 
 // Lista de convocados: los primeros en decir "Voy" juegan (hasta llenar las plazas);
@@ -71,3 +72,7 @@ export const hace = (iso: string) => {
   if (m < 1440) return `hace ${Math.floor(m / 60)} h`
   return `hace ${Math.floor(m / 1440)} d`
 }
+
+// Números como se escriben aquí: 1.000 (con punto también en los de cuatro cifras) y 0,78
+export const miles = (n: number) => (n as any).toLocaleString('es-ES', { useGrouping: 'always' }) as string
+export const decimales = (n: number, d = 2) => n.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d })

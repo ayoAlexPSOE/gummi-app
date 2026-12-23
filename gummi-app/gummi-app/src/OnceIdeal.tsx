@@ -11,7 +11,7 @@ const ataque = (r: any) =>
   (({ delantero: 3, banda: 2.5, medio: 2, defensa: 0, portero: 0 } as any)[r.posicion] || 0) +
   (r.posicion ? 0 : 1) + Number(r.nota) / 10
 
-export default function OnceIdeal({ perfiles, onFicha }: { perfiles: any[]; onFicha: (id: string) => void }) {
+export default function OnceIdeal({ perfiles, onFicha }: { perfiles: any[]; onFicha?: (id: string) => void }) {
   const [partidos, setPartidos] = useState<any[] | null>(null)
   const [idx, setIdx] = useState(0)
   const [filas, setFilas] = useState<any[] | null>(null)
@@ -57,7 +57,7 @@ export default function OnceIdeal({ perfiles, onFicha }: { perfiles: any[]; onFi
   const Ficha = ({ r }: { r: any }) => {
     const p = perfiles.find((x) => x.id === r.jugador_id)
     return (
-      <div className="jug-once" onClick={() => onFicha(r.jugador_id)}>
+      <div className="jug-once" style={onFicha ? undefined : { cursor: 'default' }} onClick={() => onFicha?.(r.jugador_id)}>
         <div className="foto">
           {r.es_mvp && <span className="corona">👑</span>}
           <Avatar p={p} size={42} />

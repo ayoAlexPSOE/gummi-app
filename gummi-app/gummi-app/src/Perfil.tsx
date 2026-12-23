@@ -17,6 +17,7 @@ import { useAtras, vibra } from './movil'
 import { POSICIONES, nombrePos } from './equipos'
 import { TarjetaAvisos } from './push'
 import { FIRMA } from './version'
+import { decimales } from './util'
 
 const POS = POSICIONES
 const PIERNAS: [string, string][] = [['derecha', 'Derecha'], ['izquierda', 'Izquierda'], ['ambas', 'Ambas']]
@@ -194,7 +195,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNove
         <div className="perfil-info">
           {yo.dorsal != null && <div className="dorsal" title="Dorsal"><small>DORSAL</small>{yo.dorsal}</div>}
           <div>Socio desde {new Date(yo.created_at).toLocaleDateString('es-ES', { month: 'short', year: 'numeric' })}</div>
-          {stats && stats.partidos > 0 && <div>⚽ {(stats.goles / stats.partidos).toFixed(2)} goles/partido</div>}
+          {stats && stats.partidos > 0 && <div>⚽ {decimales(stats.goles / stats.partidos)} goles/partido</div>}
           {stats && stats.partidos > 0 && <div>🏆 {Math.round((100 * stats.victorias) / stats.partidos)}% victorias</div>}
           {yo.pierna && <div>🦶 Pierna {yo.pierna}</div>}
           {logros.length > 0 && <div>🏅 {logros.length} {logros.length === 1 ? 'logro' : 'logros'}</div>}
