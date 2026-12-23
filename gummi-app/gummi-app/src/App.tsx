@@ -7,6 +7,9 @@ import Jugadores from './Jugadores'
 import Partidos, { olvidarPartido } from './Partidos'
 import Votar from './Votar'
 import Apuestas from './Apuestas'
+import Tienda from './Tienda'
+import PruebaEfectos from './PruebaEfectos'
+import Gummis from './Gummis'
 import Ranking from './Ranking'
 import Avisos from './Avisos'
 import Inicio from './Inicio'
@@ -104,6 +107,11 @@ export default function App() {
     // se espera a que quede guardada antes de recargar, para que se vea ya puesta
     if (equipar) { await elegirCarta(yo.id, id); setVuelta((v) => v + 1) }
   }
+
+  // Tus Gummis: se ven siempre arriba, y se ponen al día al cambiar de pantalla o al ganar o gastar
+  const [saldo, setSaldo] = useState<number | null>(null)
+  const cargarSaldo = () => { supabase.rpc('mi_saldo').then((r) => { if (!r.error && r.data != null) setSaldo(r.data as number) }) }
+  useEffect(() => { if (yo?.id) cargarSaldo(); else setSaldo(null) }, [yo?.id, tab, vuelta])
 
   const refrescar = () => { invalidar(); setVuelta((v) => v + 1) }
   const setVistaJugador = (v: boolean) => {
@@ -279,6 +287,7 @@ export default function App() {
       {BETA && <div className="beta-banda">🧪 {ENTORNO} · versión de pruebas</div>}
       <header>
         <b className="brand" onClick={() => irTab('inicio')}><img className="brand-logo" src={logoCab} alt="Gummi" /></b>
+        <Gummis saldo={saldo} onTienda={() => irTab('tienda')} />
         <span className="quien clic" onClick={() => irTab('perfil')}>
           <b>{yo?.apodo || yo?.nombre}{yo?.rol === 'admin' ? ' · admin' : ''}</b>
           <Avatar p={yo} size={32} />
@@ -305,14 +314,15 @@ export default function App() {
           : tab === 'admin' && yo.rol === 'admin' ? <Admin yo={yo} onBack={() => irTab('perfil')} onPartido={(id) => irA('partido', id)} onTab={irTab} />
           : tab === 'avisos' ? <Avisos onIr={irA} onCambio={contarAvisos} />
           : tab === 'votar' ? <Votar yo={yo} />
-          : tab === 'apuestas' ? <Apuestas yo={yo} inicial={vistaApuestas} />
+          : tab === 'apuestas' ? <Apuestas yo={yo} saldo={saldo} onSaldo={cargarSaldo} inicial={vistaApuestas} />
+          : tab === 'tienda' ? <div className="page apuestas"><Tienda yo={yo} saldo={saldo} onSaldo={(n) => n != null ? setSaldo(n) : cargarSaldo()} />{yo.rol === 'admin' && <PruebaEfectos yo={yo} />}</div>
           : tab === 'ranking' ? <><PenaSwitch tab={tab} irTab={irTab} /><Ranking key={vistaRanking} yo={yo} vistaInicial={vistaRanking} /></>
           : <><PenaSwitch tab={tab} irTab={irTab} /><Jugadores yo={yo} /></>}
       </main>
       <Dialogos />
       <nav>
         <img className="nav-logo solo-pc" src={logo} alt="Gummi" onClick={() => irTab('inicio')} />
-        {([['inicio', '🏠', 'Inicio'], ['partidos', '⚽', 'Partidos'], ['ranking', '🏆', 'Peña'], ['apuestas', '🎲', 'Apuestas']] as const).map(([id, ic, tx]) => {
+        {([['inicio', '🏠', 'Inicio'], ['partidos', '⚽', 'Partidos'], ['ranking', '🏆', 'Peña'], ['apuestas', '🎮', 'Juegos'], ['tienda', '🛒', 'Tienda']] as const).map(([id, ic, tx]) => {
           // "Peña" junta la clasificación y la plantilla; vuelve a la última que viste
           const on = tab === id || (id === 'ranking' && tab === 'jugadores')
           return (

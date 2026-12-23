@@ -1,6 +1,7 @@
-// Apuestas con monedas de la app (nada de dinero real).
-// Peña: apuestas a los partidos con equipos hechos, con cuotas automáticas (script 35).
-// Liga: quiniela de 1ª División (llegará más adelante).
+// Juegos con Gummis, las monedas de la app (nada de dinero real).
+// Apostar: a los partidos de la peña con equipos hechos, con cuotas automáticas (script 35).
+// Quiniela: 1ª, 2ª y el Granada (QuinielaLiga). Leyenda: el futbolista del día.
+// El saldo lo lleva App (se ve siempre arriba).
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { supabase } from './supabase'
@@ -11,11 +12,6 @@ import { aviso } from './dialogos'
 import Avatar from './Avatar'
 import QuinielaLiga from './QuinielaLiga'
 import Leyenda from './Leyenda'
-import Tienda from './Tienda'
-import Carta from './Carta'
-import { pedirInclinacion } from './EfectosExtra'
-import EfectoCarta, { EFECTOS, COLORES_AURA, VARIANTES_FUEGO, type Efecto, type VarianteFuego } from './EfectoCarta'
-import { medias } from './datos'
 
 type Cuota = { mercado: string; opcion: string; etiqueta: string | null; cuota: number }
 type Sel = Cuota & { partido: number; texto: string }
@@ -24,9 +20,8 @@ const num = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2,
 const monedas = (n: number) => n.toLocaleString('es-ES')
 const MERCADO: Record<string, string> = { ganador: 'Quién gana', mas: 'Goles', menos: 'Goles', marca: 'Marca', mvp: 'MVP' }
 
-export default function Apuestas({ yo, inicial = 'pena' }: { yo: any; inicial?: 'pena' | 'liga' }) {
-  const [vista, setVista] = useState<'pena' | 'liga' | 'leyenda' | 'tienda'>(inicial)
-  const [saldo, setSaldo] = useState<number | null>(null)
+export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo: any; saldo: number | null; onSaldo: () => void; inicial?: 'pena' | 'liga' }) {
+  const [vista, setVista] = useState<'pena' | 'liga' | 'leyenda'>(inicial)
   const [partidos, setPartidos] = useState<any[]>([])
   const [cuotas, setCuotas] = useState<Record<number, Cuota[]>>({})
   const [part, setPart] = useState<any[]>([])
@@ -38,24 +33,16 @@ export default function Apuestas({ yo, inicial = 'pena' }: { yo: any; inicial?: 
   const [enviando, setEnviando] = useState(false)
   const [abiertos, setAbiertos] = useState<Record<string, boolean>>({})
   const [falta, setFalta] = useState(false) // el script 35 aún no está
-  // zona de prueba de efectos de carta (solo admin)
-  const [efecto, setEfecto] = useState<Efecto | null>('fuego')
-  const [colorAura, setColorAura] = useState(COLORES_AURA[0])
-  const [varFuego, setVarFuego] = useState<VarianteFuego>('llamaradas')
-  const [verPlantilla, setVerPlantilla] = useState(false)
-  const [miMedia, setMiMedia] = useState<number | null>(null)
-  useEffect(() => { medias().then((m: any) => setMiMedia((m?.data || m || {})[yo.id] ?? null)).catch(() => {}) }, [yo.id])
 
   const cargar = async () => {
-    const s = await supabase.rpc('mi_saldo')
-    if (s.error) { setFalta(true); return }
-    setSaldo(s.data as number)
+    onSaldo()
     const [pr, per, ma, rk] = await Promise.all([
       supabase.from('partidos').select('*').eq('estado', 'equipos').gt('fecha', new Date().toISOString()).order('fecha'),
       perfilesActivos(),
       supabase.rpc('mis_apuestas'),
       supabase.rpc('ranking_monedas'),
     ])
+    if (pr.error || rk.error) { setFalta(true); return }
     const ps = pr.data || []
     setPartidos(ps)
     setPerfiles(new Map((per.data || []).map((p: any) => [p.id, p])))
@@ -106,62 +93,19 @@ export default function Apuestas({ yo, inicial = 'pena' }: { yo: any; inicial?: 
   }
 
   if (falta) return (
-    <div className="page"><h2>Apuestas</h2><div className="card mut">No se ha podido cargar. Cierra la app y vuelve a abrirla; si sigue igual, díselo al admin.</div></div>
+    <div className="page"><h2>Juegos</h2><div className="card mut">No se ha podido cargar. Cierra la app y vuelve a abrirla; si sigue igual, díselo al admin.</div></div>
   )
 
   return (
     <div className="page apuestas">
-      <div className="card ap-saldo">
-        <div>
-          <div className="mut">Tus Gummis</div>
-          <b>🪙 {saldo == null ? '…' : monedas(saldo)}</b>
-        </div>
-        <div className="mut ap-saldo-nota">Jugar +150 · Ganar +50 · Gol +20 · Asistencia +10 · Once ideal +50 · MVP +250</div>
-      </div>
-
       <div className="ap-seg">
-        <button className={'sec' + (vista === 'pena' ? ' on2' : '')} onClick={() => setVista('pena')}>⚽ Peña</button>
-        <button className={'sec' + (vista === 'liga' ? ' on2' : '')} onClick={() => setVista('liga')}>🏟️ Liga</button>
+        <button className={'sec' + (vista === 'pena' ? ' on2' : '')} onClick={() => setVista('pena')}>🎲 Apostar</button>
+        <button className={'sec' + (vista === 'liga' ? ' on2' : '')} onClick={() => setVista('liga')}>📝 Quiniela</button>
         <button className={'sec' + (vista === 'leyenda' ? ' on2' : '')} onClick={() => setVista('leyenda')}>🧩 Leyenda</button>
-        <button className={'sec' + (vista === 'tienda' ? ' on2' : '')} onClick={() => setVista('tienda')}>🛒 Tienda</button>
       </div>
 
-      {vista === 'tienda' && <Tienda yo={yo} saldo={saldo} onSaldo={(n) => n != null ? setSaldo(n) : supabase.rpc('mi_saldo').then((r) => r.data != null && setSaldo(r.data as number))} />}
-
-      {yo.rol === 'admin' && vista !== 'tienda' && (
-        <>
-          <h2>🧪 Efectos de carta (prueba)</h2>
-          <div className="card efc-prueba">
-            <div className="efc-prueba-carta">
-              <EfectoCarta efecto={efecto} color={colorAura} fuego={varFuego}><Carta p={yo} nota={miMedia} skin={yo.carta} /></EfectoCarta>
-            </div>
-            <button className="sec mini" onClick={() => setVerPlantilla(!verPlantilla)}>{verPlantilla ? 'Ocultar plantilla' : '👀 Ver cómo queda en la plantilla'}</button>
-            {verPlantilla && (
-              <div className="efc-mini-grid">
-                {['trofeo', 'oro', 'rayo', 'mvp', 'cristal', 'bronce'].map((sk, i) => (
-                  <EfectoCarta key={sk} efecto={i % 2 === 0 ? efecto : null} color={colorAura} fuego={varFuego}><Carta p={yo} nota={miMedia} skin={sk} /></EfectoCarta>
-                ))}
-              </div>
-            )}
-            <div className="efc-prueba-botones">
-              <button className={'sec' + (!efecto ? ' on2' : '')} onClick={() => setEfecto(null)}>Sin</button>
-              {EFECTOS.map((e) => <button key={e.id} className={'sec' + (efecto === e.id ? ' on2' : '')} onClick={() => setEfecto(e.id)}>{e.nombre}</button>)}
-            </div>
-            {efecto === 'holo' && (
-              <button className="sec mini" onClick={() => pedirInclinacion()}>📱 Que se mueva al inclinar el móvil</button>
-            )}
-            {efecto === 'aura' && (
-              <div className="efc-prueba-colores">
-                {COLORES_AURA.map((c) => <button key={c} aria-label={'Color ' + c} className={c === colorAura ? 'on' : ''} style={{ background: c }} onClick={() => setColorAura(c)} />)}
-              </div>
-            )}
-            <div className="mut" style={{ fontSize: 12, textAlign: 'center' }}>Solo lo ves tú. Así se vería tu carta con cada efecto.</div>
-          </div>
-        </>
-      )}
-
-      {vista === 'leyenda' && <Leyenda onMonedas={() => supabase.rpc('mi_saldo').then((r) => r.data != null && setSaldo(r.data as number))} />}
-      {vista === 'liga' && <QuinielaLiga yo={yo.id} onMonedas={() => supabase.rpc('mi_saldo').then((r) => r.data != null && setSaldo(r.data as number))} />}
+      {vista === 'leyenda' && <Leyenda onMonedas={onSaldo} />}
+      {vista === 'liga' && <QuinielaLiga yo={yo.id} onMonedas={onSaldo} />}
 
       {vista === 'pena' && (
         <>
@@ -259,7 +203,7 @@ export default function Apuestas({ yo, inicial = 'pena' }: { yo: any; inicial?: 
                 <span className="ap-jug-n">{nombre(r.jugador_id)}</span><b>🪙 {monedas(r.saldo)}</b>
               </div>
             ))}
-            {!ranking.length && <div className="mut">Aún nadie tiene Gummis: se reparten al entrar aquí por primera vez.</div>}
+            {!ranking.length && <div className="mut">Aún nadie tiene Gummis: se reparten al entrar en la app.</div>}
           </div>
         </>
       )}
