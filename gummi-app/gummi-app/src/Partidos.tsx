@@ -13,7 +13,7 @@ const OPCIONES: [string, string, string][] = [['voy', 'Voy', '✅'], ['duda', 'D
 let recordado: number | null = null
 export const olvidarPartido = () => { recordado = null }
 
-export default function Partidos({ yo, abrirInicial, onUsado }: { yo: any; abrirInicial?: number | null; onUsado?: () => void }) {
+export default function Partidos({ yo, abrirInicial, onUsado, onVotar }: { yo: any; abrirInicial?: number | null; onUsado?: () => void; onVotar?: () => void }) {
   const [partidos, setPartidos] = useState<any[] | null>(null)
   const [conv, setConv] = useState<any[]>([])
   const [part, setPart] = useState<any[]>([])
@@ -58,7 +58,7 @@ export default function Partidos({ yo, abrirInicial, onUsado }: { yo: any; abrir
   }
 
   if (abierto !== null) {
-    return <PartidoDetalle id={abierto} yo={yo} onBack={() => setAbierto(null)} />
+    return <PartidoDetalle id={abierto} yo={yo} onBack={() => setAbierto(null)} onVotar={onVotar} />
   }
   if (!partidos) return <Cargando />
 

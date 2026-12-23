@@ -1,6 +1,8 @@
 // Tu saldo de Gummis en la cabecera. Al tocarlo se explica cómo se gana cada cosa.
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useAtras } from './movil'
+import { miles } from './util'
 
 const GANAR: [string, [string, string][]][] = [
   ['⚽ En los partidos', [['Jugar', '+150'], ['Ganar', '+50'], ['Cada gol', '+20'], ['Cada asistencia', '+10'], ['Salir en el once ideal', '+50'], ['Ser MVP', '+250']]],
@@ -9,6 +11,7 @@ const GANAR: [string, [string, string][]][] = [
 
 export default function Gummis({ saldo, onTienda }: { saldo: number | null; onTienda: () => void }) {
   const [abierto, setAbierto] = useState(false)
+  useAtras(abierto, () => setAbierto(false))
   useEffect(() => {
     if (!abierto) return
     const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') setAbierto(false) }
@@ -16,7 +19,7 @@ export default function Gummis({ saldo, onTienda }: { saldo: number | null; onTi
     return () => window.removeEventListener('keydown', tecla)
   }, [abierto])
   if (saldo == null) return null
-  const n = (saldo as any).toLocaleString('es-ES', { useGrouping: 'always' })
+  const n = miles(saldo)
   return (
     <>
       <button className="gm-saldo" onClick={() => setAbierto(true)} aria-label={`Tienes ${n} Gummis. Ver cómo se ganan`}>🪙 {n}</button>

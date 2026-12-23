@@ -52,6 +52,20 @@ export function useAtras(activo: boolean, cerrar: () => void) {
   }, [activo])
 }
 
+// ---------- Cambios a medias ----------
+// Las pantallas con algo sin guardar (goles, votos, equipos, un boleto…) lo dicen aquí,
+// para que la app no se recargue sola al volver de otra y se pierda.
+const aMedias = new Set<object>()
+export const hayAMedias = () => aMedias.size > 0
+export function useAMedias(si: boolean) {
+  useEffect(() => {
+    if (!si) return
+    const k = {}
+    aMedias.add(k)
+    return () => { aMedias.delete(k) }
+  }, [si])
+}
+
 // ---------- Vibración corta al confirmar algo (solo Android; en iPhone no hace nada) ----------
 export const vibra = (ms = 12) => {
   try { navigator.vibrate?.(ms) } catch { /* sin soporte */ }

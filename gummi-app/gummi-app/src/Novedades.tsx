@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import Carta from './Carta'
 import EfectoCarta from './EfectoCarta'
 import { Pack } from './Tienda'
+import { useAtras } from './movil'
 import SelectorEstilo from './SelectorEstilo'
 
 const CLAVE = 'gummi-novedades-'
@@ -18,6 +19,7 @@ export default function Novedades({ yo, nota, onCerrar }: { yo: any; nota: numbe
   const [i, setI] = useState(0)
   const pista = useRef<HTMLDivElement>(null)
   const cerrar = () => { marcarVistas(yo.id); onCerrar() }
+  useAtras(true, cerrar)
   useEffect(() => {
     const antes = document.body.style.overflow
     document.body.style.overflow = 'hidden'

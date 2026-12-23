@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { invalidar } from './datos'
-import { Dialogos } from './dialogos'
+import { Dialogos, confirmar } from './dialogos'
 import Bienvenida from './Bienvenida'
 import Jugadores from './Jugadores'
 import Partidos, { olvidarPartido } from './Partidos'
@@ -17,7 +17,7 @@ import Inicio from './Inicio'
 import Perfil from './Perfil'
 import Admin from './Admin'
 import Avatar from './Avatar'
-import { Cargando, useAtras } from './movil'
+import { Cargando, hayAMedias, useAtras } from './movil'
 import { GuiaInstalar, refrescarSuscripcion } from './push'
 import { BETA, ENTORNO } from './version'
 import { sobresPendientes, marcarAbierto } from './sobres'
@@ -157,10 +157,19 @@ export default function App() {
     return () => window.removeEventListener('gummi-carta', cambio)
   }, [])
 
+  const [sinPerfil, setSinPerfil] = useState<null | 'red' | 'cuenta'>(null)
+  // Sin conexión al abrir: se reintenta solo en cuanto vuelve
+  useEffect(() => {
+    if (yoReal || sinPerfil !== 'red') return
+    const otra = () => cargarYo()
+    window.addEventListener('online', otra)
+    return () => window.removeEventListener('online', otra)
+  }, [yoReal, sinPerfil])
   const cargarYo = async () => {
     if (!session) return
-    const { data } = await supabase.from('perfiles').select('*').eq('user_id', session.user.id).single()
-    setYo(data)
+    const { data, error } = await supabase.from('perfiles').select('*').eq('user_id', session.user.id).single()
+    if (data) { setYo(data); setSinPerfil(null) }
+    else setSinPerfil(error?.code === 'PGRST116' ? 'cuenta' : 'red') // un fallo de red no borra lo que ya había
   }
   useEffect(() => {
     if (!session) { setYo(null); return }
@@ -217,7 +226,7 @@ export default function App() {
     // Al volver a la app tras un rato fuera, se ponen los datos al día.
     const cambio = () => {
       if (document.hidden) { oculto.current = Date.now(); return }
-      if (oculto.current && Date.now() - oculto.current > 60000) { refrescar(); ciclo() }
+      if (oculto.current && Date.now() - oculto.current > 60000) { if (!hayAMedias()) refrescar(); ciclo() }
       oculto.current = 0
     }
     document.addEventListener('visibilitychange', cambio)
@@ -238,7 +247,12 @@ export default function App() {
       if (Math.abs(nk - k) > 0.04 || nk === 1) { k = nk; setTirando(nk) }
     }
     const fin = () => {
-      if (y0 >= 0 && k >= 1) { refrescar(); contarAvisos(); try { navigator.vibrate?.(10) } catch { /* */ } }
+      if (y0 >= 0 && k >= 1) {
+        try { navigator.vibrate?.(10) } catch { /* */ }
+        contarAvisos()
+        if (!hayAMedias()) refrescar()
+        else confirmar('Tienes cambios sin guardar. ¿Recargar y perderlos?', { si: 'Recargar', peligro: true }).then((si) => { if (si) refrescar() })
+      }
       y0 = -1; k = 0; setTirando(0)
     }
     window.addEventListener('touchstart', ini, { passive: true })
@@ -313,9 +327,16 @@ export default function App() {
         <div className={'tirar' + (tirando >= 1 ? ' listo' : '')} style={{ transform: `translate(-50%, ${Math.round(tirando * 56)}px) rotate(${Math.round(tirando * 300)}deg)`, opacity: tirando }}>⚽</div>
       )}
       <main key={tab + ':' + vuelta} className="vista">
-        {!yo ? <Cargando texto="Cargando perfil…" />
+        {!yo ? (sinPerfil ? (
+            <div className="vacio" style={{ marginTop: '18vh' }}>
+              <span>{sinPerfil === 'red' ? '📡' : '🤔'}</span>
+              <b>{sinPerfil === 'red' ? 'No hay conexión' : 'Tu cuenta no tiene jugador'}</b>
+              <div className="mut">{sinPerfil === 'red' ? 'Comprueba el wifi o los datos y vuelve a intentarlo.' : 'Díselo al admin de la peña para que lo arregle.'}</div>
+              <button className="mt14" onClick={() => (sinPerfil === 'red' ? cargarYo() : supabase.auth.signOut())}>{sinPerfil === 'red' ? 'Reintentar' : 'Cerrar sesión'}</button>
+            </div>
+          ) : <Cargando texto="Cargando perfil…" />)
           : tab === 'inicio' ? <Inicio yo={yo} onPartido={(id) => irA('partido', id)} onVotar={() => irTab('votar')} sobres={sobres.length} onAbrirSobre={() => setAbriendo(sobres[0])} />
-          : tab === 'partidos' ? <Partidos yo={yo} abrirInicial={irPartido} onUsado={() => setIrPartido(null)} />
+          : tab === 'partidos' ? <Partidos yo={yo} abrirInicial={irPartido} onUsado={() => setIrPartido(null)} onVotar={() => irTab('votar')} />
           : tab === 'perfil' ? <Perfil yo={yo} onGuardado={cargarYo} onNovedades={() => setNovedades(true)} onAdmin={() => irTab('admin')} onVistaJugador={esAdminReal && !vistaJugador ? () => setVistaJugador(true) : undefined} />
           : tab === 'admin' && yo.rol === 'admin' ? <Admin yo={yo} onBack={() => irTab('perfil')} onPartido={(id) => irA('partido', id)} onTab={irTab} />
           : tab === 'avisos' ? <Avisos onIr={irA} onCambio={contarAvisos} />
