@@ -1723,3 +1723,7 @@ header .gm-saldo::before { content:''; position:absolute; inset:5px 0; z-index:-
 .nv-puntos i { width:7px; height:7px; border-radius:99px; background:#ffffff38; transition:width .25s, background .25s; }
 .nv-puntos i.on { width:22px; background:#fff; }
 @media (max-height:640px) { .nv-filas { gap:12px; } .nv section h2 { font-size:25px; } .nv section p { font-size:15px; } }
+.nv-efectos { display:grid; grid-template-columns:1fr 1fr; gap:6px 14px; width:min(100%, 40vh); }
+.nv-efectos > div { min-width:0; text-align:center; }
+.nv-efectos b { display:block; font-size:14px; margin-top:-2px; }
+@media (max-height:640px) { .nv-efectos { width:29vh; gap:0 12px; } .nv-visual:has(.nv-efectos) { padding-bottom:10px; } }

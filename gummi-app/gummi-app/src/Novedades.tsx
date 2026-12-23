@@ -33,7 +33,11 @@ export default function Novedades({ yo, nota, onCerrar }: { yo: any; nota: numbe
       v: <><div className="nv-saldo">🪙 2.000</div>{filas([['⚽', 'Jugar', '+150, y +50 si ganas'], ['🥅', 'Goles y asistencias', '+20 y +10 cada uno'], ['⭐', 'Ser MVP', '+250']])}</> },
     { t: 'Tres juegos', d: 'Están todos en Juegos, en el menú de abajo.',
       v: filas([['🎲', 'Apostar', 'A los partidos de la peña: quién gana, quién marca, quién es MVP'], ['📝', 'Quiniela', '14 partidos y el Granada de pleno al 15. Si la clavas, 25.000'], ['🧩', 'Leyenda', 'Un futbolista por adivinar cada día']]) },
-    { t: 'La tienda', d: 'Efectos y cartas que verá toda la peña. Cada día hay tres efectos distintos, y el resto sale en sobres.',
+    { t: 'Efectos para tu carta', d: 'Se mueven alrededor de tu carta y los ve toda la peña. Los hay desde comunes hasta Gummi, los más difíciles.',
+      v: <div className="nv-efectos">{([['arcoiris', 'Arcoíris'], ['rey', 'Rey'], ['galaxia', 'Galaxia'], ['hielo', 'Hielo']] as const).map(([e, n]) => (
+        <div key={e}><EfectoCarta efecto={e}><Carta p={yo} nota={nota} skin={yo.carta} /></EfectoCarta><b>{n}</b></div>
+      ))}</div> },
+    { t: 'La tienda', d: 'Cada día hay tres efectos a la venta, que cambian a medianoche. Los demás, y las cartas exclusivas, salen en sobres.',
       v: <div className="nv-sobres"><div><Pack /></div><div><Pack cartas /></div></div> },
     { t: 'Y en los partidos', d: 'Más formas de hacer los equipos y más premios por jugar.',
       v: filas([['🧢', 'Capitanes', 'Dos capitanes eligen por turnos, cada uno en su móvil'], ['👕', 'Equipos en Inicio', 'En cuanto se hacen, los ves nada más entrar'], ['🃏', 'Cartas nuevas', 'Por jugar mucho y por salir en el once ideal'], ['🔔', 'Avisos', 'Te enteras cuando ganas Gummis']]) },
