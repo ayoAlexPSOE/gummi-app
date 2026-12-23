@@ -14,7 +14,8 @@ html[data-tema=calle] {
 }
 /* fondo: el mismo de la app (balones de estrellas), algo más apagado para que mande el contenido */
 html[data-tema=calle] body::after { background:linear-gradient(180deg,#050a2659,#050a26a6); }
-html[data-tema=calle] *, html[data-tema=calle] *::before, html[data-tema=calle] *::after { animation:none !important; }
+/* sin animaciones de adorno; los efectos de carta, los sobres y la moneda sí se mueven */
+html[data-tema=calle] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco), html[data-tema=calle] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco)::before, html[data-tema=calle] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco)::after { animation:none !important; }
 html[data-tema=calle] .card, html[data-tema=calle] .tile, html[data-tema=calle] .jug, html[data-tema=calle] .once, html[data-tema=calle] .perfil-cab {
   background:var(--card); border:1px solid var(--line); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 
@@ -214,7 +215,8 @@ html[data-tema=estadio] {
 }
 /* fondo: el mismo de la app (balones de estrellas), algo más apagado para que mande el contenido */
 html[data-tema=estadio] body::after { background:linear-gradient(180deg,#050a2659,#050a26a6); }
-html[data-tema=estadio] *, html[data-tema=estadio] *::before, html[data-tema=estadio] *::after { animation:none !important; }
+/* sin animaciones de adorno; los efectos de carta, los sobres y la moneda sí se mueven */
+html[data-tema=estadio] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco), html[data-tema=estadio] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco)::before, html[data-tema=estadio] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco)::after { animation:none !important; }
 html[data-tema=estadio] .card, html[data-tema=estadio] .tile, html[data-tema=estadio] .jug, html[data-tema=estadio] .once, html[data-tema=estadio] .perfil-cab {
   background:var(--card); border:1px solid var(--line); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 
@@ -429,3 +431,22 @@ html[data-tema=calle] .estilos button.sec { border-radius:16px; }
   html[data-tema] nav button.on::before { display:none; }
   html[data-tema] nav button .ic { flex:none; }
 }
+
+/* ---- repaso general: lo que aún salía con el azul del estilo de siempre ---- */
+html[data-tema] .ap-boleto { background:var(--card2); border-color:var(--line); }
+html[data-tema] .comentario-nuevo textarea { background:var(--card2); border-color:var(--line); }
+html[data-tema=estadio] .badge { background:#d94a4a; }
+html[data-tema] { --anillo:var(--card2); }
+html[data-tema] .marcador:not(.sin-caja) { background:var(--card2); }
+html[data-tema] :is(.conv-jug.yo, .comentario.yo .comentario-cuerpo) { background:color-mix(in srgb, var(--acc) 13%, transparent); border-color:color-mix(in srgb, var(--acc) 45%, transparent); }
+html[data-tema] :is(.card.rank-fila.yo, .jug.yo, .card.premio.yo, .logro.mio, .va-fila.open) { border-color:color-mix(in srgb, var(--acc) 50%, transparent); box-shadow:none; }
+html[data-tema] .mc-puesta { background:var(--acc); color:var(--acc-t); }
+html[data-tema] .mc-item.puesta .carta { filter:drop-shadow(0 0 10px color-mix(in srgb, var(--acc) 70%, transparent)); }
+html[data-tema] button.admin-tag { background:var(--card2); border-color:var(--line); box-shadow:none; }
+html[data-tema] .mvp-barra-fondo span { background:var(--acc); }
+html[data-tema] .tienda-sobre { background:var(--card2); border:1px solid var(--line); }
+html[data-tema] .pos-grid button { letter-spacing:-.2px; font-size:9.8px; font-stretch:normal; }
+@media (max-width:350px) { html[data-tema] .pos-grid button { font-size:11px; } }
+html[data-tema] .guia { background:var(--card); border-color:var(--line); }
+html[data-tema] .guia details { background:var(--card2); border-color:var(--line); }
+@media (max-width:600px) { html[data-tema] :is(.conv-admin, .jug-fila) .tag { padding:2px 6px; font-size:9.5px; letter-spacing:0; } }
