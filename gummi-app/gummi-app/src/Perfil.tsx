@@ -73,7 +73,8 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador }: { yo
   const [stats, setStats] = useState<any>(null)
   useEffect(() => { if (stats && miMedia !== undefined) datosCartas(yo.id, stats, miMedia).then(setDc) }, [stats, miMedia, yo.id])
   // La carta que llevas: la elegida si sigue conseguida; si no, la base que te toca por media
-  const elegidaOk = miCarta && dc && defCarta(miCarta) && conseguida(defCarta(miCarta)!, dc) ? miCarta : null
+  // (mientras se comprueba se enseña la elegida, para que no asome un momento la de media)
+  const elegidaOk = miCarta && defCarta(miCarta) && (!dc || conseguida(defCarta(miCarta)!, dc)) ? miCarta : null
   const cartaPuesta = elegidaOk || (basePorMedia(miMedia) === 'sin' ? null : basePorMedia(miMedia))
   const [logros, setLogros] = useState<any[]>([])
   const [ficha, setFicha] = useState(false)
