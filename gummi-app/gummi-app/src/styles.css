@@ -1806,4 +1806,4 @@ header .gm-saldo::before { content:''; position:absolute; inset:5px 0; z-index:-
 @media (max-height:600px) { .nv-draft, .nv-abanico { display:none; } }
 
 /* que "100%" quepa en las filas de cuatro del perfil */
-@media (max-width:560px) { .grid4 > .tile b { font-size:clamp(19px, 6.4vw, 32px); } }
+@media (max-width:560px) { .grid4 > .tile b { font-size:clamp(16px, 5.8vw, 32px); } }
