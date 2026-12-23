@@ -7,7 +7,7 @@ import Avatar from './Avatar'
 import Carta from './Carta'
 import EfectoCarta, { useEfectosPuestos, type Efecto } from './EfectoCarta'
 import MisCartas from './MisCartas'
-import { TEMAS, ponerTema, temaGuardado, type Tema } from './tema'
+import SelectorEstilo from './SelectorEstilo'
 import EvolucionMedia from './EvolucionMedia'
 import SobreCarta from './SobreCarta'
 import { CARTAS, DatosCartas, datosCartas, cartaElegida, elegirCarta, basePorMedia, carta as defCarta, conseguida } from './cartas'
@@ -73,7 +73,6 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNove
   const [dorsal, setDorsal] = useState(yo.dorsal != null ? String(yo.dorsal) : '')
   const [pierna, setPierna] = useState<string>(yo.pierna || '')
   const [busy, setBusy] = useState(false)
-  const [tema, setTema] = useState<Tema>(temaGuardado)
   const [stats, setStats] = useState<any>(null)
   useEffect(() => { if (stats && miMedia !== undefined) datosCartas(yo.id, stats, miMedia).then(setDc) }, [stats, miMedia, yo.id])
   // La carta que llevas: la elegida si sigue conseguida; si no, la base que te toca por media
@@ -203,14 +202,8 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNove
       </div>
 
       <div className="card estilo-app">
-        <div className="estilo-tit" id="estilo-tit">🎨 Estilo de la app</div>
-        <div className="estilos" role="radiogroup" aria-labelledby="estilo-tit">
-          {TEMAS.map(([id, n]) => (
-            <button type="button" key={id} role="radio" aria-checked={tema === id} className={'sec estilo-' + id + (tema === id ? ' puesto' : '')} onClick={() => { ponerTema(id); setTema(id); vibra(10) }}>
-              <span className="muestra" aria-hidden="true"><i /><i /><i /></span><b>{n}{tema === id ? ' ✓' : ''}</b>
-            </button>
-          ))}
-        </div>
+        <div className="estilo-tit">🎨 Estilo de la app</div>
+        <SelectorEstilo />
       </div>
 
       {extras && (

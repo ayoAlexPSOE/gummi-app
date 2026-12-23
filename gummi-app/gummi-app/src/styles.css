@@ -1821,10 +1821,15 @@ header .gm-saldo::before { content:''; position:absolute; inset:5px 0; z-index:-
 .estilos .muestra i:last-child { height:12px; width:100%; background:linear-gradient(90deg,#3ddcff,#6a5cff); }
 .estilos .estilo-estadio .muestra { background:#141c2a; } .estilos .estilo-estadio .muestra i:last-child { background:#9cc2ff; }
 .estilos .estilo-calle .muestra { background:#050505; } .estilos .estilo-calle .muestra i:last-child { background:#ff4d2e; border-radius:99px; }
-.estilos b { font-size:14px; }
+.estilos b { font-size:14px; white-space:nowrap; }
+@media (max-width:350px) { .estilos b { font-size:12.5px; } }
 .estilos button.sec.puesto { outline:2px solid var(--acc); outline-offset:1px; }
 
 /* Los efectos de las cartas sobresalen: que no ensanchen la página (en el móvil descolocaba la barra de abajo).
    "clip" y no "hidden", para no romper la cabecera fija. */
 #root { overflow-x:clip; }
 @media (max-width:350px) { .tienda-probs { grid-template-columns:1fr; } }
+.nv-estilos { width:100%; }
+.nv-estilos .estilos .muestra { height:min(150px, 20vh); gap:9px; padding:12px; }
+.nv-estilos .estilos .muestra i { height:8px; }
+.nv-estilos .estilos .muestra i:last-child { height:20px; }

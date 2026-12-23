@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import Carta from './Carta'
 import EfectoCarta from './EfectoCarta'
 import { Pack } from './Tienda'
+import SelectorEstilo from './SelectorEstilo'
 
 const CLAVE = 'gummi-novedades-'
 const EDICION = '2.0'
@@ -30,7 +31,7 @@ export default function Novedades({ yo, nota, onCerrar }: { yo: any; nota: numbe
     <div className="nv-filas">{xs.map(([ic, t, d]) => <div key={t}><span>{ic}</span><div><b>{t}</b><small>{d}</small></div></div>)}</div>
   )
   const hojas: { t: string; d: string; v: ReactNode }[] = [
-    { t: 'Llega Gummi 2.0', d: 'Ahora lo que haces en el campo te da Gummis, y con ellos juegas y personalizas tu carta. Y en tu perfil puedes elegir el estilo de la app.',
+    { t: 'Llega Gummi 2.0', d: 'Ahora lo que haces en el campo te da Gummis, y con ellos juegas y personalizas tu carta.',
       v: <div className="nv-carta"><EfectoCarta efecto="holo"><Carta p={yo} nota={nota} skin={yo.carta} /></EfectoCarta></div> },
     { t: 'Empiezas con 2.000 Gummis', d: 'Tu saldo está siempre arriba; tócalo para ver todo lo que suma. Te avisamos cada vez que ganes.',
       v: <><div className="nv-saldo">🪙 2.000</div>{filas([['⚽', 'Jugar', '+150, y +50 si ganas'], ['🥅', 'Goles y asistencias', '+20 y +10 cada uno'], ['⭐', 'Ser MVP', '+250']])}</> },
@@ -63,6 +64,8 @@ export default function Novedades({ yo, nota, onCerrar }: { yo: any; nota: numbe
         <div className="nv-abanico">{['fiel', 'onceideal35', 'uclestrella'].map((c) => <div key={c}><Carta p={yo} nota={nota} skin={c} /></div>)}</div>
         {filas([['🎯', 'Desafíos nuevos', 'Juega 25 partidos, o sal 10, 20 y 35 veces en el once ideal. Al cumplirlos, la carta es tuya'], ['🎁', 'Exclusivas de sobre', 'No hay desafío que valga: solo pueden tocarte en el sobre de cartas'], ['🃏', 'Póntelas cuando quieras', 'Todas están en tu perfil, con lo que te falta para cada una']])}
       </> },
+    { t: 'Elige tu estilo', d: 'Toca uno y verás cómo cambia la app. Solo cambia en tu móvil, y puedes volver a elegir cuando quieras desde tu perfil.',
+      v: <div className="nv-estilos"><SelectorEstilo /></div> },
   ]
   const ultima = i === hojas.length - 1
   return createPortal(
