@@ -32,20 +32,14 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (24 dic 2026, 06:10)
+## ESTADO (24 dic 2026, 16:10)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
-- Producción: **v1.5.21**. Copia del código en la rama `backup/v1.5.21`.
-- **La 2.0.0 está terminada y SIN lanzar**, en la rama `lanzar-2.0` (es `apuestas` más el cambio de versión). Falta que Alex diga «lanza».
-- Alex dice que ya ha ejecutado los scripts 60 (copia de los datos en `copia_v1`), 61, 62 y 63 (sus Gummis a 2.000 y fuera lo que compró probando).
+- Producción: **v2.0.0**, lanzada el 24 de diciembre de 2026 con el sí de Alex.
+- `apuestas` lleva lo mismo que producción. Lo nuevo empieza ahí.
+- Scripts ejecutados por Alex, según él: hasta el 63 incluido.
 
-### Lanzar la 2.0 (solo con su «lanza»)
-1. `git fetch`. Comprueba que `origin/main` está contenido en `origin/lanzar-2.0` y que esta incluye todo `origin/apuestas`.
-2. `git push origin origin/lanzar-2.0:refs/heads/main` (avance normal, sin forzar).
-3. Mira en Actions que «Deploy a GitHub Pages» acaba bien y pídele a Alex que la abra.
-4. Avísale de que ya puede mandar al grupo el mensaje de WhatsApp que tiene guardado.
-
-Volver a la 1: un commit nuevo en `main` con el contenido de `backup/v1.5.21`, sin forzar. Los datos no se tocan: la 1 funciona con la misma base de datos.
+Volver a la 1 si hiciera falta (solo con su sí): un commit nuevo en `main` con el contenido de `backup/v1.5.21`, sin forzar. Los datos no se tocan: la 1 funciona con la misma base de datos.
 
 ### Pendiente
 - `copia.yml` falla cada lunes: la contraseña dentro del secreto `SUPABASE_DB_URL` no es correcta. Lo tiene que cambiar Alex en GitHub.
