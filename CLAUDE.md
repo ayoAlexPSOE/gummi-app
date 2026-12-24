@@ -38,6 +38,7 @@ Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositor
 - Producción: **v2.0.0**, lanzada el 24 de diciembre de 2026 con el sí de Alex.
 - `apuestas` lleva lo mismo que producción. Lo nuevo empieza ahí.
 - Scripts ejecutados por Alex, según él: hasta el 63 incluido.
+- **Falta por ejecutar el 64** (`64_granada_pleno.sql`): en la jornada 18 el pleno salió al azar entre los de Primera antes de que llegaran los de Segunda. Lo cambia por Granada - Almería, mete los 4 de Segunda y evita que se repita.
 
 Volver a la 1 si hiciera falta (solo con su sí): un commit nuevo en `main` con el contenido de `backup/v1.5.21`, sin forzar. Los datos no se tocan: la 1 funciona con la misma base de datos.
 
