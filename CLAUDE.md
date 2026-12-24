@@ -71,6 +71,7 @@ Menú: Inicio, Partidos, Peña (ranking y plantilla), Juegos (apuestas, quiniela
 - La carta `coleccionista` se queda con el nombre y el texto que tiene (se le propuso cambiarlos y dijo que no).
 - Las cartas de la tienda cuentan para la carta de coleccionista (45 cartas).
 - Los textos de Novedades y los premios están como él los pidió.
+- La primera hoja de Novedades es la felicitación de Navidad (`ArbolNavidad.tsx`). Sale sola del 1 de diciembre al 6 de enero.
 
 ## Trampas conocidas
 - **Supabase devuelve 1.000 filas como máximo**, aunque pongas `.limit(5000)`. Usa `traerTodo()` de `util.ts`.
