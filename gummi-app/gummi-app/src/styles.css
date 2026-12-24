@@ -1858,3 +1858,14 @@ header .gm-saldo::before { content:''; position:absolute; inset:5px 0; z-index:-
 .linea + .linea { margin-top:10px; }
 /* etiqueta "externo" más pequeña en las listas estrechas, para que el nombre no se parta en tres líneas */
 @media (max-width:600px) { .conv-admin .tag, .jug-fila .tag { padding:2px 5px; font-size:9.5px; letter-spacing:0; } }
+/* felicitación de Navidad (Novedades) */
+.nv-navidad { position:relative; width:min(100%, 46vh); }
+.nv-navidad svg { display:block; width:100%; height:auto; }
+.nv-navidad > i { position:absolute; top:-6%; border-radius:50%; background:#fff; opacity:0; animation:nvNieve linear infinite; }
+.nv-navidad .luz { animation:nvLuz 2s ease-in-out infinite; }
+.nv-navidad .halo { transform-origin:150px 42px; animation:nvHalo 2.8s ease-in-out infinite; }
+@keyframes nvNieve { 0% { transform:translate(0,0); opacity:0; } 10% { opacity:.9; } 85% { opacity:.8; } 100% { transform:translate(16px, 44vh); opacity:0; } }
+@keyframes nvLuz { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+@keyframes nvHalo { 0%,100% { transform:scale(1); } 50% { transform:scale(1.2); } }
+@media (prefers-reduced-motion:reduce) { .nv-navidad * { animation:none !important; } }
+@media (max-height:640px) { .nv-navidad { width:min(100%, 34vh); } }

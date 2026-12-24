@@ -6,6 +6,7 @@ import EfectoCarta from './EfectoCarta'
 import { Pack } from './Tienda'
 import { useAtras } from './movil'
 import SelectorEstilo from './SelectorEstilo'
+import ArbolNavidad from './ArbolNavidad'
 
 const CLAVE = 'gummi-novedades-'
 const EDICION = '2.0'
@@ -33,6 +34,8 @@ export default function Novedades({ yo, nota, onCerrar }: { yo: any; nota: numbe
     <div className="nv-filas">{xs.map(([ic, t, d]) => <div key={t}><span>{ic}</span><div><b>{t}</b><small>{d}</small></div></div>)}</div>
   )
   const hojas: { t: string; d: string; v: ReactNode }[] = [
+    // la felicitación solo sale en Navidad (hasta Reyes); después las Novedades empiezan en la hoja siguiente
+    ...(esNavidad() ? [{ t: `¡Feliz Navidad, ${yo.apodo || yo.nombre}!`, d: 'Salud, goles y ninguna lesión para toda la peña. Y como regalo, app nueva: desliza y mira lo que trae.', v: <ArbolNavidad /> }] : []),
     { t: 'Llega Gummi 2.0', d: 'Ahora lo que haces en el campo te da Gummis, y con ellos juegas y personalizas tu carta.',
       v: <div className="nv-carta"><EfectoCarta efecto="holo"><Carta p={yo} nota={nota} skin={yo.carta} /></EfectoCarta></div> },
     { t: 'Empiezas con 2.000 Gummis', d: 'Tu saldo está siempre arriba; tócalo para ver todo lo que suma. Te avisamos cada vez que ganes.',

@@ -15,7 +15,7 @@ html[data-tema=calle] {
 /* fondo: el mismo de la app (balones de estrellas), algo más apagado para que mande el contenido */
 html[data-tema=calle] body::after { background:linear-gradient(180deg,#050a2659,#050a26a6); }
 /* sin animaciones de adorno; los efectos de carta, los sobres y la moneda sí se mueven */
-html[data-tema=calle] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco), html[data-tema=calle] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco)::before, html[data-tema=calle] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco)::after { animation:none !important; }
+html[data-tema=calle] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco, .nv-navidad *), html[data-tema=calle] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco, .nv-navidad *)::before, html[data-tema=calle] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco, .nv-navidad *)::after { animation:none !important; }
 html[data-tema=calle] .card, html[data-tema=calle] .tile, html[data-tema=calle] .jug, html[data-tema=calle] .once, html[data-tema=calle] .perfil-cab {
   background:var(--card); border:1px solid var(--line); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 
@@ -216,7 +216,7 @@ html[data-tema=estadio] {
 /* fondo: el mismo de la app (balones de estrellas), algo más apagado para que mande el contenido */
 html[data-tema=estadio] body::after { background:linear-gradient(180deg,#050a2659,#050a26a6); }
 /* sin animaciones de adorno; los efectos de carta, los sobres y la moneda sí se mueven */
-html[data-tema=estadio] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco), html[data-tema=estadio] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco)::before, html[data-tema=estadio] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco)::after { animation:none !important; }
+html[data-tema=estadio] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco, .nv-navidad *), html[data-tema=estadio] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco, .nv-navidad *)::before, html[data-tema=estadio] *:not(.efc, .efc *, .sobre-capa, .sobre-capa *, .tienda-sobre-pack, .tienda-sobre-pack *, .pack *, .em-moneda, .login-cargando, .hueco, .nv-navidad *)::after { animation:none !important; }
 html[data-tema=estadio] .card, html[data-tema=estadio] .tile, html[data-tema=estadio] .jug, html[data-tema=estadio] .once, html[data-tema=estadio] .perfil-cab {
   background:var(--card); border:1px solid var(--line); box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 
