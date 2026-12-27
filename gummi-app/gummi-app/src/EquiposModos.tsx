@@ -143,15 +143,16 @@ export function calcTurno(n: number, a: string[], b: string[], libres: string[],
 
 // Pareja de capitanes al azar entre los que tienen media parecida (diferencia ≤ 3;
 // si no hay ninguna pareja así, entre las más parecidas). No salen porteros si hay otros.
-// Para poder elegir desde su móvil, los capitanes tienen que tener cuenta (no externos).
+// Un externo nunca es capitán: tienen que tener cuenta (PartidoDetalle no deja entrar aquí con menos de 2).
+export const puedeSerCapitan = (j: any) => !!j.user_id && !j.es_externo
 function sortearCapitanes(jugadores: any[], mediaDe: (id: string) => number, evitar?: [string, string]): [string, string] {
-  const conCuenta = jugadores.filter((j) => j.user_id && !j.es_externo)
-  const base = conCuenta.length >= 2 ? conCuenta : jugadores
+  const base = jugadores.filter(puedeSerCapitan)
   const pool = base.filter((j) => !esPortero(j)).length >= 2 ? base.filter((j) => !esPortero(j)) : base
   const parejas: { p: [string, string]; d: number }[] = []
   for (let i = 0; i < pool.length; i++)
     for (let k = i + 1; k < pool.length; k++)
       parejas.push({ p: [pool[i].id, pool[k].id], d: Math.abs(mediaDe(pool[i].id) - mediaDe(pool[k].id)) })
+  if (!parejas.length) return evitar ?? [jugadores[0].id, jugadores[1].id] // no debería pasar: ya se comprueba antes de entrar
   const minD = Math.min(...parejas.map((x) => x.d))
   let buenas = parejas.filter((x) => x.d <= Math.max(3, minD))
   if (evitar && buenas.length > 1) buenas = buenas.filter((x) => !(x.p.includes(evitar[0]) && x.p.includes(evitar[1])))

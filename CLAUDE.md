@@ -36,7 +36,7 @@ La versión sale de `package.json`: arreglo pequeño, sube el último número; a
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
 - Producción: **v2.0.0**, lanzada el 24 de diciembre de 2026 con el sí de Alex.
-- `apuestas` lleva además, sin subir a producción: el texto de ayuda de la leyenda (naranja del club), la carta de los entrenadores en su perfil (bronce, con ENT) y los nombres largos enteros en el perfil.
+- `apuestas` lleva además, sin subir a producción: el texto de ayuda de la leyenda (naranja del club), la carta de los entrenadores en su perfil (bronce, con ENT), los nombres largos enteros en el perfil, los externos sin carta (plantilla y ranking) y que un externo nunca sea capitán.
 - Scripts ejecutados por Alex, según él: hasta el 63 incluido.
 - **Falta por ejecutar el 64** (`64_granada_pleno.sql`): en la jornada 18 el pleno salió al azar entre los de Primera antes de que llegaran los de Segunda. Lo cambia por Granada - Almería, mete los 4 de Segunda y evita que se repita.
 - **Falta por ejecutar el 65** (`65_leyenda_club.sql`): en la leyenda, el club sale en naranja solo si la leyenda jugó en ese club.
@@ -64,6 +64,7 @@ Menú: Inicio, Partidos, Peña (ranking y plantilla), Juegos (apuestas, quiniela
 **Estilos**: Actual, Estadio y Calle (`src/tema.ts`, `src/temas.css`). Cada uno elige el suyo en el perfil y se guarda en su móvil. Por defecto, Actual.
 
 ### Decisiones de Alex que no hay que deshacer
+- Los externos (sin cuenta) no salen como carta ni pueden ser capitanes. Al vincularlos a una cuenta dejan de ser externos y ya cuentan como los demás.
 - La carta `coleccionista` se queda con el nombre y el texto que tiene (se le propuso cambiarlos y dijo que no).
 - Las cartas de la tienda cuentan para la carta de coleccionista (45 cartas).
 - Los textos de Novedades y los premios están como él los pidió.

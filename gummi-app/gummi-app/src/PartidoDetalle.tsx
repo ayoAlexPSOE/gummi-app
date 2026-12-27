@@ -10,7 +10,7 @@ import FotoPartido from './FotoPartido'
 import { Cargando, anadirCalendario, compartir, useAMedias, vibra } from './movil'
 import { COLORES, color, elegirColores, nombreEquipo, seParecen } from './equipos'
 import { compartirImagen } from './imagen'
-import { EquiposAMano, EquiposCapitanes, DraftEnVivo } from './EquiposModos'
+import { puedeSerCapitan, EquiposAMano, EquiposCapitanes, DraftEnVivo } from './EquiposModos'
 
 type Eq = 'A' | 'B'
 
@@ -262,6 +262,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
   const empezarEquipos = (modo: 'auto' | 'mano' | 'capitanes') => {
     if (confirmados.length < 2) return aviso('Hacen falta al menos 2 jugadores con "Voy".')
     if (modo === 'auto') { setModoEq(null); return generar() }
+    if (modo === 'capitanes' && confirmados.filter(puedeSerCapitan).length < 2) return aviso('Para jugar con capitanes hacen falta al menos 2 con cuenta: los externos no pueden ser capitanes.')
     vibra(15)
     if (!colores) setColores(p.color_a && p.color_b ? [p.color_a, p.color_b] : elegirColores())
     setBorrador(null)
