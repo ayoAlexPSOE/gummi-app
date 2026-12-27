@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { aviso, confirmar } from './dialogos'
-import { configuracion, invalidar, perfilesActivos, medias as mediasPublicas } from './datos'
+import { configuracion, guardarCalidad, invalidar, perfilesActivos, medias as mediasPublicas } from './datos'
 import { ESTADOS, decimales, horario, convocados, respuestaLocal, PLAZAS_DEFECTO } from './util'
 import HorarioPicker, { Horario, aTimestamps, desdePartido } from './HorarioPicker'
 import Avatar from './Avatar'
+import Calidad from './Calidad'
 import Comentarios from './Comentarios'
 import FotoPartido from './FotoPartido'
 import { Cargando, anadirCalendario, compartir, useAMedias, vibra } from './movil'
@@ -108,6 +109,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
   const [plazas, setPlazas] = useState(PLAZAS_DEFECTO)
   const [haciendoImg, setHaciendoImg] = useState(false)
   const [nuevoExt, setNuevoExt] = useState('')
+  const [calidadExt, setCalidadExt] = useState('') // calidad 1-10 del externo nuevo
   const [votosP, setVotosP] = useState<{ votos: any[]; mvp: any[]; permitido: boolean } | null>(null) // solo admin
 
   const [tocado, setTocado] = useState(false) // goles o marcador cambiados sin guardar
@@ -531,10 +533,12 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
       { partido_id: id, jugador_id: ins.data.id, respuesta: 'voy', updated_at: new Date().toISOString() },
       { onConflict: 'partido_id,jugador_id' }
     )
+    const fallo = await guardarCalidad(ins.data.id, calidadExt)
     setBusy(false)
-    setNuevoExt('')
+    setNuevoExt(''); setCalidadExt('')
     invalidar('perfiles')
-    aviso(`✅ ${nombreExt} añadido y apuntado`, 'ok')
+    if (fallo) aviso(`${nombreExt} está apuntado, pero no se ha guardado su calidad. Pónsela en Plantilla › Lista › ⋯`, 'error')
+    else aviso(`✅ ${nombreExt} añadido y apuntado`, 'ok')
     cargar()
   }
 
@@ -867,9 +871,10 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
               {/* Invitado sin cuenta: se crea como externo y queda apuntado a este partido */}
               <form className="externo-nuevo" onSubmit={anadirExterno}>
                 <input placeholder="＋ Añadir externo (nombre)" value={nuevoExt} onChange={(e) => setNuevoExt(e.target.value)} aria-label="Nombre del externo" />
+                <Calidad valor={calidadExt} onCambio={setCalidadExt} />
                 <button type="submit" disabled={!nuevoExt.trim() || busy}>Añadir</button>
               </form>
-              <p className="mut fs12 mb0">Un externo no necesita cuenta: se guardan sus partidos y, si un día se la creas, lo vinculas desde Plantilla y conserva todo.</p>
+              <p className="mut fs12 mb0">La calidad (1-10) sirve para igualar los equipos y solo la ves tú; si no la pones, cuenta como un 5. Un externo no necesita cuenta: se guardan sus partidos y, si un día se la creas, lo vinculas desde Plantilla y conserva todo.</p>
             </div>
           )}
         </>

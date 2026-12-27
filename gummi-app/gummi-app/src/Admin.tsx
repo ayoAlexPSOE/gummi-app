@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import { aviso, confirmar, pedirTexto } from './dialogos'
-import { invalidar, perfilesActivos } from './datos'
+import { guardarCalidad, invalidar, perfilesActivos } from './datos'
+import Calidad from './Calidad'
 import { Cargando } from './movil'
 import { POSICIONES } from './equipos'
 import { ESTADOS, horario } from './util'
@@ -23,6 +24,7 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
   const [lugar, setLugar] = useState('')
   const [nombre, setNombre] = useState('')
   const [pos, setPos] = useState('')
+  const [calidad, setCalidad] = useState('') // del externo nuevo, 1-10
   const [busy, setBusy] = useState(false)
   const [push, setPush] = useState<any>(null)
 
@@ -81,12 +83,14 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
     e.preventDefault()
     if (!nombre.trim() || busy) return
     setBusy(true)
-    const { error } = await supabase.from('perfiles').insert({ nombre: nombre.trim(), posicion: pos || null, es_externo: true })
+    const { data, error } = await supabase.from('perfiles').insert({ nombre: nombre.trim(), posicion: pos || null, es_externo: true }).select('id').single()
+    const fallo = error ? null : await guardarCalidad(data.id, calidad)
     setBusy(false)
     if (error) return aviso(error.message, 'error')
-    setNombre(''); setPos('')
+    setNombre(''); setPos(''); setCalidad('')
     invalidar('perfiles')
-    aviso('✅ Externo añadido', 'ok')
+    if (fallo) aviso('Externo añadido, pero no se ha guardado su calidad. Pónsela en Plantilla › Lista › ⋯', 'error')
+    else aviso('✅ Externo añadido', 'ok')
   }
 
   const nuevaTemporada = async () => {
@@ -223,8 +227,10 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
             <option value="">Posición (opcional)</option>
             {POSICIONES.map(([id, t]) => <option key={id} value={id}>{t}</option>)}
           </select>
+          <Calidad valor={calidad} onCambio={setCalidad} />
           <button type="submit" disabled={busy || !nombre.trim()}>Añadir</button>
         </form>
+        <p className="mut fs12 mb0">La calidad (1-10) sirve para igualar los equipos y solo la ves tú. Si no la pones, cuenta como un 5. Se cambia en Plantilla › Lista › ⋯</p>
       </div>
 
       <h2>🏆 Temporada y logros</h2>

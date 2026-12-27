@@ -46,29 +46,30 @@ function Balanza({ a, b, mediaDe, equipos }: { a: string[]; b: string[]; mediaDe
   )
 }
 
-function FilaJugador({ j, mediaDe, children, onClick, extra }: { j: any; mediaDe: (id: string) => number; children?: any; onClick?: () => void; extra?: string }) {
+function FilaJugador({ j, mediaDe, children, onClick, extra, oculta }: { oculta?: boolean; j: any; mediaDe: (id: string) => number; children?: any; onClick?: () => void; extra?: string }) {
   return (
     <div className={'em-fila' + (onClick ? ' toca' : '')} onClick={onClick}>
       <Avatar p={j} size={30} />
       <span className="em-nombre">{esPortero(j) && '🧤 '}{nombreCorto(j)}{extra && <small className="mut"> · {extra}</small>}</span>
-      <b className="em-media">{mediaDe(j.id)}</b>
+      <b className="em-media">{oculta ? '–' : mediaDe(j.id)}</b>
       {children}
     </div>
   )
 }
 
-function ColumnaEquipo({ eq, ids, jug, equipo, mediaDe, onQuitar, capitan, turno }: {
+function ColumnaEquipo({ eq, ids, jug, equipo, mediaDe, onQuitar, capitan, turno, oculta = () => false }: {
+  oculta?: (id: string) => boolean // externos: su media solo la ve el admin
   eq: Eq; ids: string[]; jug: Record<string, any>; equipo: Equipo; mediaDe: (id: string) => number
   onQuitar?: (id: string) => void; capitan?: string; turno?: boolean
 }) {
   return (
     <div className={'card equipo em-col eq-' + eq + (turno ? ' turno' : '')} style={equipo.ui ? { ['--eq' as any]: equipo.ui } : undefined}>
-      <div className="equipo-cab"><b>{equipo.nombre}</b><span className="mut">{ids.length} · {ids.length ? mediaIds(ids, mediaDe) : '–'}</span></div>
+      <div className="equipo-cab"><b>{equipo.nombre}</b><span className="mut">{ids.length} · {mediaIds(ids.filter((i) => !oculta(i)), mediaDe) || '–'}</span></div>
       {ids.map((id) => (
         <div key={id} className={'eq-jug' + (onQuitar ? ' movible' : '')} onClick={onQuitar ? () => onQuitar(id) : undefined}>
           <Avatar p={jug[id]} size={24} />
           <span className="eq-nombre">{id === capitan && '©️ '}{esPortero(jug[id]) && '🧤 '}{nombreCorto(jug[id])}</span>
-          <span className="mut eq-dato">{mediaDe(id)}</span>
+          <span className="mut eq-dato">{oculta(id) ? '–' : mediaDe(id)}</span>
         </div>
       ))}
       {ids.length === 0 && <div className="mut">Nadie aún</div>}
@@ -281,18 +282,21 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe, equipos, on
 }) {
   const [d, setD] = useState<any>(null)
   const [el, setEl] = useState<any[]>([])
+  const [turnoSrv, setTurnoSrv] = useState<Eq | null | undefined>(undefined) // lo dice Supabase (script 66)
   const [busy, setBusy] = useState(false)
   const jug = useMemo(() => Object.fromEntries(perfiles.map((j) => [j.id, j])), [perfiles])
 
   const cargar = async () => {
-    const [r1, r2] = await Promise.all([
+    const [r1, r2, r3] = await Promise.all([
       supabase.from('drafts').select('*').eq('partido_id', partido).maybeSingle(),
       supabase.from('draft_elecciones').select('*').eq('partido_id', partido).order('orden'),
+      supabase.rpc('draft_turno', { p_partido: partido }),
     ])
     if (r1.error) return
     if (r1.data?.estado !== 'en_curso') { onCambio(); return } // terminado o cancelado: que se recargue el partido
     setD(r1.data)
     setEl(r2.data || [])
+    setTurnoSrv(r3.error ? undefined : ((r3.data as Eq | null) ?? null))
   }
   useEffect(() => {
     cargar()
@@ -301,10 +305,13 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe, equipos, on
   }, [partido])
 
   if (!d) return null
+  const oculta = (id: string) => !admin && !!jug[id]?.es_externo
+  const visibles = (ids: string[]) => ids.filter((i) => !oculta(i))
   const a = [d.capitan_a, ...el.filter((x) => x.equipo === 'A').map((x) => x.jugador_id)]
   const b = [d.capitan_b, ...el.filter((x) => x.equipo === 'B').map((x) => x.jugador_id)]
-  const libres = (d.jugadores as string[]).filter((id) => !a.includes(id) && !b.includes(id)).sort((x, y) => mediaDe(y) - mediaDe(x))
-  const turno = calcTurno(d.jugadores.length, a, b, libres, d.empieza, el.length ? el[el.length - 1].equipo : null, mediaDe)
+  const libres = (d.jugadores as string[]).filter((id) => !a.includes(id) && !b.includes(id)).sort((x, y) => Number(oculta(x)) - Number(oculta(y)) || mediaDe(y) - mediaDe(x))
+  // El turno lo dice Supabase, que tiene las medias de todos; si el script 66 no está, se calcula aquí
+  const turno = turnoSrv !== undefined ? turnoSrv : calcTurno(d.jugadores.length, a, b, libres, d.empieza, el.length ? el[el.length - 1].equipo : null, mediaDe)
   const capTurno = turno ? jug[turno === 'A' ? d.capitan_a : d.capitan_b] : null
   const meToca = !!capTurno && capTurno.id === yo.id
   const puedoElegir = meToca || admin
@@ -352,7 +359,8 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe, equipos, on
           )
         })}
       </div>
-      <Balanza a={a} b={b} mediaDe={mediaDe} equipos={equipos} />
+      <Balanza a={visibles(a)} b={visibles(b)} mediaDe={mediaDe} equipos={equipos} />
+      {[...a, ...b].some(oculta) && <p className="mut fs12" style={{ textAlign: 'center' }}>Sin contar a los externos: su media es privada. Los turnos sí la tienen en cuenta.</p>}
       {capTurno && (
         <div className={'em-turno' + (meToca ? ' mio' : '')} style={eqTurno?.ui ? { ['--eq' as any]: eqTurno.ui } : undefined}>
           <Avatar p={capTurno} size={34} />
@@ -366,14 +374,14 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe, equipos, on
         <div className="card em-libres">
           <div className="mut">Por elegir ({libres.length}){puedoElegir ? ' · toca para elegir' : ''}</div>
           {libres.map((id) => (
-            <FilaJugador key={id} j={jug[id] || { id, nombre: '¿?' }} mediaDe={mediaDe} extra={jug[id]?.posicion || undefined}
+            <FilaJugador key={id} oculta={oculta(id)} j={jug[id] || { id, nombre: '¿?' }} mediaDe={mediaDe} extra={jug[id]?.posicion || undefined}
               onClick={puedoElegir && !busy ? () => elegir(id) : undefined} />
           ))}
         </div>
       )}
       <div className="equipos-grid">
-        <ColumnaEquipo eq="A" ids={a} jug={jug} equipo={equipos[0]} mediaDe={mediaDe} capitan={d.capitan_a} turno={turno === 'A'} />
-        <ColumnaEquipo eq="B" ids={b} jug={jug} equipo={equipos[1]} mediaDe={mediaDe} capitan={d.capitan_b} turno={turno === 'B'} />
+        <ColumnaEquipo eq="A" ids={a} jug={jug} equipo={equipos[0]} mediaDe={mediaDe} oculta={oculta} capitan={d.capitan_a} turno={turno === 'A'} />
+        <ColumnaEquipo eq="B" ids={b} jug={jug} equipo={equipos[1]} mediaDe={mediaDe} oculta={oculta} capitan={d.capitan_b} turno={turno === 'B'} />
       </div>
       {(puedoDeshacer || admin) && (
         <div className="grid2 mt8">

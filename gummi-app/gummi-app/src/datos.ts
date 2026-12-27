@@ -40,7 +40,18 @@ export const ranking = (temporada?: number | null) =>
     return { data: r.data || [], error: r.error }
   })
 
-// Medias de todos (id del jugador -> media 0-99), para las cartas.
+// Calidad del 1 al 10 que el admin le pone a un externo. Se guarda sobre 99 en notas_manuales,
+// que solo puede leer el admin. Sirve para igualar los equipos. Devuelve el error, si lo hay.
+export const guardarCalidad = async (jugador: string, calidad: string): Promise<string | null> => {
+  if (!calidad) return null
+  const { error } = await supabase.from('notas_manuales').upsert(
+    { jugador_id: jugador, nota: Math.min(99, Number(calidad) * 10), updated_at: new Date().toISOString() },
+    { onConflict: 'jugador_id' },
+  )
+  return error ? error.message : null
+}
+
+// Medias de todos (id del jugador -> media 0-99), para las cartas. Las de los externos no vienen (script 66).
 export const medias = () =>
   guardado<Record<string, number>>('medias', async () => {
     // Medias públicas (script 30); si no está, las del admin
