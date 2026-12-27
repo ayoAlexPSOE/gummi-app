@@ -179,7 +179,8 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNove
       <div className="perfil-cab">
         {miMedia !== undefined ? (efectos?.[yo.id] ? <EfectoCarta efecto={efectos[yo.id].efecto as Efecto} color={efectos[yo.id].color}><Carta p={yo} nota={miMedia} skin={cartaPuesta} /></EfectoCarta> : <Carta p={yo} nota={miMedia} skin={cartaPuesta} />) : <Avatar p={yo} size={96} />}
         <div className="f1 min0">
-          <div className="perfil-nombre">{yo.apodo || yo.nombre}</div>
+          {/* que la palabra más larga del nombre quepa entera al lado de la carta */}
+          <div className="perfil-nombre"><span style={{ fontSize: `min(1em, calc((100vw - 192px) / ${(Math.max(1, ...String(yo.apodo || yo.nombre || '').split(/\s+/).map((x) => x.length)) * 0.72).toFixed(1)}))` }}>{yo.apodo || yo.nombre}</span></div>
                     <div className="row mt6">
             {yo.posicion && <span className={'tag pos-' + yo.posicion}>{nombrePos(yo.posicion)}</span>}
             {(yo.posiciones_secundarias || []).map((s: string) => <span key={s} className={'tag o70 pos-' + s}>{nombrePos(s)}</span>)}

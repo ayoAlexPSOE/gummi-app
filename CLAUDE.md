@@ -36,7 +36,7 @@ La versión sale de `package.json`: arreglo pequeño, sube el último número; a
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
 - Producción: **v2.0.0**, lanzada el 24 de diciembre de 2026 con el sí de Alex.
-- `apuestas` lleva además el texto de ayuda de la leyenda (naranja del club), sin subir a producción.
+- `apuestas` lleva además, sin subir a producción: el texto de ayuda de la leyenda (naranja del club), la carta de los entrenadores en su perfil (bronce, con ENT) y los nombres largos enteros en el perfil.
 - Scripts ejecutados por Alex, según él: hasta el 63 incluido.
 - **Falta por ejecutar el 64** (`64_granada_pleno.sql`): en la jornada 18 el pleno salió al azar entre los de Primera antes de que llegaran los de Segunda. Lo cambia por Granada - Almería, mete los 4 de Segunda y evita que se repita.
 - **Falta por ejecutar el 65** (`65_leyenda_club.sql`): en la leyenda, el club sale en naranja solo si la leyenda jugó en ese club.
