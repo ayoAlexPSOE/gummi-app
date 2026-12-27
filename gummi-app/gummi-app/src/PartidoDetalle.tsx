@@ -5,7 +5,7 @@ import { configuracion, guardarCalidad, invalidar, perfilesActivos, medias as me
 import { ESTADOS, decimales, horario, convocados, respuestaLocal, PLAZAS_DEFECTO } from './util'
 import HorarioPicker, { Horario, aTimestamps, desdePartido } from './HorarioPicker'
 import Avatar from './Avatar'
-import Calidad from './Calidad'
+import Calidad, { aCalidad } from './Calidad'
 import Comentarios from './Comentarios'
 import FotoPartido from './FotoPartido'
 import { Cargando, anadirCalendario, compartir, useAMedias, vibra } from './movil'
@@ -109,6 +109,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
   const [plazas, setPlazas] = useState(PLAZAS_DEFECTO)
   const [haciendoImg, setHaciendoImg] = useState(false)
   const [nuevoExt, setNuevoExt] = useState('')
+  const [calidades, setCalidades] = useState<Record<string, string>>({}) // calidad 1-10 puesta a mano (solo admin)
   const [calidadExt, setCalidadExt] = useState('') // calidad 1-10 del externo nuevo
   const [votosP, setVotosP] = useState<{ votos: any[]; mvp: any[]; permitido: boolean } | null>(null) // solo admin
 
@@ -172,14 +173,13 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
     setDraftActivo(!dr.error && dr.data?.estado === 'en_curso')
     mediasPublicas().then((m) => setMediasPub(m.data || {}), () => {})
 
-    if (admin) {
-      const n = await supabase.rpc('notas_jugadores')
-      if (!n.error) {
-        const m: Record<string, any> = {}
-        for (const r of n.data || []) m[r.jugador_id] = r
-        setNotas(m)
-      }
-    }
+    if (admin) await cargarNotas()
+  }
+  // Solo admin: medias de todos y la calidad que ha puesto a mano
+  const cargarNotas = async () => {
+    const [n, mm] = await Promise.all([supabase.rpc('notas_jugadores'), supabase.from('notas_manuales').select('jugador_id,nota')])
+    if (!n.error) setNotas(Object.fromEntries((n.data || []).map((r: any) => [r.jugador_id, r])))
+    if (!mm.error) setCalidades(Object.fromEntries((mm.data || []).map((r: any) => [r.jugador_id, aCalidad(r.nota)])))
   }
   useEffect(() => { cargar() }, [id])
 
@@ -533,13 +533,24 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
       { partido_id: id, jugador_id: ins.data.id, respuesta: 'voy', updated_at: new Date().toISOString() },
       { onConflict: 'partido_id,jugador_id' }
     )
-    const fallo = await guardarCalidad(ins.data.id, calidadExt)
+    const fallo = calidadExt ? await guardarCalidad(ins.data.id, calidadExt) : null
     setBusy(false)
     setNuevoExt(''); setCalidadExt('')
     invalidar('perfiles')
     if (fallo) aviso(`${nombreExt} está apuntado, pero no se ha guardado su calidad. Pónsela en Plantilla › Lista › ⋯`, 'error')
     else aviso(`✅ ${nombreExt} añadido y apuntado`, 'ok')
     cargar()
+  }
+
+  // Cambiar la calidad de un externo que ya está en el partido
+  const cambiarCalidad = async (jid: string, v: string) => {
+    vibra(8)
+    const antes = calidades[jid] ?? ''
+    setCalidades((c) => ({ ...c, [jid]: v }))
+    const fallo = await guardarCalidad(jid, v)
+    if (fallo) { setCalidades((c) => ({ ...c, [jid]: antes })); return aviso(fallo, 'error') }
+    await cargarNotas()
+    aviso(part.length || borrador ? '✅ Calidad guardada. Los equipos ya hechos no cambian solos' : '✅ Calidad guardada', 'ok')
   }
 
   // ---------- imagen para compartir ----------
@@ -623,6 +634,10 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
     Object.keys(borrador || {}).filter((k) => (borrador as any)[k] === eq)
 
   const proximo = !jugado && new Date(p.fecha_fin || p.fecha).getTime() > Date.now()
+  // En la lista del admin solo salen los externos de este partido; los demás, en el desplegable para añadirlos
+  const enPartido = (j: any) => !!respDe(j.id) || part.some((x) => x.jugador_id === j.id)
+  const externosLibres = jugadoresP.filter((j) => j.es_externo && !enPartido(j))
+    .sort((x, y) => (x.apodo || x.nombre).localeCompare(y.apodo || y.nombre, 'es'))
   const sinResponder = jugadoresP.filter((j) => !respDe(j.id) && !j.es_externo)
   const miResp = respDe(yo.id)
 
@@ -850,7 +865,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
           {admin && (
             <div className="card conv-admin-card">
               <p className="mut mt0">Marca la respuesta de cada uno (vuelve a tocar para quitarla).</p>
-              {jugadoresP.map((j) => {
+              {jugadoresP.filter((j) => !j.es_externo || enPartido(j)).map((j) => {
                 const r = respDe(j.id)
                 return (
                   <div key={j.id} className="fila conv-admin">
@@ -859,6 +874,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
                       <span>{j.apodo || j.nombre}</span>
                       {j.es_externo && <span className="tag">externo</span>}
                       {reservaDe(j.id) >= 0 && <span className="tag tag-reserva" title="Reserva">R{reservaDe(j.id) + 1}</span>}
+                      {j.es_externo && <Calidad de={j.apodo || j.nombre} valor={calidades[j.id] ?? ''} onCambio={(v) => cambiarCalidad(j.id, v)} />}
                     </span>
                     <span className="seg">
                       {[['voy', '✅'], ['duda', '🤔'], ['no_voy', '❌']].map(([v, ic]) => (
@@ -868,9 +884,15 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
                   </div>
                 )
               })}
+              {externosLibres.length > 0 && (
+                <select className="externo-previo" value="" disabled={busy} onChange={(e) => { if (e.target.value) setResp(e.target.value, 'voy') }} aria-label="Añadir un externo que ya tienes">
+                  <option value="">＋ Externo de otras veces ({externosLibres.length})</option>
+                  {externosLibres.map((j) => <option key={j.id} value={j.id}>{j.apodo || j.nombre}{calidades[j.id] ? ` · ${calidades[j.id].replace('.', ',')}` : ''}</option>)}
+                </select>
+              )}
               {/* Invitado sin cuenta: se crea como externo y queda apuntado a este partido */}
               <form className="externo-nuevo" onSubmit={anadirExterno}>
-                <input placeholder="＋ Añadir externo (nombre)" value={nuevoExt} onChange={(e) => setNuevoExt(e.target.value)} aria-label="Nombre del externo" />
+                <input placeholder="＋ Externo nuevo (nombre)" value={nuevoExt} onChange={(e) => setNuevoExt(e.target.value)} aria-label="Nombre del externo" />
                 <Calidad valor={calidadExt} onCambio={setCalidadExt} />
                 <button type="submit" disabled={!nuevoExt.trim() || busy}>Añadir</button>
               </form>

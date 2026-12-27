@@ -84,7 +84,7 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
     if (!nombre.trim() || busy) return
     setBusy(true)
     const { data, error } = await supabase.from('perfiles').insert({ nombre: nombre.trim(), posicion: pos || null, es_externo: true }).select('id').single()
-    const fallo = error ? null : await guardarCalidad(data.id, calidad)
+    const fallo = error || !calidad ? null : await guardarCalidad(data.id, calidad)
     setBusy(false)
     if (error) return aviso(error.message, 'error')
     setNombre(''); setPos(''); setCalidad('')

@@ -41,9 +41,12 @@ export const ranking = (temporada?: number | null) =>
   })
 
 // Calidad del 1 al 10 que el admin le pone a un externo. Se guarda sobre 99 en notas_manuales,
-// que solo puede leer el admin. Sirve para igualar los equipos. Devuelve el error, si lo hay.
+// que solo puede leer el admin. Sirve para igualar los equipos. Vacía = quitarla. Devuelve el error, si lo hay.
 export const guardarCalidad = async (jugador: string, calidad: string): Promise<string | null> => {
-  if (!calidad) return null
+  if (!calidad) {
+    const r = await supabase.from('notas_manuales').delete().eq('jugador_id', jugador)
+    return r.error ? r.error.message : null
+  }
   const { error } = await supabase.from('notas_manuales').upsert(
     { jugador_id: jugador, nota: Math.min(99, Number(calidad) * 10), updated_at: new Date().toISOString() },
     { onConflict: 'jugador_id' },
