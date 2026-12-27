@@ -131,7 +131,8 @@ export default function Jugadores({ yo }: { yo: any }) {
       )}
       {verCartas && (
         <div className="cartas">
-          {lista.filter((j) => !j.es_entrenador)
+          {/* Los externos no tienen carta; al vincularlos a una cuenta dejan de ser externos y aparecen solos */}
+          {lista.filter((j) => !j.es_entrenador && !j.es_externo)
             .sort((a, b) => (Number(notas[b.id]?.nota) || -1) - (Number(notas[a.id]?.nota) || -1))
             .map((j) => {
               const c = <Carta key={j.id} p={j} nota={notas[j.id]?.nota} skin={j.carta || cartaElegida(j.id)} onClick={() => setFicha(j.id)} />

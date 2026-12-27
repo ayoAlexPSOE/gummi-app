@@ -249,7 +249,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
               <div key={x.r.id} className={'podio-p p' + (i + 1) + (x.r.id === yo.id ? ' yo' : '')} onClick={() => setFicha(x.r.id)}>
                 <div className="podio-foto">
                   <span className="podio-medalla">{MEDALLAS[puestos[i] - 1] || puestos[i]}</span>
-                  {med ? <Carta mini p={x.r} nota={med[x.r.id]} skin={x.r.carta || cartaElegida(x.r.id)} ancho={i === 0 ? 66 : 54} /> : <Avatar p={x.r} size={i === 0 ? 60 : 48} />}
+                  {med && !x.r.es_externo ? <Carta mini p={x.r} nota={med[x.r.id]} skin={x.r.carta || cartaElegida(x.r.id)} ancho={i === 0 ? 66 : 54} /> : <Avatar p={x.r} size={i === 0 ? 60 : 48} />}
                 </div>
                 <div className="podio-n">{x.r.apodo || x.r.nombre}</div>
                 <div className="podio-v">{valorTxt(x.v)}<span> {uni(actual.unidad, x.v)}</span></div>
@@ -264,7 +264,7 @@ export default function Ranking({ yo, vistaInicial }: { yo: any; vistaInicial?: 
           <span className="rank-pos">
             {puestos[i] <= 3 ? MEDALLAS[puestos[i] - 1] : puestos[i]}
           </span>
-          {med ? <Carta mini p={x.r} nota={med[x.r.id]} skin={x.r.carta || cartaElegida(x.r.id)} ancho={42} /> : <Avatar p={x.r} size={36} />}
+          {med && !x.r.es_externo ? <Carta mini p={x.r} nota={med[x.r.id]} skin={x.r.carta || cartaElegida(x.r.id)} ancho={42} /> : <Avatar p={x.r} size={36} />}
           <span className="f1 min0">
             <b>{x.r.apodo || x.r.nombre}</b>
             {x.r.es_externo && <span className="tag" style={{ marginLeft: 6 }}>externo</span>}
