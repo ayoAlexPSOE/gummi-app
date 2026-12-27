@@ -32,13 +32,14 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (24 dic 2026, 16:10)
+## ESTADO (27 dic 2026, 21:15)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
 - Producción: **v2.0.0**, lanzada el 24 de diciembre de 2026 con el sí de Alex.
-- `apuestas` lleva lo mismo que producción. Lo nuevo empieza ahí.
+- `apuestas` lleva además el texto de ayuda de la leyenda (naranja del club), sin subir a producción.
 - Scripts ejecutados por Alex, según él: hasta el 63 incluido.
 - **Falta por ejecutar el 64** (`64_granada_pleno.sql`): en la jornada 18 el pleno salió al azar entre los de Primera antes de que llegaran los de Segunda. Lo cambia por Granada - Almería, mete los 4 de Segunda y evita que se repita.
+- **Falta por ejecutar el 65** (`65_leyenda_club.sql`): en la leyenda, el club sale en naranja solo si la leyenda jugó en ese club.
 
 Volver a la 1 si hiciera falta (solo con su sí): un commit nuevo en `main` con el contenido de `backup/v1.5.21`, sin forzar. Los datos no se tocan: la 1 funciona con la misma base de datos.
 

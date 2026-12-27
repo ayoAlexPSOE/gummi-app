@@ -1,6 +1,6 @@
 // "Adivina la leyenda": juego diario tipo Wordle (script 38).
 // Escribes un futbolista y cada casilla te dice si coincide con la leyenda del día:
-// verde = igual, amarillo = cerca (mismo continente, ±3 años, han coincidido en algún club), gris = no.
+// verde = igual, amarillo = cerca (mismo continente, ±3 años, jugó en ese club pero no es el suyo principal), gris = no.
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 import { aviso } from './dialogos'
@@ -122,7 +122,7 @@ export default function Leyenda({ onMonedas }: { onMonedas?: () => void }) {
             </div>
           </div>
         ))}
-        {!estado.intentos.length && <div className="mut ly-ayuda">🟩 coincide · 🟨 cerca (mismo continente, ±3 años o han jugado en un mismo club) · ⬛ no. Las flechas del año dicen si la leyenda nació antes ↓ o después ↑.</div>}
+        {!estado.intentos.length && <div className="mut ly-ayuda">🟩 coincide · 🟨 cerca (mismo continente, ±3 años o jugó en ese club, pero no es el principal) · ⬛ no. Las flechas del año dicen si la leyenda nació antes ↓ o después ↑.</div>}
       </div>
     </div>
   )

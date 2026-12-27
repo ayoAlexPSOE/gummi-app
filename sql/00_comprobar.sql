@@ -60,7 +60,8 @@ with c(script, que, ok) as (values
   ('57_avisos_ganancias', 'avisos al ganar Gummis',      to_regprocedure('public.avisar_ganancias()') is not null),
   ('58_bienvenida_2000',  'empezar con 2.000 Gummis',    exists (select 1 from pg_proc where proname = '_saldo' and prosrc like '%1000, ''regalo''%')),
   ('59_draft_24h',        'draft se completa a 24 h',   exists (select 1 from pg_proc where proname = 'draft_completar_pendientes' and prosrc like '%24 hours%')),
-  ('64_granada_pleno',    'Granada de pleno al 15',      (select prosrc from pg_proc where oid = to_regprocedure('public.resolver_quiniela()')) like '%no han llegado%')
+  ('64_granada_pleno',    'Granada de pleno al 15',      (select prosrc from pg_proc where oid = to_regprocedure('public.resolver_quiniela()')) like '%no han llegado%'),
+  ('65_leyenda_club',     'pista del club en la leyenda', (select prosrc from pg_proc where oid = to_regprocedure('public._leyenda_pistas(integer,integer)')) like '%any (s.clubes)%')
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;
