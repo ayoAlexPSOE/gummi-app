@@ -61,7 +61,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNove
   const efectos = useEfectosPuestos()
   // Beta: tu carta (la media solo la tiene el admin por ahora)
   const [miMedia, setMiMedia] = useState<number | null | undefined>(undefined)
-  useEffect(() => { if (!yo.es_entrenador) cargarMedias().then((r) => setMiMedia(r.data[yo.id] ?? null)) }, [yo.id])
+  useEffect(() => { cargarMedias().then((r) => setMiMedia(r.data[yo.id] ?? null)) }, [yo.id])
   const [dc, setDc] = useState<DatosCartas | null>(null)
   // Cartas nuevas por enseñar con la animación del sobre (una detrás de otra)
   const [sobres, setSobres] = useState<string[]>([])
@@ -79,7 +79,7 @@ export default function Perfil({ yo, onGuardado, onAdmin, onVistaJugador, onNove
   // La carta que llevas: la elegida si sigue conseguida; si no, la base que te toca por media
   // (mientras se comprueba se enseña la elegida, para que no asome un momento la de media)
   const elegidaOk = miCarta && defCarta(miCarta) && (!dc || conseguida(defCarta(miCarta)!, dc)) ? miCarta : null
-  const cartaPuesta = elegidaOk || (basePorMedia(miMedia) === 'sin' ? null : basePorMedia(miMedia))
+  const cartaPuesta = elegidaOk || (basePorMedia(miMedia) === 'sin' ? (yo.es_entrenador ? 'bronce' : null) : basePorMedia(miMedia))
   const [logros, setLogros] = useState<any[]>([])
   const [ficha, setFicha] = useState(false)
   const [pass1, setPass1] = useState('')

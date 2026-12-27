@@ -130,6 +130,7 @@ export const CARTAS: DefCarta[] = [
 
 export const carta = (id?: string | null) => CARTAS.find((c) => c.id === id)
 export const conseguida = (c: DefCarta, d: DatosCartas) => {
+  if (c.id === 'bronce') return true // la tiene todo el mundo, también los entrenadores
   if (d.tengo) return d.tengo.has(c.id)
   const [a, b] = c.progreso(d)
   return a >= b
@@ -150,7 +151,10 @@ export const elegirCarta = (id: string, c: string): Promise<void> => {
   try { localStorage.setItem(CLAVE + id, c) } catch { /* sin almacenamiento */ }
   try { window.dispatchEvent(new CustomEvent('gummi-carta', { detail: { id, carta: c } })) } catch { /* nada */ }
   // Si ya está el script 29, se guarda en Supabase para que la vean todos
-  return Promise.resolve(supabase.rpc('equipar_carta', { p_carta: c })).then(() => {}, () => {})
+  // (los entrenadores no tienen apuntada la de bronce: para ellos, volver a bronce es quitar la elegida)
+  return Promise.resolve(supabase.rpc('equipar_carta', { p_carta: c }))
+    .then((r) => (r.error && c === 'bronce' ? supabase.rpc('equipar_carta', { p_carta: null }) : null))
+    .then(() => {}, () => {})
 }
 
 // Cartas de un jugador guardadas en Supabase (script 29). null si el script no está.

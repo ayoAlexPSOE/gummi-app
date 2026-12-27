@@ -24,7 +24,11 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
   const n = nota == null ? null : Math.round(Number(nota))
   // skin = carta elegida (bronce, oro, navidad…); si no hay, la que toca por media
   const def = defCarta(skin)
-  const tipo = def ? def.id : basePorMedia(n)
+  // Un entrenador sin media (no juega) lleva la de bronce, con ENT en vez de la posición
+  const ent = !!p.es_entrenador
+  const tipo = def ? def.id : ent && n == null ? 'bronce' : basePorMedia(n)
+  const pos = ent ? 'ENT' : abrevPos(p.posicion)
+  const num = n ?? (ent ? '📋' : '–')
   const nombre = (p.apodo || p.nombre || '?') as string
   // Foto sin fondo (se calcula una vez y se guarda); mientras tanto, la foto normal difuminada
   const [rec, setRec] = useState<string | null>(null)
@@ -40,8 +44,8 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
       <span className={'carta carta-mini carta-' + tipo + clases(tipo) + (p.foto_url ? ' con-foto' : '')} style={{ ...fondo(tipo), ...(ancho ? { width: ancho } : {}) }} aria-label={n != null ? 'Media ' + n : 'Sin media'}>
         <span className="carta-brillo" />
         {p.foto_url && <img className={'mini-foto' + (rec ? ' recorte' : '')} src={rec || p.foto_url} alt="" loading="lazy" />}
-        <b className="carta-media">{n ?? '–'}</b>
-        <span className="carta-pos">{abrevPos(p.posicion) || ''}</span>
+        <b className="carta-media">{num}</b>
+        <span className="carta-pos">{pos || ''}</span>
       </span>
     )
   }
@@ -49,8 +53,8 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
     <button type="button" className={'carta carta-' + tipo + clases(tipo)} onClick={onClick} style={{ ...fondo(tipo), ...(ancho ? { width: ancho } : {}) }} aria-label={`${nombre}${n != null ? ', media ' + n : ''}`}>
       <span className="carta-brillo" />
       <span className="carta-izq">
-        <b className="carta-media">{n ?? '–'}</b>
-        <span className="carta-pos">{abrevPos(p.posicion) || '—'}</span>
+        <b className="carta-media">{num}</b>
+        <span className="carta-pos">{pos || '—'}</span>
       </span>
       <span className="carta-foto">
         {p.foto_url ? (rec ? <img className="recorte" src={rec} alt="" /> : <img src={p.foto_url} alt="" loading="lazy" />) : (
