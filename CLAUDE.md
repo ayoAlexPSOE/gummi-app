@@ -32,17 +32,13 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (28 dic 2026, 02:15)
+## ESTADO (28 dic 2026, 02:10)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
 - Producción: **v2.1.0**, subida el 27 de diciembre de 2026 con el sí de Alex (la 2.0.0 salió el 24 y la 2.0.1 el 27). La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
 - `apuestas` lleva además, sin subir a producción: el juego de penaltis (Juegos › Penaltis; `Penaltis.tsx`, `PenaltisEscena.tsx`, `PenaltisMuneco.tsx`).
-- **Falta por ejecutar el 67** (`67_penaltis.sql`). Sin él, la pestaña dice que no está listo. Hay que ejecutarlo antes de subir los penaltis a producción. Si Alex ejecutó la primera versión (la de muerte súbita), tiene que ejecutarlo otra vez.
-- Alex quiere, más adelante, una ruleta de casino con Gummis. Aún no se ha empezado.
-- **Falta por ejecutar el 66** (`66_medias_externos_privadas.sql`): `medias_publicas()` deja de dar la media de los externos. La app que lo necesita (2.1.0) ya está en producción.
-- Scripts ejecutados por Alex, según él: hasta el 63 incluido.
-- **Falta por ejecutar el 64** (`64_granada_pleno.sql`): en la jornada 18 el pleno salió al azar entre los de Primera antes de que llegaran los de Segunda. Lo cambia por Granada - Almería, mete los 4 de Segunda y evita que se repita.
-- **Falta por ejecutar el 65** (`65_leyenda_club.sql`): en la leyenda, el club sale en naranja solo si la leyenda jugó en ese club.
+- Alex está pensando qué meter en la 3.0. Ideas: ruleta de casino con Gummis (individual y quizá una común cada noche; límites propuestos, sin decidir: 200 por tirada, 50 a un número, 10 tiradas al día). No empezar nada hasta que lo diga.
+- Scripts ejecutados por Alex, según él: todos, hasta el 67 incluido. Antes de subir los penaltis, confirma que el 67 es la última versión: `select to_regprocedure('public.penaltis_quedan()') is not null;` tiene que dar `true`.
 
 Volver a la 1 si hiciera falta (solo con su sí): un commit nuevo en `main` con el contenido de `backup/v1.5.21`, sin forzar. Los datos no se tocan: la 1 funciona con la misma base de datos.
 
