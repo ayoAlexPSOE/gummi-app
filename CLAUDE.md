@@ -32,11 +32,12 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (27 dic 2026, 23:40)
+## ESTADO (28 dic 2026, 01:55)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
 - Producción: **v2.1.0**, subida el 27 de diciembre de 2026 con el sí de Alex (la 2.0.0 salió el 24 y la 2.0.1 el 27). La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
-- `apuestas` lleva lo mismo que producción. Lo nuevo empieza ahí.
+- `apuestas` lleva además, sin subir a producción: el juego de penaltis (Juegos › Penaltis; `Penaltis.tsx`, `PenaltisEscena.tsx`, `PenaltisMuneco.tsx`).
+- **Falta por ejecutar el 67** (`67_penaltis.sql`). Sin él, la pestaña dice que no está listo. Hay que ejecutarlo antes de subir los penaltis a producción. Los retos hechos desde `apuestas` llegan de verdad a la gente.
 - **Falta por ejecutar el 66** (`66_medias_externos_privadas.sql`): `medias_publicas()` deja de dar la media de los externos. La app que lo necesita (2.1.0) ya está en producción.
 - Scripts ejecutados por Alex, según él: hasta el 63 incluido.
 - **Falta por ejecutar el 64** (`64_granada_pleno.sql`): en la jornada 18 el pleno salió al azar entre los de Primera antes de que llegaran los de Segunda. Lo cambia por Granada - Almería, mete los 4 de Segunda y evita que se repita.
@@ -71,6 +72,8 @@ Menú: Inicio, Partidos, Peña (ranking y plantilla), Juegos (apuestas, quiniela
 - Las cartas de la tienda cuentan para la carta de coleccionista (45 cartas).
 - Los textos de Novedades y los premios están como él los pidió.
 - La primera hoja de Novedades es la felicitación de Navidad (`ArbolNavidad.tsx`). Sale sola del 1 de diciembre al 6 de enero.
+
+**Penaltis** (67, sin lanzar): duelo entre dos con cuenta; cada uno elige 5 tiros y 5 paradas (I/C/D, según se ve en pantalla). Gol si no coinciden; con empate, muerte súbita al azar. De 0 a 1.000 Gummis cada uno, apartados al retar; caduca a las 48 h. La tabla `penaltis` no se puede leer desde la app: lo elegido solo sale por las funciones cuando ya se ha jugado. Las animaciones van con `element.animate()`, así que se ven en los tres estilos.
 
 ## Trampas conocidas
 - **Supabase devuelve 1.000 filas como máximo**, aunque pongas `.limit(5000)`. Usa `traerTodo()` de `util.ts`.
