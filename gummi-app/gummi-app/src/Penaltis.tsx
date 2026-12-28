@@ -1,5 +1,5 @@
 // Penaltis entre jugadores (script 67). Cada uno elige 5 tiros y 5 paradas: izquierda, centro o derecha,
-// siempre según se ve en la pantalla. Es gol si el portero no va a ese lado. Con empate, muerte súbita al azar.
+// siempre según se ve en la pantalla. Es gol si el portero no va a ese lado. Si empatan tras los 5, no gana nadie. Máximo 200 Gummis y 5 tandas al día.
 // Lo que ha elegido el otro no llega al móvil hasta que la tanda se ha jugado.
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -9,11 +9,13 @@ import { aviso, confirmar } from './dialogos'
 import { compartir, useAMedias, useAtras, vibra } from './movil'
 import { miles } from './util'
 import { BETA } from './version'
+import { quitarLimitePruebas, reiniciarPruebas, retoDePrueba } from './pruebas'
 import Avatar from './Avatar'
 import Escena, { CARRERA, COLOR_A, COLOR_B, LADOS, esGol, flecha, type EscenaRef, type Lado } from './PenaltisEscena'
 
 const MAQUINA = 'maquina'
-const APUESTAS = [0, 50, 100, 250, 500, 1000]
+const APUESTAS = [0, 25, 50, 100, 150, 200]
+const AL_DIA = 5
 const azar = () => LADOS[Math.floor(Math.random() * 3)][0]
 const azar5 = () => Array.from({ length: 5 }, azar).join('')
 const golesDe = (t: string, p: string) => [...t].filter((x, i) => esGol(x, p[i])).length
@@ -21,22 +23,16 @@ const golesDe = (t: string, p: string) => [...t].filter((x, i) => esGol(x, p[i])
 // Tanda contra la máquina: igual que la del servidor, pero aquí y sin Gummis
 function tandaMaquina(yo: string, tiros: string, paradas: string, importe = 0) {
   const d: any = { id: 'm' + Date.now(), retador: yo, rival: MAQUINA, importe, estado: 'jugado', visto: true,
-    tiros_a: tiros, paradas_a: paradas, tiros_b: azar5(), paradas_b: azar5(), ms_tiros_a: '', ms_paradas_a: '', ms_tiros_b: '', ms_paradas_b: '' }
-  let a = golesDe(d.tiros_a, d.paradas_b), b = golesDe(d.tiros_b, d.paradas_a)
-  while (a === b) {
-    const [ta, pa, tb, pb] = [azar(), azar(), azar(), azar()]
-    d.ms_tiros_a += ta; d.ms_paradas_a += pa; d.ms_tiros_b += tb; d.ms_paradas_b += pb
-    if (esGol(ta, pb)) a++
-    if (esGol(tb, pa)) b++
-  }
-  return { ...d, goles_a: a, goles_b: b, ganador: a > b ? yo : MAQUINA }
+    tiros_a: tiros, paradas_a: paradas, tiros_b: azar5(), paradas_b: azar5() }
+  const a = golesDe(d.tiros_a, d.paradas_b), b = golesDe(d.tiros_b, d.paradas_a)
+  return { ...d, goles_a: a, goles_b: b, ganador: a > b ? yo : b > a ? MAQUINA : null }
 }
 
 // Pruebas del admin: busca una tanda que acabe como se pide
-function tandaDePrueba(yo: string, como: 'gana' | 'pierde' | 'subita') {
+function tandaDePrueba(yo: string, como: 'gana' | 'pierde' | 'empate') {
   for (;;) {
     const d = tandaMaquina(yo, azar5(), azar5(), 100)
-    if (como === 'subita' ? d.ms_tiros_a.length >= 2 : !d.ms_tiros_a && (d.ganador === yo) === (como === 'gana')) return d
+    if ((d.ganador === yo ? 'gana' : d.ganador ? 'pierde' : 'empate') === como) return d
   }
 }
 
@@ -46,6 +42,7 @@ export default function Penaltis({ yo, saldo, onSaldo }: { yo: any; saldo: numbe
   const [perfiles, setPerfiles] = useState<any[]>([])
   const [duelos, setDuelos] = useState<any[] | null>(null)
   const [rk, setRk] = useState<any[]>([])
+  const [quedanHoy, setQuedanHoy] = useState(AL_DIA)
   const [falta, setFalta] = useState(false)
   const [eligiendo, setEligiendo] = useState<{ rival?: string; importe?: number } | null>(null) // ventana de rival y Gummis
   const [duelo, setDuelo] = useState<Duelo | null>(null) // eligiendo tiros y paradas
@@ -56,8 +53,9 @@ export default function Penaltis({ yo, saldo, onSaldo }: { yo: any; saldo: numbe
   const [retoPrueba, setRetoPrueba] = useState(false) // solo admin: la máquina te reta, de mentira
 
   const cargar = async () => {
-    const [m, r, p] = await Promise.all([supabase.rpc('penaltis_mios'), supabase.rpc('penaltis_ranking'), perfilesActivos()])
-    if (m.error) { setFalta(true); return }
+    const [m, r, p, q] = await Promise.all([supabase.rpc('penaltis_mios'), supabase.rpc('penaltis_ranking'), perfilesActivos(), supabase.rpc('penaltis_quedan')])
+    if (m.error || q.error) { setFalta(true); return }
+    setQuedanHoy(Number(q.data))
     setFalta(false)
     setDuelos((m.data as any[]) || []); setRk((r.data as any[]) || []); setPerfiles(p.data || [])
   }
@@ -77,7 +75,7 @@ export default function Penaltis({ yo, saldo, onSaldo }: { yo: any; saldo: numbe
     setBusy(false)
     if (r.error) { aviso(r.error.message, 'error'); cargar(); return }
     setDuelo(null)
-    if (duelo.modo === 'retar') { aviso(`🥅 Reto enviado a ${nom(duelo.rival)}. Tiene 48 horas`, 'ok'); onSaldo() }
+    if (duelo.modo === 'retar') { aviso(BETA ? `🥅 ${nom(duelo.rival)} ya ha respondido` : `🥅 Reto enviado a ${nom(duelo.rival)}. Tiene 48 horas`, 'ok'); onSaldo() }
     else setTanda(r.data) // el saldo se pone al día al acabar, para no destripar el resultado
     cargar()
   }
@@ -97,10 +95,13 @@ export default function Penaltis({ yo, saldo, onSaldo }: { yo: any; saldo: numbe
     if (!revancha) return
     const otro = d.retador === yo.id ? d.rival : d.retador
     if (otro === MAQUINA) setDuelo({ modo: 'maquina', rival: MAQUINA, importe: d.importe })
-    else setEligiendo({ rival: otro, importe: d.importe })
+    else desafiar({ rival: otro, importe: d.importe })
   }
+  const SIN_TANDAS = `Ya has jugado tus ${AL_DIA} tandas de hoy. Mañana tienes otras ${AL_DIA}`
+  const desafiar = (x: { rival?: string; importe?: number }) => (quedanHoy > 0 ? setEligiendo(x) : aviso(SIN_TANDAS, 'error'))
   const responder = (d: any) => {
     if (d.prueba) { setDuelo({ modo: 'maquina', rival: MAQUINA, importe: d.importe }); return }
+    if (quedanHoy < 1) return aviso(SIN_TANDAS, 'error')
     if (d.importe > 0 && saldo != null && saldo < d.importe) return aviso(`Necesitas ${miles(d.importe)} Gummis para aceptar`, 'error')
     setDuelo({ modo: 'responder', rival: d.retador, importe: d.importe, id: d.id })
   }
@@ -125,15 +126,16 @@ export default function Penaltis({ yo, saldo, onSaldo }: { yo: any; saldo: numbe
         <b className="pn-t">Tanda de penaltis</b>
         <p className="mut m0">Reta a cualquiera de la peña. Cada uno elige 5 tiros y 5 paradas: es gol si el portero no va a ese lado.</p>
         <div className="pn-dos">
-          <button onClick={() => setEligiendo({})}>🥅 Desafiar</button>
+          <button onClick={() => desafiar({})}>🥅 Desafiar</button>
           <button className="sec" onClick={() => setDuelo({ modo: 'maquina', rival: MAQUINA, importe: 0 })}>🤖 Entrenar</button>
         </div>
+        <p className="mut m0 fs12 pn-hoy">{quedanHoy > 0 ? `Hoy te ${quedanHoy === 1 ? 'queda 1 tanda' : `quedan ${quedanHoy} tandas`} de ${AL_DIA}.` : `Ya has jugado tus ${AL_DIA} tandas de hoy.`} Entrenar no gasta.</p>
       </div>
 
       {porVer.map((d) => (
         <button key={d.id} className="pn-aviso" onClick={() => setTanda(d)}>
           <Avatar p={de(d.rival)} size={40} />
-          <span><b>{nom(d.rival)} ha tirado</b><i>{bote(d)} · toca para ver quién gana</i></span><em>▶</em>
+          <span><b>{nom(d.rival)} ha tirado</b><i>{bote(d)} · toca para ver cómo ha quedado</i></span><em>▶</em>
         </button>
       ))}
       {meRetan.map((d) => (
@@ -157,11 +159,11 @@ export default function Penaltis({ yo, saldo, onSaldo }: { yo: any; saldo: numbe
         <h2>Tus tandas</h2>
         <div className="card">
           {vistas.slice(0, todas ? 30 : 5).map((d) => {
-            const soyA = d.retador === yo.id, otro = soyA ? d.rival : d.retador, gano = d.ganador === yo.id
+            const soyA = d.retador === yo.id, otro = soyA ? d.rival : d.retador, gano = d.ganador === yo.id, empate = !d.ganador
             return (
               <button key={d.id} className="fila pn-fila pn-vista" onClick={() => setTanda(d)}>
-                <span className={'chip ' + (gano ? 'V' : 'D')}>{gano ? 'V' : 'D'}</span><Avatar p={de(otro)} size={30} />
-                <span className="f1 min0"><b>{nom(otro)}</b><div className="mut fs12">{d.ms_tiros_a ? 'Muerte súbita' : 'En los 5'}{d.importe > 0 ? ` · ${gano ? '+' : '−'}${miles(d.importe)} 🪙` : ''}</div></span>
+                <span className={'chip ' + (empate ? 'E' : gano ? 'V' : 'D')}>{empate ? 'E' : gano ? 'V' : 'D'}</span><Avatar p={de(otro)} size={30} />
+                <span className="f1 min0"><b>{nom(otro)}</b><div className="mut fs12">{!d.importe ? 'Amistoso' : empate ? 'Empate, Gummis devueltos' : `${gano ? '+' : '−'}${miles(d.importe)} 🪙`}</div></span>
                 <b className="pn-res">{soyA ? d.goles_a : d.goles_b}–{soyA ? d.goles_b : d.goles_a}</b>
               </button>
             )
@@ -173,11 +175,11 @@ export default function Penaltis({ yo, saldo, onSaldo }: { yo: any; saldo: numbe
       {tabla.length > 0 && <>
         <h2>Clasificación</h2>
         <div className="card">
-          <div className="pn-rk pn-rk-t mut"><span /><span /><span>Gana</span><span>Goles</span><span>Paradas</span></div>
+          <div className="pn-rk pn-rk-t mut"><span /><span /><span>V-E-D</span><span>Goles</span><span>Paradas</span></div>
           {tabla.map((r, i) => (
             <div key={r.jugador_id} className={'pn-rk' + (r.jugador_id === yo.id ? ' yo' : '')}>
               <span className="mut">{i + 1}</span><span className="pn-rk-n"><Avatar p={de(r.jugador_id)} size={26} /><b>{nom(r.jugador_id)}</b></span>
-              <b>{r.ganados}/{r.jugados}</b><span>{r.goles}</span><span>{r.paradas}</span>
+              <b>{r.ganados}-{r.empates}-{r.jugados - r.ganados - r.empates}</b><span>{r.goles}</span><span>{r.paradas}</span>
             </div>
           ))}
         </div>
@@ -186,14 +188,22 @@ export default function Penaltis({ yo, saldo, onSaldo }: { yo: any; saldo: numbe
       {yo.rol === 'admin' && <>
         <h2>Pruebas</h2>
         <div className="card pn-pruebas">
-          <p className="mut m0">Solo lo ves tú. Todo contra la máquina y con Gummis de mentira: ni cambia tu saldo, ni avisa a nadie, ni cuenta para la clasificación.</p>
+          <p className="mut m0">Solo lo ves tú. Contra la máquina: no cambia tu saldo, no avisa a nadie y no cuenta para la clasificación.</p>
           <div className="pn-dos">
-            <button className="sec" onClick={() => { setRetoPrueba(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>📨 Que me rete</button>
+            <button className="sec" onClick={() => { setRetoPrueba(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>📨 Que me rete la máquina</button>
             <button className="sec" onClick={() => setDuelo({ modo: 'maquina', rival: MAQUINA, importe: 100 })}>🪙 Jugar con 100</button>
             <button className="sec" onClick={() => setTanda(tandaDePrueba(yo.id, 'gana'))}>🏆 Ver ganar</button>
             <button className="sec" onClick={() => setTanda(tandaDePrueba(yo.id, 'pierde'))}>😭 Ver perder</button>
-            <button className="sec" onClick={() => setTanda(tandaDePrueba(yo.id, 'subita'))}>☠️ Muerte súbita</button>
+            <button className="sec" onClick={() => setTanda(tandaDePrueba(yo.id, 'empate'))}>🤝 Ver empate</button>
           </div>
+          {BETA && <>
+            <p className="mut m0">Los Gummis de esta versión son aparte: gastes lo que gastes aquí, los tuyos de verdad no se mueven. Si desafías a alguien, responde solo, al azar, y a él no le llega nada.</p>
+            <div className="pn-dos">
+              <button className="sec" onClick={() => { const x = rivales[Math.floor(Math.random() * rivales.length)]; if (x) { retoDePrueba(x.id, APUESTAS[Math.floor(Math.random() * APUESTAS.length)]); cargar(); window.scrollTo({ top: 0, behavior: 'smooth' }) } }}>📨 Que me rete alguien</button>
+              <button className="sec" onClick={() => { quitarLimitePruebas(); cargar(); aviso('Otra vez 5 tandas', 'ok') }}>🔓 Quitar el límite</button>
+              <button className="sec" onClick={async () => { if (await confirmar('¿Empezar de cero las pruebas? Se borran los duelos de prueba y vuelves a tener 10.000 Gummis de prueba.', { si: 'Empezar de cero' })) { reiniciarPruebas(); onSaldo(); cargar() } }}>↻ De cero</button>
+            </div>
+          </>}
         </div>
       </>}
 
@@ -229,8 +239,8 @@ function ElegirRival({ rivales, rk, saldo, inicial, ocupados, onCerrar, onListo 
         <div className="pn-importes">
           {APUESTAS.map((n) => <button key={n} className={'sec' + (importe === n ? ' on2' : '')} disabled={n > 0 && saldo != null && n > saldo} aria-pressed={importe === n} onClick={() => { vibra(8); setImporte(n) }}>{n ? miles(n) : 'Nada'}</button>)}
         </div>
-        <p className="mut m0">{importe ? `El que gane se lleva ${miles(importe * 2)} 🪙. Si no responde en 48 horas, te los devolvemos.` : 'Amistoso: cuenta para la clasificación, pero no os jugáis Gummis.'}</p>
-        {BETA && <p className="pn-ojo">🧪 Esto es la versión de pruebas, pero el reto y el aviso le llegan de verdad, y no podrá responder hasta que los penaltis estén en producción. Para probar, usa «Entrenar».</p>}
+        <p className="mut m0">{importe ? `El que gane se lleva ${miles(importe * 2)} 🪙. Si empatáis o no responde en 48 horas, te los devolvemos.` : 'Amistoso: cuenta para la clasificación, pero no os jugáis Gummis.'}</p>
+        {BETA && <p className="pn-ojo">🧪 Versión de pruebas: responde solo, al azar, y a él no le llega nada.</p>}
         <div className="modal-botones"><button className="sec" onClick={onCerrar}>Cancelar</button><button disabled={!rival} onClick={() => onListo(rival, importe)}>Elegir tiros</button></div>
       </div>
     </div>, document.body)
@@ -300,8 +310,7 @@ function Elegir({ yo, duelo, rival, datos, busy, onCerrar, onListo }: { yo: any;
 
 // ---------- 3. Ver la tanda ----------
 function Tanda({ d, yo, de, nom, onFin }: { d: any; yo: string; de: (id: string) => any; nom: (id: string) => string; onFin: (revancha?: boolean) => void }) {
-  const tA: string = d.tiros_a + d.ms_tiros_a, pA: string = d.paradas_a + d.ms_paradas_a
-  const tB: string = d.tiros_b + d.ms_tiros_b, pB: string = d.paradas_b + d.ms_paradas_b
+  const tA: string = d.tiros_a, pA: string = d.paradas_a, tB: string = d.tiros_b, pB: string = d.paradas_b
   const total = tA.length * 2
   const [n, setN] = useState(0)          // penaltis ya resueltos
   const [cartel, setCartel] = useState<'gol' | 'parada' | null>(null)
@@ -323,7 +332,6 @@ function Tanda({ d, yo, de, nom, onFin }: { d: any; yo: string; de: (id: string)
       for (let k = 0; k < total && vivo; k++) {
         const i = k >> 1, a = k % 2 === 0
         escena.current?.colocar()
-        if (k === 10) await espera(1100) // empieza la muerte súbita
         await espera(450)
         if (!vivo) return
         const tiro = (a ? tA : tB)[i] as Lado, parada = (a ? pB : pA)[i] as Lado
@@ -349,15 +357,14 @@ function Tanda({ d, yo, de, nom, onFin }: { d: any; yo: string; de: (id: string)
   const quien = { a: { p: de(d.retador), color: COLOR_A }, b: { p: de(d.rival), color: COLOR_B } }
   const soyParte = yo === d.retador || yo === d.rival
   const gano = d.ganador === yo
-  const subita = tA.length > 5 && n >= 10
+  const empate = !d.ganador
   const fila = (t: string, p: string, h: number) => [...t].slice(0, h).map((x, i) => (esGol(x, p[i]) ? '⚽' : '🧤')).join('')
 
   const Marcador = ({ id, t, p, h, g, toca }: { id: string; t: string; p: string; h: number; g: number; toca: boolean }) => {
-    const huecos = Math.max(5, n >= 10 ? Math.min(t.length, Math.floor(n / 2) + (termina ? 0 : 1)) : 5)
     return (
       <div className={'pn-marca' + (toca && !termina ? ' toca' : '')} style={{ ['--k' as any]: id === d.retador ? COLOR_A : COLOR_B }}>
         <Avatar p={de(id)} size={30} /><b className="pn-marca-n">{nom(id)}</b>
-        <span className="pn-bolas">{Array.from({ length: huecos }, (_, i) => <i key={i} className={i < h ? (esGol(t[i], p[i]) ? 'gol' : 'fallo') : ''} />)}</span>
+        <span className="pn-bolas">{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < h ? (esGol(t[i], p[i]) ? 'gol' : 'fallo') : ''} />)}</span>
         <b className="pn-marca-g">{g}</b>
       </div>
     )
@@ -365,20 +372,20 @@ function Tanda({ d, yo, de, nom, onFin }: { d: any; yo: string; de: (id: string)
 
   return createPortal(
     <div className="pn-pantalla" role="dialog" aria-modal="true" aria-label="Tanda de penaltis">
-      <div className="pn-cab"><button className="sec mini" onClick={() => onFin()}>✕ Cerrar</button><span className="mut">{d.importe > 0 ? <>Bote: <b>{miles(d.importe * 2)} 🪙</b>{d.rival === MAQUINA ? ' de mentira' : ''}</> : d.rival === MAQUINA ? 'Entrenamiento' : 'Amistoso'}</span></div>
+      <div className="pn-cab"><button className="sec mini" onClick={() => onFin()}>✕ Cerrar</button><span className="mut">{d.importe > 0 ? <>Bote: <b>{miles(d.importe * 2)} 🪙</b></> : d.rival === MAQUINA ? 'Entrenamiento' : 'Amistoso'}</span></div>
       <div className="pn-centro">
         <div className="pn-marcador" aria-live="polite">
           <Marcador id={d.retador} t={tA} p={pB} h={hechosA} g={gA} toca={tiraA} />
           <Marcador id={d.rival} t={tB} p={pA} h={hechosB} g={gB} toca={!tiraA} />
         </div>
-        <div className="pn-turno">{termina ? 'Final' : <>{subita ? '☠️ Muerte súbita · ' : ''}Tira <b>{nom(tiraA ? d.retador : d.rival)}</b></>}</div>
+        <div className="pn-turno">{termina ? 'Final' : <>Tira <b>{nom(tiraA ? d.retador : d.rival)}</b></>}</div>
         <Escena ref={escena} portero={tiraA ? quien.b : quien.a} tirador={tiraA ? quien.a : quien.b}>
           {cartel && !termina && <div className={'pn-cartel ' + cartel} key={n}>{cartel === 'gol' ? '¡GOL!' : '¡PARADÓN!'}</div>}
           {termina && (
             <div className={'pn-final' + (gano ? ' gano' : '')}>
               {gano && <Confeti />}
-              <b>{!soyParte ? `Gana ${nom(d.ganador)}` : gano ? '¡Has ganado!' : `Gana ${nom(d.ganador)}`}</b>
-              <span>{d.importe > 0 && soyParte ? `${gano ? '+' : '−'}${miles(d.importe)} 🪙` : `${gA}–${gB}`}</span>
+              <b>{empate ? '¡Empate!' : gano ? '¡Has ganado!' : `Gana ${nom(d.ganador)}`}</b>
+              <span>{!d.importe || !soyParte ? `${gA}–${gB}` : empate ? 'Gummis devueltos' : `${gano ? '+' : '−'}${miles(d.importe)} 🪙`}</span>
             </div>
           )}
         </Escena>

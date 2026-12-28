@@ -1913,7 +1913,8 @@ header .gm-saldo::before { content:''; position:absolute; inset:5px 0; z-index:-
 .pn-fila { display:flex; align-items:center; gap:10px; }
 button.pn-vista { width:100%; background:none; box-shadow:none; border-radius:0; color:var(--txt); text-align:left; font-weight:400; }
 .pn-res { font-family:var(--titulo); font-size:19px; font-variant-numeric:tabular-nums; } .pn-mas { width:100%; margin-top:10px; }
-.pn-rk { display:grid; grid-template-columns:18px minmax(0,1fr) 48px 44px 56px; gap:6px; align-items:center; padding:7px 0; border-bottom:1px solid var(--line); text-align:right; font-variant-numeric:tabular-nums; }
+.pn-hoy { text-align:center; }
+.pn-rk { display:grid; grid-template-columns:18px minmax(0,1fr) 54px 40px 52px; gap:6px; align-items:center; padding:7px 0; border-bottom:1px solid var(--line); text-align:right; font-variant-numeric:tabular-nums; }
 .pn-rk:last-child { border-bottom:0; } .pn-rk > :first-child { text-align:left; } .pn-rk-t { font-size:11.5px; padding-top:0; } .pn-rk.yo b { color:var(--acc); }
 .pn-rk-n { display:flex; align-items:center; gap:8px; min-width:0; text-align:left; } .pn-rk-n b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 

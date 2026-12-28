@@ -10,7 +10,7 @@ select count(public._dar_monedas(retador, importe, 'penaltis', 'penalti-dev:' ||
 update public.monedas_mov set ref = 'viejo' || to_char(now(), 'YYYYMMDDHH24MISS') || ':' || ref where motivo = 'penaltis' and ref like 'penalti%';
 delete from public.notificaciones where destino = 'penaltis';
 drop function if exists public.penalti_retar(uuid, integer, text, text), public.penalti_responder(bigint, text, text), public.penalti_rechazar(bigint),
-  public.penaltis_mios(), public.penalti_visto(bigint), public.penaltis_ranking(), public.penaltis_caducar(),
+  public.penaltis_mios(), public.penalti_visto(bigint), public.penaltis_ranking(), public.penaltis_quedan(), public.penaltis_caducar(), public._penaltis_hoy(uuid),
   public._penalti_json(public.penaltis, uuid), public._penalti_goles(text, text), public._penalti_nombre(uuid);
 drop table if exists public.penaltis;
 commit;
