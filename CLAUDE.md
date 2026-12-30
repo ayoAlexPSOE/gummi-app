@@ -32,10 +32,10 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (27 dic 2026, 23:40)
+## ESTADO (30 dic 2026, 02:30)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
-- Producción: **v2.1.0**, subida el 27 de diciembre de 2026 con el sí de Alex (la 2.0.0 salió el 24 y la 2.0.1 el 27). La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
+- Producción: **v2.1.1**, subida el 30 de diciembre de 2026 a petición de Alex: los nombres de los externos ya no salen en vertical en el móvil. (La 2.0.0 salió el 24; la 2.0.1 y la 2.1.0, el 27.) La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
 - `apuestas` lleva lo mismo que producción. Lo nuevo empieza ahí.
 - **Falta por ejecutar el 66** (`66_medias_externos_privadas.sql`): `medias_publicas()` deja de dar la media de los externos. La app que lo necesita (2.1.0) ya está en producción.
 - Scripts ejecutados por Alex, según él: hasta el 63 incluido.

@@ -148,12 +148,16 @@ export default function Jugadores({ yo }: { yo: any }) {
           <div className="jug" key={j.id}>
             <div className="jug-fila">
               <Avatar p={j} size={32} />
+              <span className="jug-txt">
               <span className="jug-nombre" onClick={() => setFicha(j.id)}>{j.apodo || j.nombre}{j.id === yo.id && <span className="mut"> (tú)</span>}</span>
+              <span className="jug-tags">
               {j.dorsal != null && <span className="dorsal-mini" title="Dorsal">#{j.dorsal}</span>}
               {j.posicion && <span className={'tag pos-' + j.posicion}>{abrevPos(j.posicion)}</span>}
               {j.es_externo && <span className="tag">externo</span>}
               {j.rol === 'admin' && <span className="tag">adm</span>}
               {j.es_entrenador && <span className="tag tag-entrenador">📋 Entrenador</span>}
+              </span>
+              </span>
               {admin && !j.es_entrenador && <Media nota={n?.nota} />}
               {admin && (
                 <button className="sec mini ico" onClick={() => setAbierto(desplegado ? null : j.id)} aria-label="Opciones">⋯</button>
