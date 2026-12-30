@@ -1,8 +1,8 @@
 // Formas de hacer los equipos además del reparto automático:
 //  - A mano: el admin coloca a cada jugador en un equipo, viendo en directo cómo van de igualados.
 //  - Capitanes: los elige el admin o salen 2 al azar con media parecida, y eligen por turnos.
-//    Para que acaben igualados, elige siempre el equipo que va "por detrás"
-//    (su suma más lo que le falta, calculado con la media de los que quedan libres).
+//    Cada ronda elige uno de cada equipo, y la empieza el que va "por detrás"
+//    (su suma más lo que le falta, calculado con la media de los que quedan libres). Nadie elige más de 2 seguidas.
 // Los dos terminan en un reparto (id → 'A' | 'B') que luego se revisa y se guarda como siempre.
 // Capitanes también puede hacerse a distancia: cada capitán elige desde su móvil (DraftEnVivo,
 // script 44): el turno espera lo que haga falta y se avisa al que le toca.
@@ -126,19 +126,19 @@ export function EquiposAMano({ jugadores, mediaDe, equipos, onListo, onCancelar 
 }
 
 /* ---------------- Capitanes ---------------- */
-// ¿A quién le toca? Al que va por detrás contando lo que le falta por elegir
-// (lo mismo que calcula Supabase en el draft a distancia).
+// ¿A quién le toca? Si un equipo lleva menos jugadores, a él. Si van iguales, empieza ronda el que va por detrás
+// contando lo que le falta por elegir (lo mismo que calcula Supabase en el draft a distancia, script 71).
 export function calcTurno(n: number, a: string[], b: string[], libres: string[], empieza: Eq | null, ultimo: Eq | null, mediaDe: (id: string) => number): Eq | null {
   const tope = Math.ceil(n / 2)
   if (!empieza || !libres.length) return null
   if (a.length >= tope) return 'B'
   if (b.length >= tope) return 'A'
   if (!ultimo) return empieza
+  if (a.length !== b.length) return a.length < b.length ? 'A' : 'B'
   const mediaLibres = suma(libres, mediaDe) / libres.length
   const proyA = suma(a, mediaDe) + (tope - a.length) * mediaLibres
   const proyB = suma(b, mediaDe) + (tope - b.length) * mediaLibres
   if (Math.abs(proyA - proyB) > 0.5) return proyA < proyB ? 'A' : 'B'
-  if (a.length !== b.length) return a.length < b.length ? 'A' : 'B'
   return ultimo === 'A' ? 'B' : 'A'
 }
 
@@ -216,7 +216,7 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
       {empieza && !enMiMovil && onRemoto ? (
         <>
           <div className="aviso">🪙 Empieza eligiendo <b>{nombreCorto(capDe(empieza))}</b> ({equipos[empieza === 'A' ? 0 : 1].nombre.toLowerCase()})</div>
-          <p className="mut">Cada capitán elige desde su móvil cuando le toque: le llega un aviso y su turno espera lo que haga falta. Todos podéis ver cómo va. Si 24 horas antes del partido no han terminado, la app completa los equipos sola (si lo lanzas con menos de 30 horas de margen, 3 horas antes).</p>
+          <p className="mut">Cada capitán elige desde su móvil cuando le toque: le llega un aviso y su turno espera lo que haga falta. Lo elegido solo lo ven los dos capitanes hasta que estén los equipos. Si 24 horas antes del partido no han terminado, la app completa los equipos sola (si lo lanzas con menos de 30 horas de margen, 3 horas antes).</p>
           <button style={{ width: '100%' }} disabled={enviando} onClick={async () => { setEnviando(true); await onRemoto(caps, empieza); setEnviando(false) }}>
             {enviando ? 'Empezando…' : '📱 Empezar el draft (cada uno en su móvil)'}
           </button>
@@ -227,7 +227,7 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
         </>
       ) : !empieza ? (
         <>
-          <p className="mut">Elige tú a los dos capitanes o sácalos al azar. Luego eligen por turnos: elige siempre el equipo que va por detrás, así acaban igualados.</p>
+          <p className="mut">Elige tú a los dos capitanes o sácalos al azar. Luego eligen por turnos: en cada ronda elige uno de cada equipo, y empieza el que va por detrás en media.</p>
           <div className="em-caps">
             {(['A', 'B'] as Eq[]).map((eq, i) => (
               <div key={eq} className="card em-cap" style={equipos[i].ui ? { ['--eq' as any]: equipos[i].ui } : undefined}>
@@ -287,7 +287,8 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
 }
 
 /* ---------------- Draft a distancia (cada capitán en su móvil) ---------------- */
-// Lo ve todo el mundo. Elige el capitán al que le toca (o el admin por él).
+// Es secreto: lo elegido solo lo ven los dos capitanes hasta que están los equipos (script 70). Los demás ven a quién
+// le toca y cuántos van. El admin tampoco lo ve de entrada, pero puede destaparlo para elegir por un capitán.
 // Se refresca solo cada pocos segundos mientras esté abierto.
 export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe: mediaPub, equipos, onCambio }: {
   partido: number; yo: any; admin: boolean; perfiles: any[]; mediaDe: (id: string) => number
@@ -295,6 +296,8 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe: mediaPub, e
 }) {
   const [d, setD] = useState<any>(null)
   const [el, setEl] = useState<any[]>([])
+  const [destapado, setDestapado] = useState(false) // solo admin que no es capitán
+  const [van, setVan] = useState<number | null>(null) // cuántos van elegidos (script 70)
   const [turnoSrv, setTurnoSrv] = useState<Eq | null | undefined>(undefined) // lo dice Supabase (script 66)
   // Medias de los que juegan, con los externos. Supabase solo se las da a los dos capitanes y mientras dura el draft (script 69)
   const [medCap, setMedCap] = useState<Record<string, number> | null>(null)
@@ -302,15 +305,17 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe: mediaPub, e
   const jug = useMemo(() => Object.fromEntries(perfiles.map((j) => [j.id, j])), [perfiles])
 
   const cargar = async () => {
-    const [r1, r2, r3] = await Promise.all([
+    const [r1, r2, r3, r4] = await Promise.all([
       supabase.from('drafts').select('*').eq('partido_id', partido).maybeSingle(),
       supabase.from('draft_elecciones').select('*').eq('partido_id', partido).order('orden'),
       supabase.rpc('draft_turno', { p_partido: partido }),
+      supabase.rpc('draft_elegidos', { p_partido: partido }),
     ])
     if (r1.error) return
     if (r1.data?.estado !== 'en_curso') { onCambio(); return } // terminado o cancelado: que se recargue el partido
     setD(r1.data)
     setEl(r2.data || [])
+    setVan(r4.error ? null : Number(r4.data))
     setTurnoSrv(r3.error ? undefined : ((r3.data as Eq | null) ?? null))
   }
   useEffect(() => {
@@ -339,6 +344,7 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe: mediaPub, e
   const libres = (d.jugadores as string[]).filter((id) => !a.includes(id) && !b.includes(id)).sort((x, y) => Number(oculta(x)) - Number(oculta(y)) || mediaDe(y) - mediaDe(x))
   // El turno lo dice Supabase, que tiene las medias de todos; si el script 66 no está, se calcula aquí
   const turno = turnoSrv !== undefined ? turnoSrv : calcTurno(d.jugadores.length, a, b, libres, d.empieza, el.length ? el[el.length - 1].equipo : null, mediaDe)
+  const puedoVer = soyCapitan || (admin && destapado)
   const capTurno = turno ? jug[turno === 'A' ? d.capitan_a : d.capitan_b] : null
   const meToca = !!capTurno && capTurno.id === yo.id
   const puedoElegir = meToca || admin
@@ -371,6 +377,11 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe: mediaPub, e
     onCambio()
   }
 
+  const destapar = async () => {
+    if (await confirmar('Vas a ver a quién ha elegido cada capitán. Los demás seguirán sin verlo.', { si: 'Ver el draft', no: 'Mejor no' })) setDestapado(true)
+  }
+  const porElegir = d.jugadores.length - 2
+
   return (
     <div className="em draft">
       <h2>👑 Draft de capitanes</h2>
@@ -386,19 +397,30 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe: mediaPub, e
           )
         })}
       </div>
-      <Balanza a={visibles(a)} b={visibles(b)} mediaDe={mediaDe} equipos={equipos} />
-      {[...a, ...b].some(oculta) && <p className="mut fs12" style={{ textAlign: 'center' }}>Sin contar a los externos: su media es privada. Los turnos sí la tienen en cuenta.</p>}
+      {puedoVer && <Balanza a={visibles(a)} b={visibles(b)} mediaDe={mediaDe} equipos={equipos} />}
+      {puedoVer && [...a, ...b].some(oculta) && <p className="mut fs12" style={{ textAlign: 'center' }}>Sin contar a los externos: su media es privada. Los turnos sí la tienen en cuenta.</p>}
       {medCap && [...a, ...b, ...libres].some((i) => jug[i]?.es_externo) && <p className="mut fs12" style={{ textAlign: 'center' }}>👑 La media de los externos solo la veis los capitanes, y solo durante el draft.</p>}
       {capTurno && (
         <div className={'em-turno' + (meToca ? ' mio' : '')} style={eqTurno?.ui ? { ['--eq' as any]: eqTurno.ui } : undefined}>
           <Avatar p={capTurno} size={34} />
           <span>
             <b>{meToca ? '¡Te toca elegir!' : `Le toca a ${nombreCorto(capTurno)}`}</b>
-            <small className="mut"> · {eqTurno?.nombre}{!meToca && admin ? ' (puedes elegir por él)' : ''}</small>
+            <small className="mut"> · {eqTurno?.nombre}{!meToca && admin && puedoVer ? ' (puedes elegir por él)' : ''}</small>
           </span>
         </div>
       )}
-      {libres.length > 0 && (
+      {!puedoVer && (
+        <div className="card em-secreto">
+          <span aria-hidden="true">🤫</span>
+          <b>Los capitanes están eligiendo en secreto</b>
+          {van != null && <>
+            <div className="em-avance" role="progressbar" aria-valuemin={0} aria-valuemax={porElegir} aria-valuenow={van} aria-label="Jugadores elegidos"><i style={{ width: `${porElegir ? (van / porElegir) * 100 : 0}%` }} /></div>
+            <span className="mut">{van === 1 ? 'Va 1 elegido' : `Van ${van} elegidos`} de {porElegir}</span>
+          </>}
+          <span className="mut">Los equipos se verán cuando hayan acabado.</span>
+        </div>
+      )}
+      {puedoVer && libres.length > 0 && (
         <div className="card em-libres">
           <div className="mut">Por elegir ({libres.length}){puedoElegir ? ' · toca para elegir' : ''}</div>
           {libres.map((id) => (
@@ -407,13 +429,13 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe: mediaPub, e
           ))}
         </div>
       )}
-      <div className="equipos-grid">
+      {puedoVer && <div className="equipos-grid">
         <ColumnaEquipo eq="A" ids={a} jug={jug} equipo={equipos[0]} mediaDe={mediaDe} oculta={oculta} capitan={d.capitan_a} turno={turno === 'A'} />
         <ColumnaEquipo eq="B" ids={b} jug={jug} equipo={equipos[1]} mediaDe={mediaDe} oculta={oculta} capitan={d.capitan_b} turno={turno === 'B'} />
-      </div>
+      </div>}
       {(puedoDeshacer || admin) && (
         <div className="grid2 mt8">
-          {puedoDeshacer ? <button className="sec" disabled={busy} onClick={deshacer}>↩️ Deshacer última</button> : <span />}
+          {admin && !puedoVer ? <button className="sec" onClick={destapar}>👁 Ver el draft</button> : puedoDeshacer ? <button className="sec" disabled={busy} onClick={deshacer}>↩️ Deshacer última</button> : <span />}
           {admin && <button className="sec" onClick={cancelar}>Cancelar draft</button>}
         </div>
       )}

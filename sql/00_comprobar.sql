@@ -65,7 +65,9 @@ with c(script, que, ok) as (values
   ('66_medias_externos_privadas', 'media de los externos privada', to_regprocedure('public.draft_turno(bigint)') is not null and (select prosrc from pg_proc where oid = to_regprocedure('public.medias_publicas()')) like '%es_externo%'),
   ('67_penaltis',        'juego de penaltis',           to_regprocedure('public.penaltis_quedan()') is not null),
   ('68_ruleta',          'la ruleta',                   to_regprocedure('public.ruleta_estado()') is not null),
-  ('69_draft_medias',    'medias para los capitanes',   to_regprocedure('public.draft_medias(bigint)') is not null)
+  ('69_draft_medias',    'medias para los capitanes',   to_regprocedure('public.draft_medias(bigint)') is not null),
+  ('70_draft_secreto',   'draft secreto',               to_regprocedure('public.draft_elegidos(bigint)') is not null),
+  ('71_draft_turnos',    'draft: máximo 2 seguidas',    (select prosrc from pg_proc where oid = to_regprocedure('public._draft_turno(bigint)')) like '%v_penultimo%')
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;

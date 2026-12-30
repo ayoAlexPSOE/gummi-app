@@ -48,7 +48,7 @@ export default function Novedades({ yo, nota, onCerrar }: { yo: any; nota: numbe
       ))}</div> },
     { t: 'La tienda', d: 'Cada día hay tres efectos a la venta, que cambian a medianoche. Los demás, y las cartas exclusivas, salen en sobres.',
       v: <div className="nv-sobres"><div><Pack temporada={esNavidad() ? 'navidad' : null} /></div><div><Pack cartas /></div></div> },
-    { t: 'El draft de capitanes', d: 'Una forma nueva de hacer los equipos. Los demás lo veis en directo, y al acabar os llega el aviso con vuestro equipo.',
+    { t: 'El draft de capitanes', d: 'Una forma nueva de hacer los equipos. Es secreto: solo lo ven los capitanes, y al acabar os llega el aviso con vuestro equipo.',
       v: <>
         <div className="nv-draft" aria-hidden="true">
           <div className="nv-turno">👑 Te toca elegir</div>
@@ -58,9 +58,9 @@ export default function Novedades({ yo, nota, onCerrar }: { yo: any; nota: numbe
           </div>
         </div>
         <ol className="nv-pasos">
-          <li><b>Salen dos capitanes al azar</b>, de nivel parecido.</li>
+          <li><b>Hay dos capitanes</b>, al azar o elegidos por el admin.</li>
           <li><b>Eligen por turnos, cada uno en su móvil.</b> Llega un aviso cuando te toca.</li>
-          <li><b>Elige siempre el equipo que va por detrás</b>, así quedan igualados.</li>
+          <li><b>En cada ronda elige uno de cada equipo</b>, y empieza el que va por detrás en media.</li>
           <li><b>Si faltan 24 horas y no han acabado</b>, la app completa los equipos.</li>
         </ol>
       </> },
