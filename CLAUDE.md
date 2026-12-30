@@ -32,10 +32,10 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (28 dic 2026, 02:10)
+## ESTADO (30 dic 2026, 02:30)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
-- Producción: **v2.1.0**, subida el 27 de diciembre de 2026 con el sí de Alex (la 2.0.0 salió el 24 y la 2.0.1 el 27). La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
+- Producción: **v2.1.1**, subida el 30 de diciembre de 2026 a petición de Alex: los nombres de los externos ya no salen en vertical en el móvil. (La 2.0.0 salió el 24; la 2.0.1 y la 2.1.0, el 27.) La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
 - `apuestas` lleva además, sin subir a producción: el juego de penaltis (Juegos › Penaltis; `Penaltis.tsx`, `PenaltisEscena.tsx`, `PenaltisMuneco.tsx`).
 - Alex está pensando qué meter en la 3.0. Ideas: ruleta de casino con Gummis (individual y quizá una común cada noche; límites propuestos, sin decidir: 200 por tirada, 50 a un número, 10 tiradas al día). No empezar nada hasta que lo diga.
 - Scripts ejecutados por Alex, según él: todos, hasta el 67 incluido. Antes de subir los penaltis, confirma que el 67 es la última versión: `select to_regprocedure('public.penaltis_quedan()') is not null;` tiene que dar `true`.

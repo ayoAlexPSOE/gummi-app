@@ -868,14 +868,14 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
               {jugadoresP.filter((j) => !j.es_externo || enPartido(j)).map((j) => {
                 const r = respDe(j.id)
                 return (
-                  <div key={j.id} className="fila conv-admin">
+                  <div key={j.id} className={'fila conv-admin' + (j.es_externo ? ' ext' : '')}>
                     <span className="conv-nombre">
                       <Avatar p={j} size={26} />
                       <span>{j.apodo || j.nombre}</span>
                       {j.es_externo && <span className="tag">externo</span>}
                       {reservaDe(j.id) >= 0 && <span className="tag tag-reserva" title="Reserva">R{reservaDe(j.id) + 1}</span>}
-                      {j.es_externo && <Calidad de={j.apodo || j.nombre} valor={calidades[j.id] ?? ''} onCambio={(v) => cambiarCalidad(j.id, v)} />}
                     </span>
+                    {j.es_externo && <Calidad de={j.apodo || j.nombre} valor={calidades[j.id] ?? ''} onCambio={(v) => cambiarCalidad(j.id, v)} />}
                     <span className="seg">
                       {[['voy', '✅'], ['duda', '🤔'], ['no_voy', '❌']].map(([v, ic]) => (
                         <button key={v} className={r === v ? 'on' : ''} onClick={() => setResp(j.id, r === v ? '' : v)} aria-pressed={r === v} aria-label={`${j.apodo || j.nombre}: ${v === 'voy' ? 'va' : v === 'duda' ? 'duda' : 'no va'}`}>{ic}</button>
