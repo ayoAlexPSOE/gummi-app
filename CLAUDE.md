@@ -32,10 +32,12 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (30 dic 2026, 02:30)
+## ESTADO (30 dic 2026, 16:15)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
-- Producción: **v2.1.1**, subida el 30 de diciembre de 2026 a petición de Alex: los nombres de los externos ya no salen en vertical en el móvil. (La 2.0.0 salió el 24; la 2.0.1 y la 2.1.0, el 27.) La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
+- Producción: **v2.2.0**, subida el 30 de diciembre de 2026 a petición de Alex: el admin puede elegir a los capitanes del draft, y los capitanes ven las medias de todos, también las de los externos, mientras dura. (La 2.1.1, del mismo día, arregló los nombres de los externos en vertical.)
+- **Falta por ejecutar el 69** (`69_draft_medias.sql`): sin él, los capitanes siguen viendo «–» en los externos.
+- Historial: (La 2.0.0 salió el 24; la 2.0.1 y la 2.1.0, el 27.) La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
 - `apuestas` lleva lo mismo que producción. Lo nuevo empieza ahí.
 - **Falta por ejecutar el 66** (`66_medias_externos_privadas.sql`): `medias_publicas()` deja de dar la media de los externos. La app que lo necesita (2.1.0) ya está en producción.
 - Scripts ejecutados por Alex, según él: hasta el 63 incluido.
@@ -65,7 +67,7 @@ Menú: Inicio, Partidos, Peña (ranking y plantilla), Juegos (apuestas, quiniela
 **Estilos**: Actual, Estadio y Calle (`src/tema.ts`, `src/temas.css`). Cada uno elige el suyo en el perfil y se guarda en su móvil. Por defecto, Actual.
 
 ### Decisiones de Alex que no hay que deshacer
-- La media de los externos solo la ve el admin. Cuenta para igualar equipos, turnos del draft y cuotas (por dentro, con `medias_internas()`).
+- La media de los externos solo la ve el admin y, mientras dura un draft, sus dos capitanes (`draft_medias()`, script 69). Cuenta para igualar equipos, turnos del draft y cuotas (por dentro, con `medias_internas()`).
 - Los externos (sin cuenta) no salen como carta ni pueden ser capitanes. Al vincularlos a una cuenta dejan de ser externos y ya cuentan como los demás.
 - La carta `coleccionista` se queda con el nombre y el texto que tiene (se le propuso cambiarlos y dijo que no).
 - Las cartas de la tienda cuentan para la carta de coleccionista (45 cartas).

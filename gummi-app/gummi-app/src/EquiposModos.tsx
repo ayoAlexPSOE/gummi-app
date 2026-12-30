@@ -1,6 +1,6 @@
 // Formas de hacer los equipos además del reparto automático:
 //  - A mano: el admin coloca a cada jugador en un equipo, viendo en directo cómo van de igualados.
-//  - Capitanes: salen 2 capitanes al azar con media parecida y eligen por turnos.
+//  - Capitanes: los elige el admin o salen 2 al azar con media parecida, y eligen por turnos.
 //    Para que acaben igualados, elige siempre el equipo que va "por detrás"
 //    (su suma más lo que le falta, calculado con la media de los que quedan libres).
 // Los dos terminan en un reparto (id → 'A' | 'B') que luego se revisa y se guarda como siempre.
@@ -180,6 +180,13 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
   // Si solo queda sitio en un equipo, el resto va solo allí
   const soloUno = turno && (a.length >= tope || b.length >= tope)
 
+  // Elegir un capitán a dedo; si ya era el otro, se cambian
+  const candidatos = jugadores.filter(puedeSerCapitan).sort((x, y) => nombreCorto(x).localeCompare(nombreCorto(y), 'es'))
+  const ponerCapitan = (i: 0 | 1, id: string) => {
+    vibra(10)
+    setCaps(([x, y]) => (i === 0 ? [id, id === y ? x : y] : [id === x ? y : x, id]))
+  }
+
   const elegir = (id: string) => {
     if (!turno) return
     vibra(15)
@@ -220,7 +227,7 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
         </>
       ) : !empieza ? (
         <>
-          <p className="mut">Salen al azar dos capitanes con media parecida. Luego eligen por turnos: elige siempre el equipo que va por detrás, así acaban igualados.</p>
+          <p className="mut">Elige tú a los dos capitanes o sácalos al azar. Luego eligen por turnos: elige siempre el equipo que va por detrás, así acaban igualados.</p>
           <div className="em-caps">
             {(['A', 'B'] as Eq[]).map((eq, i) => (
               <div key={eq} className="card em-cap" style={equipos[i].ui ? { ['--eq' as any]: equipos[i].ui } : undefined}>
@@ -228,12 +235,18 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
                 <Avatar p={capDe(eq)} size={56} />
                 <b>{nombreCorto(capDe(eq))}</b>
                 <span className="em-media grande">{mediaDe(caps[i])}</span>
+                {/* el desplegable va invisible encima del botón: se ve "Cambiar" y se abre la lista del móvil */}
+                <span className="em-elige">Cambiar ▾
+                  <select value={caps[i]} disabled={lanzando} onChange={(e) => ponerCapitan(i as 0 | 1, e.target.value)} aria-label={`Elegir capitán de ${equipos[i].nombre.toLowerCase()}`}>
+                    {candidatos.map((j) => <option key={j.id} value={j.id}>{esPortero(j) ? '🧤 ' : ''}{nombreCorto(j)} · {mediaDe(j.id)}</option>)}
+                  </select>
+                </span>
               </div>
             ))}
           </div>
           <div className={'em-moneda' + (lanzando ? ' gira' : '')} aria-hidden="true">🪙</div>
           <div className="grid2">
-            <button className="sec" disabled={lanzando} onClick={() => { vibra(10); setCaps(sortearCapitanes(jugadores, mediaDe, caps)) }}>🎲 Otros capitanes</button>
+            <button className="sec" disabled={lanzando} onClick={() => { vibra(10); setCaps(sortearCapitanes(jugadores, mediaDe, caps)) }}>🎲 Al azar</button>
             <button disabled={lanzando} onClick={lanzar}>{lanzando ? 'Lanzando…' : '🪙 ¿Quién empieza?'}</button>
           </div>
           <button className="sec mt8" style={{ width: '100%' }} onClick={onCancelar}>Cancelar</button>
@@ -276,13 +289,15 @@ export function EquiposCapitanes({ jugadores, mediaDe, equipos, onListo, onCance
 /* ---------------- Draft a distancia (cada capitán en su móvil) ---------------- */
 // Lo ve todo el mundo. Elige el capitán al que le toca (o el admin por él).
 // Se refresca solo cada pocos segundos mientras esté abierto.
-export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe, equipos, onCambio }: {
+export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe: mediaPub, equipos, onCambio }: {
   partido: number; yo: any; admin: boolean; perfiles: any[]; mediaDe: (id: string) => number
   equipos: [Equipo, Equipo]; onCambio: () => void
 }) {
   const [d, setD] = useState<any>(null)
   const [el, setEl] = useState<any[]>([])
   const [turnoSrv, setTurnoSrv] = useState<Eq | null | undefined>(undefined) // lo dice Supabase (script 66)
+  // Medias de los que juegan, con los externos. Supabase solo se las da a los dos capitanes y mientras dura el draft (script 69)
+  const [medCap, setMedCap] = useState<Record<string, number> | null>(null)
   const [busy, setBusy] = useState(false)
   const jug = useMemo(() => Object.fromEntries(perfiles.map((j) => [j.id, j])), [perfiles])
 
@@ -304,8 +319,20 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe, equipos, on
     return () => clearInterval(t)
   }, [partido])
 
+  const soyCapitan = !!d && (d.capitan_a === yo.id || d.capitan_b === yo.id)
+  useEffect(() => {
+    setMedCap(null)
+    if (!soyCapitan || admin) return
+    let vale = true
+    supabase.rpc('draft_medias', { p_partido: partido }).then((r) => {
+      if (vale && !r.error && r.data?.length) setMedCap(Object.fromEntries((r.data as any[]).map((x) => [x.jugador_id, x.media])))
+    })
+    return () => { vale = false }
+  }, [soyCapitan, admin, partido, d?.created_at])
+
   if (!d) return null
-  const oculta = (id: string) => !admin && !!jug[id]?.es_externo
+  const mediaDe = (id: string) => medCap?.[id] ?? mediaPub(id)
+  const oculta = (id: string) => !admin && !medCap && !!jug[id]?.es_externo
   const visibles = (ids: string[]) => ids.filter((i) => !oculta(i))
   const a = [d.capitan_a, ...el.filter((x) => x.equipo === 'A').map((x) => x.jugador_id)]
   const b = [d.capitan_b, ...el.filter((x) => x.equipo === 'B').map((x) => x.jugador_id)]
@@ -361,6 +388,7 @@ export function DraftEnVivo({ partido, yo, admin, perfiles, mediaDe, equipos, on
       </div>
       <Balanza a={visibles(a)} b={visibles(b)} mediaDe={mediaDe} equipos={equipos} />
       {[...a, ...b].some(oculta) && <p className="mut fs12" style={{ textAlign: 'center' }}>Sin contar a los externos: su media es privada. Los turnos sí la tienen en cuenta.</p>}
+      {medCap && [...a, ...b, ...libres].some((i) => jug[i]?.es_externo) && <p className="mut fs12" style={{ textAlign: 'center' }}>👑 La media de los externos solo la veis los capitanes, y solo durante el draft.</p>}
       {capTurno && (
         <div className={'em-turno' + (meToca ? ' mio' : '')} style={eqTurno?.ui ? { ['--eq' as any]: eqTurno.ui } : undefined}>
           <Avatar p={capTurno} size={34} />

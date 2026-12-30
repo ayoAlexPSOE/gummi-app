@@ -896,7 +896,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
                 <Calidad valor={calidadExt} onCambio={setCalidadExt} />
                 <button type="submit" disabled={!nuevoExt.trim() || busy}>Añadir</button>
               </form>
-              <p className="mut fs12 mb0">La calidad (1-10) sirve para igualar los equipos y solo la ves tú; si no la pones, cuenta como un 5. Un externo no necesita cuenta: se guardan sus partidos y, si un día se la creas, lo vinculas desde Plantilla y conserva todo.</p>
+              <p className="mut fs12 mb0">La calidad (1-10) sirve para igualar los equipos y solo la veis tú y, durante un draft, los capitanes; si no la pones, cuenta como un 5. Un externo no necesita cuenta: se guardan sus partidos y, si un día se la creas, lo vinculas desde Plantilla y conserva todo.</p>
             </div>
           )}
         </>

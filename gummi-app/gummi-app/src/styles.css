@@ -1093,9 +1093,11 @@ button.modo-eq small { color:var(--mut); font-weight:500; font-size:12.5px; line
 .em-media.grande { font-size:28px; }
 .em-fila button.mini { padding:6px 10px; font-size:12px; background:transparent; color:var(--eq, var(--txt)); border:1.5px solid var(--eq, var(--line)); }
 .em-col.turno { box-shadow:0 0 0 2px var(--eq, #fff); }
-.em-caps { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.em-caps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .em-cap { display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; border-top:3px solid var(--eq, var(--line)); }
-.em-cap b { font-size:16px; }
+.em-cap b { font-size:16px; max-width:100%; overflow-wrap:anywhere; }
+.em-elige { position:relative; width:100%; min-height:42px; margin-top:4px; display:grid; place-items:center; border:1.5px solid var(--line); border-radius:12px; font-weight:700; font-size:14px; }
+.em-elige select { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; font-size:16px; } .em-elige:focus-within { border-color:var(--acc); }
 .em-moneda { font-size:44px; text-align:center; margin:6px 0 10px; }
 .em-moneda.gira { animation:em-moneda 1.1s cubic-bezier(.3,.7,.4,1); }
 @keyframes em-moneda { 0% { transform:translateY(0) rotateY(0); } 45% { transform:translateY(-60px) rotateY(900deg); } 100% { transform:translateY(0) rotateY(1800deg); } }
