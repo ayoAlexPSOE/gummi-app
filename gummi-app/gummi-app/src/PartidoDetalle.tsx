@@ -130,7 +130,9 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
     setP(pp.data)
     setPerfiles(pr.data || [])
     setConv(cv.data || [])
-    setPart(pa.data || [])
+    // Por orden alfabético: el orden en que llegan delataría en qué orden se eligieron en el draft
+    const nom = Object.fromEntries((pr.data || []).map((x: any) => [x.id, x.apodo || x.nombre]))
+    setPart([...(pa.data || [])].sort((x: any, y: any) => (nom[x.jugador_id] || '').localeCompare(nom[y.jugador_id] || '', 'es')))
     configuracion().then((cf) => { if (!cf.error && cf.data?.plazas) setPlazas(cf.data.plazas) })
     // Admin: votos de este partido (quién ha votado qué), si tiene activado verlos
     if (yo.rol === 'admin' && (pp.data?.estado === 'jugado' || pp.data?.estado === 'cerrado')) {
@@ -327,6 +329,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
       if (eq && eq !== x.equipo && await fallo(await supabase.from('participaciones').update({ equipo: eq }).eq('partido_id', id).eq('jugador_id', x.jugador_id))) return
     }
     const nuevas = filas.filter((f) => !part.some((x) => x.jugador_id === f.jugador_id))
+      .sort((x, y) => nombre(x.jugador_id).localeCompare(nombre(y.jugador_id), 'es')) // sin rastro del orden de elección
     if (nuevas.length && await fallo(await supabase.from('participaciones').insert(nuevas))) return
     const cambios: any = p.estado === 'convocatoria' ? { estado: 'equipos' } : {}
     if (colores) { cambios.color_a = colores[0]; cambios.color_b = colores[1] }

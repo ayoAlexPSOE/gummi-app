@@ -63,7 +63,9 @@ with c(script, que, ok) as (values
   ('64_granada_pleno',    'Granada de pleno al 15',      (select prosrc from pg_proc where oid = to_regprocedure('public.resolver_quiniela()')) like '%no han llegado%'),
   ('65_leyenda_club',     'pista del club en la leyenda', (select prosrc from pg_proc where oid = to_regprocedure('public._leyenda_pistas(integer,integer)')) like '%any (s.clubes)%'),
   ('66_medias_externos_privadas', 'media de los externos privada', to_regprocedure('public.draft_turno(bigint)') is not null and (select prosrc from pg_proc where oid = to_regprocedure('public.medias_publicas()')) like '%es_externo%'),
-  ('69_draft_medias',    'medias para los capitanes',   to_regprocedure('public.draft_medias(bigint)') is not null)
+  ('69_draft_medias',    'medias para los capitanes',   to_regprocedure('public.draft_medias(bigint)') is not null),
+  ('70_draft_secreto',   'draft secreto',               to_regprocedure('public.draft_elegidos(bigint)') is not null),
+  ('71_draft_turnos',    'draft: máximo 2 seguidas',    (select prosrc from pg_proc where oid = to_regprocedure('public._draft_turno(bigint)')) like '%v_penultimo%')
 )
 select script, que, case when coalesce(ok, false) then '✅ bien' else '❌ FALTA' end as estado
 from c order by script;

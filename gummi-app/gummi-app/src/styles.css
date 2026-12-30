@@ -1103,6 +1103,8 @@ button.modo-eq small { color:var(--mut); font-weight:500; font-size:12.5px; line
 @keyframes em-moneda { 0% { transform:translateY(0) rotateY(0); } 45% { transform:translateY(-60px) rotateY(900deg); } 100% { transform:translateY(0) rotateY(1800deg); } }
 .em-turno { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; margin:8px 0; background:color-mix(in srgb, var(--eq, #fff) 14%, transparent); border:1.5px solid var(--eq, var(--line)); }
 .em-turno b { font-size:16px; }
+.em-secreto { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; padding:22px 16px; } .em-secreto > span:first-child { font-size:38px; line-height:1; }
+.em-avance { width:min(100%,240px); height:8px; border-radius:99px; background:var(--line); overflow:hidden; } .em-avance i { display:block; height:100%; background:var(--acc); transition:width .4s; }
 @media (prefers-reduced-motion: reduce) { .em-moneda.gira { animation:none; } }
 
 /* ---------- Gráfica de la evolución de la media (perfil) ---------- */
