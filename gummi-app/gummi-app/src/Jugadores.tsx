@@ -122,7 +122,7 @@ export default function Jugadores({ yo }: { yo: any }) {
     <>
       <OnceIdeal perfiles={lista} onFicha={(id) => setFicha(id)} />
       <h2>Plantilla ({lista.length})</h2>
-      {admin && <p className="mut">Las medias (0-99) las ve todo el mundo en las cartas, menos las de los externos, que solo las ves tú. Los votos son privados. A los externos y a quien aún no tenga votos les pones tu nota a mano (del 0 al 10, en ⋯).</p>}
+      {admin && <p className="mut">Las medias (0-99) las ve todo el mundo en las cartas, menos las de los externos, que solo las veis tú y, durante un draft, los capitanes. Los votos son privados. A los externos y a quien aún no tenga votos les pones tu nota a mano (del 0 al 10, en ⋯).</p>}
       {(
         <div className="grid2 mb10">
           <button className={'sec mini' + (verCartas ? ' on2' : '')} onClick={() => setVerCartas(true)}>🃏 Cartas</button>

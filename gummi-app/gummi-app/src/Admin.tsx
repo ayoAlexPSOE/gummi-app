@@ -230,7 +230,7 @@ export default function Admin({ yo, onBack, onPartido, onTab }: {
           <Calidad valor={calidad} onCambio={setCalidad} />
           <button type="submit" disabled={busy || !nombre.trim()}>Añadir</button>
         </form>
-        <p className="mut fs12 mb0">La calidad (1-10) sirve para igualar los equipos y solo la ves tú. Si no la pones, cuenta como un 5. Se cambia en Plantilla › Lista › ⋯</p>
+        <p className="mut fs12 mb0">La calidad (1-10) sirve para igualar los equipos y solo la veis tú y, durante un draft, los capitanes. Si no la pones, cuenta como un 5. Se cambia en Plantilla › Lista › ⋯</p>
       </div>
 
       <h2>🏆 Temporada y logros</h2>
