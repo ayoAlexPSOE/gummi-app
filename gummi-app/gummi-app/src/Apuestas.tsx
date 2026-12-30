@@ -1,6 +1,6 @@
 // Juegos con Gummis, las monedas de la app (nada de dinero real).
 // Apostar: a los partidos de la peña con equipos hechos, con cuotas automáticas (script 35).
-// Quiniela: 1ª, 2ª y el Granada (QuinielaLiga). Leyenda: el futbolista del día. Penaltis: duelos entre jugadores (script 67).
+// Quiniela: 1ª, 2ª y el Granada (QuinielaLiga). Leyenda: el futbolista del día. Penaltis: duelos entre jugadores (script 67). Ruleta (script 68).
 // El saldo lo lleva App (se ve siempre arriba).
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -13,6 +13,7 @@ import Avatar from './Avatar'
 import QuinielaLiga from './QuinielaLiga'
 import Leyenda from './Leyenda'
 import Penaltis from './Penaltis'
+import Ruleta from './Ruleta'
 import { useAMedias } from './movil'
 
 type Cuota = { mercado: string; opcion: string; etiqueta: string | null; cuota: number }
@@ -22,7 +23,7 @@ const num = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2,
 const MERCADO: Record<string, string> = { ganador: 'Quién gana', mas: 'Goles', menos: 'Goles', marca: 'Marca', mvp: 'MVP' }
 
 export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo: any; saldo: number | null; onSaldo: () => void; inicial?: 'pena' | 'liga' | 'penaltis' }) {
-  const [vista, setVista] = useState<'pena' | 'liga' | 'leyenda' | 'penaltis'>(inicial)
+  const [vista, setVista] = useState<'pena' | 'liga' | 'leyenda' | 'penaltis' | 'ruleta'>(inicial)
   const [partidos, setPartidos] = useState<any[]>([])
   const [cuotas, setCuotas] = useState<Record<number, Cuota[]>>({})
   const [part, setPart] = useState<any[]>([])
@@ -113,8 +114,10 @@ export default function Apuestas({ yo, saldo, onSaldo, inicial = 'pena' }: { yo:
         <button className={'sec' + (vista === 'liga' ? ' on2' : '')} onClick={() => setVista('liga')}><span>📝</span>Quiniela</button>
         <button className={'sec' + (vista === 'leyenda' ? ' on2' : '')} onClick={() => setVista('leyenda')}><span>🧩</span>Leyenda</button>
         <button className={'sec' + (vista === 'penaltis' ? ' on2' : '')} onClick={() => setVista('penaltis')}><span>🥅</span>Penaltis</button>
+        <button className={'sec' + (vista === 'ruleta' ? ' on2' : '')} onClick={() => setVista('ruleta')}><span>🎰</span>Ruleta</button>
       </div>
 
+      {vista === 'ruleta' && <Ruleta yo={yo} saldo={saldo} onSaldo={onSaldo} />}
       {vista === 'penaltis' && <Penaltis yo={yo} saldo={saldo} onSaldo={onSaldo} />}
       {vista === 'leyenda' && <Leyenda onMonedas={onSaldo} />}
       {vista === 'liga' && <QuinielaLiga yo={yo.id} onMonedas={onSaldo} />}

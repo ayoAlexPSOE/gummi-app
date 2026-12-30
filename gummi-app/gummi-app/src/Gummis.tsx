@@ -6,7 +6,7 @@ import { miles } from './util'
 
 const GANAR: [string, [string, string][]][] = [
   ['⚽ En los partidos', [['Jugar', '+150'], ['Ganar', '+50'], ['Cada gol', '+20'], ['Cada asistencia', '+10'], ['Salir en el once ideal', '+50'], ['Ser MVP', '+250']]],
-  ['🎮 En los juegos', [['Apostar', 'según la cuota'], ['Quiniela, cada acierto', '+15'], ['Quiniela, el pleno', '25.000'], ['Leyenda del día', 'de 10 a 50'], ['Penaltis', 'lo que os juguéis']]],
+  ['🎮 En los juegos', [['Apostar', 'según la cuota'], ['Quiniela, cada acierto', '+15'], ['Quiniela, el pleno', '25.000'], ['Leyenda del día', 'de 10 a 50'], ['Penaltis', 'lo que os juguéis'], ['Ruleta', 'hasta 35 a 1']]],
 ]
 
 export default function Gummis({ saldo, onTienda }: { saldo: number | null; onTienda: () => void }) {

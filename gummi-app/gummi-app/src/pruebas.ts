@@ -2,10 +2,12 @@
 // La base de datos es la misma que la de producción, así que aquí se atrapan todas las llamadas que gastan
 // o ganan Gummis y se resuelven en este móvil, sin llegar a Supabase. En producción este archivo no hace nada.
 // Si se añade un juego o una compra nueva, hay que atraparla también aquí.
+import { MAX_TIRADA, TIRADAS_DIA, ganadoras, premioDe, total } from './reglasRuleta'
+
 const CLAVE = 'gummi-pruebas'
 export const SALDO_PRUEBAS = 10000
-type Estado = { saldo: number; duelos: any[]; apuestas: any[]; items: string[]; cartas: string[]; n: number }
-const vacio = (): Estado => ({ saldo: SALDO_PRUEBAS, duelos: [], apuestas: [], items: [], cartas: [], n: 1 })
+type Estado = { saldo: number; duelos: any[]; apuestas: any[]; items: string[]; cartas: string[]; tiradas: any[]; n: number }
+const vacio = (): Estado => ({ saldo: SALDO_PRUEBAS, duelos: [], apuestas: [], items: [], cartas: [], tiradas: [], n: 1 })
 let mem: Estado | null = null
 const leer = (): Estado => {
   if (!mem) { try { mem = { ...vacio(), ...JSON.parse(localStorage.getItem(CLAVE) || '{}') } } catch { mem = vacio() } }
@@ -38,6 +40,9 @@ export function retoDePrueba(rival: string, importe: number) {
   guardar()
 }
 export const quitarLimitePruebas = () => { const e = leer(); e.duelos.forEach((d) => { for (const k of ['created_at', 'jugado_at']) if (d[k]) d[k] = new Date(new Date(d[k]).getTime() - 86400000).toISOString() }); guardar() }
+
+export const quitarLimiteRuleta = () => { const e = leer(); e.tiradas.forEach((t) => { t.created_at = new Date(new Date(t.created_at).getTime() - 86400000).toISOString() }); guardar() }
+const tiradasQuedan = (e: Estado) => Math.max(0, TIRADAS_DIA - e.tiradas.filter((t) => hoy(t.created_at)).length)
 
 function ranking(e: Estado) {
   const m: Record<string, any> = {}
@@ -88,6 +93,18 @@ async function atrapar(sb: any, fn: string, a: any): Promise<any> {
     }
     case 'penalti_rechazar': { const d = e.duelos.find((x) => x.id === a.p_id); if (d) d.estado = 'fuera'; guardar(); return bien() }
     case 'penalti_visto': { const d = e.duelos.find((x) => x.id === a.p_id); if (d) d.visto = true; guardar(); return bien() }
+    // ---- ruleta: igual que en el servidor, pero el número sale aquí ----
+    case 'ruleta_estado': return bien({ quedan: tiradasQuedan(e), ultimos: e.tiradas.slice(0, 20).map((t) => t.numero) })
+    case 'ruleta_ranking': return bien(e.tiradas.length ? [{ jugador_id: await yo(sb), tiradas: e.tiradas.length, balance: e.tiradas.reduce((s, t) => s + t.premio - t.apostado, 0), mejor: Math.max(...e.tiradas.map((t) => t.premio - t.apostado)) }] : [])
+    case 'ruleta_girar': {
+      if (tiradasQuedan(e) < 1) return mal('Ya has gastado tus 10 tiradas de hoy. Vuelve mañana')
+      const m = a.p_apuestas, apostado = total(m)
+      if (!apostado || apostado > MAX_TIRADA) return mal('Se pueden jugar 200 Gummis por tirada como mucho')
+      if (!pagar(apostado)) return mal('No tienes Gummis suficientes')
+      const numero = crypto.getRandomValues(new Uint32Array(1))[0] % 37, premio = premioDe(m, numero)
+      e.saldo += premio; e.tiradas.unshift({ numero, apostado, premio, created_at: new Date().toISOString() }); guardar()
+      return bien({ id: e.tiradas.length, numero, apostado, premio, ganadoras: ganadoras(m, numero), saldo: e.saldo, quedan: tiradasQuedan(e) })
+    }
     // ---- apuestas a los partidos: se quedan pendientes, no se resuelven ----
     case 'apostar': {
       const c = await sb.rpcReal('cuotas_partido', { p_partido: a.p_partido })

@@ -32,12 +32,13 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (30 dic 2026, 02:30)
+## ESTADO (30 dic 2026, 03:00)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
 - Producción: **v2.1.1**, subida el 30 de diciembre de 2026 a petición de Alex: los nombres de los externos ya no salen en vertical en el móvil. (La 2.0.0 salió el 24; la 2.0.1 y la 2.1.0, el 27.) La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
-- `apuestas` lleva además, sin subir a producción: el juego de penaltis (Juegos › Penaltis; `Penaltis.tsx`, `PenaltisEscena.tsx`, `PenaltisMuneco.tsx`).
-- Alex está pensando qué meter en la 3.0. Ideas: ruleta de casino con Gummis (individual y quizá una común cada noche; límites propuestos, sin decidir: 200 por tirada, 50 a un número, 10 tiradas al día). No empezar nada hasta que lo diga.
+- `apuestas` lleva además, sin subir a producción: el juego de penaltis (Juegos › Penaltis; `Penaltis.tsx`, `PenaltisEscena.tsx`, `PenaltisMuneco.tsx`). También la ruleta (Juegos › Ruleta; `Ruleta.tsx`, `RuletaRueda.tsx`, `reglasRuleta.ts`).
+- **Falta por ejecutar el 68** (`68_ruleta.sql`), antes de subir la ruleta a producción. En `apuestas` no hace falta.
+- Alex está pensando qué meter en la 3.0. Idea sin decidir: una ruleta común cada noche, con un solo número para toda la peña.
 - Scripts ejecutados por Alex, según él: todos, hasta el 67 incluido. Antes de subir los penaltis, confirma que el 67 es la última versión: `select to_regprocedure('public.penaltis_quedan()') is not null;` tiene que dar `true`.
 
 Volver a la 1 si hiciera falta (solo con su sí): un commit nuevo en `main` con el contenido de `backup/v1.5.21`, sin forzar. Los datos no se tocan: la 1 funciona con la misma base de datos.
@@ -71,6 +72,8 @@ Menú: Inicio, Partidos, Peña (ranking y plantilla), Juegos (apuestas, quiniela
 - La primera hoja de Novedades es la felicitación de Navidad (`ArbolNavidad.tsx`). Sale sola del 1 de diciembre al 6 de enero.
 
 **Penaltis** (67, sin lanzar): duelo entre dos con cuenta; cada uno elige 5 tiros y 5 paradas (I/C/D, según se ve en pantalla). Gol si no coinciden; si empatan tras los 5, no gana nadie y se devuelve. De 0 a 200 Gummis cada uno, apartados al retar; máximo 5 tandas al día por persona; caduca a las 48 h. La tabla `penaltis` no se puede leer desde la app: lo elegido solo sale por las funciones cuando ya se ha jugado. Las animaciones van con `element.animate()`, así que se ven en los tres estilos.
+
+**Ruleta** (68, sin lanzar): europea, del 0 al 36. Pleno 35 a 1, caballo 17, calle 11, cuadro 8, seisena 5, docena y columna 2, sencillas 1. Máximo 200 Gummis por tirada (50 por número cubierto en las apuestas pequeñas) y 10 tiradas al día; los límites los propuso Claude y Alex aún no los ha confirmado. El número lo saca el servidor. Las reglas están repetidas en `reglasRuleta.ts` y en `_ruleta_numeros()`: si cambian, en los dos sitios.
 
 **Gummis en las ramas de prueba:** en `apuestas` y `beta` el saldo es aparte (10.000, guardado en el móvil). `pruebas.ts` atrapa las llamadas que gastan o ganan Gummis y no llegan a Supabase. **Todo juego o compra nueva hay que atraparlo también ahí.** Lo demás (votos, partidos, convocatorias…) sí es real en las ramas de prueba.
 
