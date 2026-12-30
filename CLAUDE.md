@@ -32,10 +32,12 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (30 dic 2026, 16:15)
+## ESTADO (30 dic 2026, 19:05)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
-- Producción: **v2.2.0**, subida el 30 de diciembre de 2026 a petición de Alex: el admin puede elegir a los capitanes del draft, y los capitanes ven las medias de todos, también las de los externos, mientras dura. (La 2.1.1, del mismo día, arregló los nombres de los externos en vertical.)
+- Producción: **v2.3.0**, subida el 30 de diciembre de 2026 a petición de Alex: lo elegido en el draft es secreto hasta que están los equipos, los equipos salen por orden alfabético y cada ronda del draft elige uno de cada equipo (2 seguidas como mucho).
+- **Faltan por ejecutar el 70** (`70_draft_secreto.sql`) **y el 71** (`71_draft_turnos.sql`).
+- Antes, la v2.2.0, subida el 30 de diciembre de 2026 a petición de Alex: el admin puede elegir a los capitanes del draft, y los capitanes ven las medias de todos, también las de los externos, mientras dura. (La 2.1.1, del mismo día, arregló los nombres de los externos en vertical.)
 - **Falta por ejecutar el 69** (`69_draft_medias.sql`): sin él, los capitanes siguen viendo «–» en los externos.
 - Historial: (La 2.0.0 salió el 24; la 2.0.1 y la 2.1.0, el 27.) La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
 - `apuestas` lleva lo mismo que producción. Lo nuevo empieza ahí.
