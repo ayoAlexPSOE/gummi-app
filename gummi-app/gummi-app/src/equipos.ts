@@ -37,3 +37,22 @@ export function elegirColores(): [string, string] {
 
 // Nombre del equipo: "Blancos" si tiene color; si no, "Equipo A".
 export const nombreEquipo = (letra: 'A' | 'B', idColor?: string | null) => color(idColor)?.plural || `Equipo ${letra}`
+
+// Cambios de última hora con los equipos hechos: unos salen y otros entran, sin rehacer nada.
+// Quien entra ocupa el hueco de quien sale. Si no hay hueco, va al equipo con menos gente (o al más flojo si van iguales).
+// A los demás no se les mueve.
+type Letra = 'A' | 'B'
+export function cambiarEnEquipos(equipos: Record<string, Letra>, salen: string[], entran: string[], nota: (id: string) => number) {
+  const r = { ...equipos }
+  const de = (e: Letra) => Object.keys(r).filter((id) => r[id] === e)
+  const suma = (e: Letra) => de(e).reduce((s, id) => s + nota(id), 0)
+  const dif = () => de('A').length - de('B').length
+  const huecos: Letra[] = []
+  for (const id of salen) if (r[id]) { huecos.push(r[id]); delete r[id] }
+  for (const id of entran) {
+    if (r[id]) continue
+    const d = dif()
+    r[id] = huecos.shift() || (d < 0 ? 'A' : d > 0 ? 'B' : suma('A') <= suma('B') ? 'A' : 'B')
+  }
+  return r
+}
