@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
 import { aviso, confirmar } from './dialogos'
 import { configuracion, guardarCalidad, invalidar, perfilesActivos, medias as mediasPublicas } from './datos'
@@ -9,7 +9,7 @@ import Calidad, { aCalidad } from './Calidad'
 import Comentarios from './Comentarios'
 import FotoPartido from './FotoPartido'
 import { Cargando, anadirCalendario, compartir, useAMedias, vibra } from './movil'
-import { COLORES, color, elegirColores, nombreEquipo, seParecen } from './equipos'
+import { COLORES, cambiarEnEquipos, color, elegirColores, nombreEquipo, seParecen } from './equipos'
 import { compartirImagen } from './imagen'
 import { puedeSerCapitan, EquiposAMano, EquiposCapitanes, DraftEnVivo } from './EquiposModos'
 
@@ -109,6 +109,10 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
   const [plazas, setPlazas] = useState(PLAZAS_DEFECTO)
   const [haciendoImg, setHaciendoImg] = useState(false)
   const [nuevoExt, setNuevoExt] = useState('')
+  const convRef = useRef<any[]>([]) // la convocatoria tal como está guardada
+  const cola = useRef<Promise<any>>(Promise.resolve())
+  const [ajustando, setAjustando] = useState(0) // cambios de convocatoria pasando a los equipos
+  const nombreDe = useRef<Record<string, string>>({}) // nombres de los externos recién creados
   const [calidades, setCalidades] = useState<Record<string, string>>({}) // calidad 1-10 puesta a mano (solo admin)
   const [calidadExt, setCalidadExt] = useState('') // calidad 1-10 del externo nuevo
   const [votosP, setVotosP] = useState<{ votos: any[]; mvp: any[]; permitido: boolean } | null>(null) // solo admin
@@ -129,7 +133,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
       .then((r) => setEntrenadores(r.error ? [] : (r.data || []).map((x: any) => x.entrenador_id)))
     setP(pp.data)
     setPerfiles(pr.data || [])
-    setConv(cv.data || [])
+    setConv(cv.data || []); convRef.current = cv.data || []
     // Por orden alfabético: el orden en que llegan delataría en qué orden se eligieron en el draft
     const nom = Object.fromEntries((pr.data || []).map((x: any) => [x.id, x.apodo || x.nombre]))
     setPart([...(pa.data || [])].sort((x: any, y: any) => (nom[x.jugador_id] || '').localeCompare(nom[y.jugador_id] || '', 'es')))
@@ -217,10 +221,57 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
 
   const recargarConv = async () => {
     const r = await supabase.from('convocatorias').select('*').eq('partido_id', id)
+    if (r.error) return
+    const antes = convocados(convRef.current, id, plazas).titulares
+    convRef.current = r.data || []
     setConv(r.data || [])
+    // Con los equipos hechos, un cambio en la convocatoria pasa solo a los equipos (de uno en uno, por si se toca rápido)
+    cola.current = cola.current.then(() => pasarAEquipos(antes)).catch(() => {})
+    await cola.current
+  }
+  const pasarAEquipos = async (antes: string[]) => {
+    if (!admin || p.estado !== 'equipos' || draftActivo) return
+    const ahora = convocados(convRef.current, id, plazas).titulares
+    const salen = antes.filter((j) => !ahora.includes(j)), entran = ahora.filter((j) => !antes.includes(j))
+    if (salen.length || entran.length) await aplicarCambios(salen, entran)
+  }
+  const aplicarCambios = async (salen: string[], entran: string[]) => {
+    const pa = await supabase.from('participaciones').select('*').eq('partido_id', id)
+    if (pa.error) return aviso(pa.error.message, 'error')
+    if (!pa.data.length) return
+    const viejos: Record<string, Eq> = Object.fromEntries(pa.data.map((x: any) => [x.jugador_id, x.equipo]))
+    const nuevos = cambiarEnEquipos(viejos, salen, entran, notaDe)
+    if (!(await escribirEquipos(pa.data, nuevos))) return
+    // Si estaba editando los equipos, el cambio entra también en lo que tiene a medias
+    setBorrador((b) => (b ? cambiarEnEquipos(b, salen, entran, notaDe) : b))
+    const t: string[] = []
+    const quien = (j: string) => nombreDe.current[j] || nombre(j)
+    const fuera = salen.filter((j) => viejos[j]), dentro = entran.filter((j) => !viejos[j])
+    if (fuera.length) t.push(`${fuera.map(quien).join(', ')} fuera de los equipos`)
+    for (const j of dentro) t.push(`${quien(j)} entra en ${nombreEquipo(nuevos[j], colorDe(nuevos[j])).toLowerCase()}`)
+    if (t.length) aviso('🔁 ' + t.join('. '), 'ok')
+    await cargar(true)
+  }
+  // Guarda solo lo que cambia entre lo que hay y lo nuevo. Devuelve false si algo falla
+  const escribirEquipos = async (hay: any[], b: Record<string, Eq>) => {
+    const fallo = async (r: any) => { if (r.error) { aviso(r.error.message, 'error'); await cargar(true); return true } return false }
+    const salen = hay.filter((x) => !b[x.jugador_id]).map((x) => x.jugador_id)
+    if (salen.length && await fallo(await supabase.from('participaciones').delete().eq('partido_id', id).in('jugador_id', salen))) return false
+    for (const x of hay) {
+      const eq = b[x.jugador_id]
+      if (eq && eq !== x.equipo && await fallo(await supabase.from('participaciones').update({ equipo: eq }).eq('partido_id', id).eq('jugador_id', x.jugador_id))) return false
+    }
+    const nuevas = Object.keys(b).filter((j) => !hay.some((x) => x.jugador_id === j))
+      .sort((x, y) => nombre(x).localeCompare(nombre(y), 'es')) // sin rastro del orden de elección
+      .map((j) => ({ partido_id: id, jugador_id: j, equipo: b[j], posicion: perfilDe(j)?.posicion ?? null }))
+    return !(nuevas.length && await fallo(await supabase.from('participaciones').insert(nuevas)))
   }
 
   const setResp = async (jugador_id: string, respuesta: string) => {
+    setAjustando((n) => n + 1)
+    try { await guardarResp(jugador_id, respuesta) } finally { setAjustando((n) => n - 1) }
+  }
+  const guardarResp = async (jugador_id: string, respuesta: string) => {
     vibra()
     setConv((cs) => respuestaLocal(cs, id, jugador_id, respuesta))
     if (!respuesta) {
@@ -234,7 +285,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
       )
       if (error) return aviso(error.message, 'error')
     }
-    recargarConv()
+    await recargarConv()
   }
 
   // ---------- equipos ----------
@@ -242,6 +293,9 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
   const { titulares, reservas } = convocados(conv, id, plazas)
   const confirmados = titulares.map((jid) => perfilDe(jid)).filter(Boolean) as any[]
   const reservaDe = (jid: string) => reservas.indexOf(jid)
+  // Equipos descuadrados con la convocatoria: quién sobra (ya no viene) y quién falta (viene y no tiene equipo)
+  const sobran = part.filter((x) => respDe(x.jugador_id) !== 'voy').map((x) => x.jugador_id as string)
+  const faltan = part.length ? titulares.filter((j) => perfilDe(j) && !part.some((x) => x.jugador_id === j)) : []
 
   const mediaDe = (jid: string) =>
     notas[jid]?.nota != null ? Math.round(Number(notas[jid].nota)) : mediasPub[jid] != null ? Math.round(mediasPub[jid]) : NOTA_DEFECTO * 10
@@ -289,16 +343,9 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
   }
 
   // Editar los equipos ya hechos sin rehacerlos: parte de los equipos guardados.
-  // Si alguien se apuntó después, entra en el equipo con menos jugadores.
+  // Quien ya no viene sale, y quien se apuntó después ocupa su hueco.
   const editarEquipos = () => {
-    const b: Record<string, Eq> = {}
-    for (const x of part) b[x.jugador_id] = x.equipo as Eq
-    for (const jid of confirmados) {
-      if (b[jid] || !perfiles.some((x) => x.id === jid)) continue
-      const nA = Object.values(b).filter((e) => e === 'A').length
-      const nB = Object.values(b).length - nA
-      b[jid] = nA <= nB ? 'A' : 'B'
-    }
+    const b = cambiarEnEquipos(Object.fromEntries(part.map((x) => [x.jugador_id, x.equipo as Eq])), sobran, faltan, notaDe)
     vibra(15)
     setColores(p.color_a && p.color_b ? [p.color_a, p.color_b] : elegirColores())
     setBorrador(b)
@@ -314,23 +361,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
   const guardarEquipos = async () => {
     if (!borrador) return
     setBusy(true)
-    const filas = Object.entries(borrador).map(([jid, eq]) => ({
-      partido_id: id,
-      jugador_id: jid,
-      equipo: eq,
-      posicion: perfiles.find((x) => x.id === jid)?.posicion ?? null,
-    }))
-    // Solo se toca lo que cambia (así no se pierde nada de lo ya guardado si algo falla a medias)
-    const fallo = async (r: any) => { if (r.error) { setBusy(false); aviso(r.error.message, 'error'); await cargar(); return true } return false }
-    const salen = part.filter((x) => !borrador[x.jugador_id]).map((x) => x.jugador_id)
-    if (salen.length && await fallo(await supabase.from('participaciones').delete().eq('partido_id', id).in('jugador_id', salen))) return
-    for (const x of part) {
-      const eq = borrador[x.jugador_id]
-      if (eq && eq !== x.equipo && await fallo(await supabase.from('participaciones').update({ equipo: eq }).eq('partido_id', id).eq('jugador_id', x.jugador_id))) return
-    }
-    const nuevas = filas.filter((f) => !part.some((x) => x.jugador_id === f.jugador_id))
-      .sort((x, y) => nombre(x.jugador_id).localeCompare(nombre(y.jugador_id), 'es')) // sin rastro del orden de elección
-    if (nuevas.length && await fallo(await supabase.from('participaciones').insert(nuevas))) return
+    if (!(await escribirEquipos(part, borrador))) { setBusy(false); return }
     const cambios: any = p.estado === 'convocatoria' ? { estado: 'equipos' } : {}
     if (colores) { cambios.color_a = colores[0]; cambios.color_b = colores[1] }
     if (Object.keys(cambios).length) {
@@ -537,12 +568,21 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
       { onConflict: 'partido_id,jugador_id' }
     )
     const fallo = calidadExt ? await guardarCalidad(ins.data.id, calidadExt) : null
-    setBusy(false)
+    nombreDe.current[ins.data.id] = nombreExt
     setNuevoExt(''); setCalidadExt('')
     invalidar('perfiles')
     if (fallo) aviso(`${nombreExt} está apuntado, pero no se ha guardado su calidad. Pónsela en Plantilla › Lista › ⋯`, 'error')
     else aviso(`✅ ${nombreExt} añadido y apuntado`, 'ok')
-    cargar()
+    await cargarPerfilesYConv()
+    setBusy(false)
+  }
+
+  // Tras crear un externo: se recargan los nombres y, si los equipos están hechos, entra en uno
+  const cargarPerfilesYConv = async () => {
+    const pf = await perfilesActivos()
+    if (pf.data) setPerfiles(pf.data)
+    await cargarNotas()
+    await recargarConv()
   }
 
   // Cambiar la calidad de un externo que ya está en el partido
@@ -830,6 +870,12 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
             {renderEquipo('A', idsGuardados('A'), false)}
             {renderEquipo('B', idsGuardados('B'), false)}
           </div>
+          {puedeEditarEquipos && !busy && !ajustando && sobran.length + faltan.length > 0 && (
+            <div className="aviso eq-descuadre">
+              <span>⚠️ Los equipos no cuadran con la convocatoria.{sobran.length > 0 && <> <b>{sobran.map(nombre).join(', ')}</b> ya no {sobran.length > 1 ? 'vienen' : 'viene'}.</>}{faltan.length > 0 && <> <b>{faltan.map(nombre).join(', ')}</b> no {faltan.length > 1 ? 'tienen' : 'tiene'} equipo.</>}</span>
+              <button disabled={busy} onClick={async () => { setBusy(true); await aplicarCambios(sobran, faltan); setBusy(false) }}>🔁 Ponerlos al día</button>
+            </div>
+          )}
           {puedeEditarEquipos && <button className="sec editar-equipos" onClick={editarEquipos}>✏️ Editar equipos</button>}
           {admin && p.estado !== 'cerrado' && selectorColores()}
         </>

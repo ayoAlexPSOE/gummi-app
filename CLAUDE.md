@@ -32,9 +32,10 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (30 dic 2026, 19:05)
+## ESTADO (1 ene 2027, 20:55)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
+- **v2.3.1, en `apuestas` y SIN subir a producción** (rama `equipos-al-dia`, falta el sí de Alex): con los equipos hechos, si el admin quita o mete a alguien en la convocatoria, quien entra ocupa el hueco de quien sale (`cambiarEnEquipos` en `equipos.ts`). Si no cuadran, el admin ve un aviso con el botón «Ponerlos al día». No lleva SQL.
 - Producción: **v2.3.0**, subida el 30 de diciembre de 2026 a petición de Alex: lo elegido en el draft es secreto hasta que están los equipos, los equipos salen por orden alfabético y cada ronda del draft elige uno de cada equipo (2 seguidas como mucho).
 - **Faltan por ejecutar el 70** (`70_draft_secreto.sql`) **y el 71** (`71_draft_turnos.sql`).
 - Antes, la v2.2.0, subida el 30 de diciembre de 2026 a petición de Alex: el admin puede elegir a los capitanes del draft, y los capitanes ven las medias de todos, también las de los externos, mientras dura. (La 2.1.1, del mismo día, arregló los nombres de los externos en vertical.)
