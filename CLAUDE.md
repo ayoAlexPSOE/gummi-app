@@ -32,7 +32,7 @@ Compilar: `cd gummi-app/gummi-app && npm install && npx tsc --noEmit && npm run 
 
 La versión sale de `package.json`: arreglo pequeño, sube el último número; algo nuevo, el de en medio.
 
-## ESTADO (1 ene 2027, 22:40)
+## ESTADO (2 ene 2027, 18:40)
 Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositorio. **Actualiza este apartado cada vez que cambie algo.**
 
 - Producción: **v2.3.1**, subida el 1 de enero de 2027 a petición de Alex: con los equipos hechos, si el admin quita o mete a alguien en la convocatoria, quien entra ocupa el hueco de quien sale (`cambiarEnEquipos` en `equipos.ts`). Si no cuadran, el admin ve un aviso con el botón «Ponerlos al día». No lleva SQL.
@@ -42,6 +42,9 @@ Si esto no cuadra con `git log origin/main` y `package.json`, manda el repositor
 - **Falta por ejecutar el 69** (`69_draft_medias.sql`): sin él, los capitanes siguen viendo «–» en los externos.
 - Historial: (La 2.0.0 salió el 24; la 2.0.1 y la 2.1.0, el 27.) La 2.1.0 trae: calidad 1-10 de los externos, al añadirlos y en la convocatoria (se guarda en `notas_manuales`), desplegable con los externos de otras veces y su media privada en el draft. La 2.0.1 trae: texto de ayuda de la leyenda (naranja del club), carta de los entrenadores en su perfil (bronce, con ENT), nombres largos enteros en el perfil, externos sin carta (plantilla y ranking) y sin poder ser capitanes.
 - `apuestas` lleva además, sin subir a producción: el juego de penaltis (Juegos › Penaltis; `Penaltis.tsx`, `PenaltisEscena.tsx`, `PenaltisMuneco.tsx`). También la ruleta (Juegos › Ruleta; `Ruleta.tsx`, `RuletaRueda.tsx`, `reglasRuleta.ts`).
+- **v2.4.0, también solo en `apuestas`** (2 ene 2027, sin SQL):
+  - Resumen del partido para WhatsApp: botón en Inicio y en el partido jugado (`ResumenPartido.tsx` reúne los datos y `resumen.ts` dibuja el cartel). MVP y once solo salen con la votación cerrada.
+  - Rachas (`rachas.ts`, `EnRacha.tsx`): se calculan en el móvil. Desde 3 victorias o 3 partidos marcando, y desde 5 sin perder o viniendo. Salen en Inicio, en la ficha y en la esquina de la carta (ahí, todas menos la de venir). Sin externos.
 - **Falta por ejecutar el 68** (`68_ruleta.sql`), antes de subir la ruleta a producción. En `apuestas` no hace falta.
 - Alex está pensando qué meter en la 3.0. Idea sin decidir: una ruleta común cada noche, con un solo número para toda la peña.
 - Scripts ejecutados por Alex, según él: todos, hasta el 67 incluido. Antes de subir los penaltis, confirma que el 67 es la última versión: `select to_regprocedure('public.penaltis_quedan()') is not null;` tiene que dar `true`.
