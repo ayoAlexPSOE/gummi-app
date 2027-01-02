@@ -2,6 +2,7 @@
 // pedir lo mismo a Supabase en cada pantalla. Se vacía al tirar hacia abajo, al volver
 // a la app y cada vez que cambias algo que les afecta.
 import { supabase } from './supabase'
+import { traerRachas, type RachaJugador } from './rachas'
 
 const DURACION = 2 * 60 * 1000
 const memoria = new Map<string, { t: number; p: Promise<any> }>()
@@ -74,3 +75,7 @@ export const efectosPuestos = () =>
     for (const x of r.data || []) m[x.jugador_id] = { efecto: x.efecto, color: x.color }
     return { data: m, error: null }   // si falta el script 45, simplemente nadie lleva efecto
   })
+
+// Rachas de todos (id del jugador -> las de ahora y sus récords)
+export const rachas = () =>
+  guardado<Record<string, RachaJugador>>('ranking:rachas', async () => ({ data: await traerRachas(), error: null }))

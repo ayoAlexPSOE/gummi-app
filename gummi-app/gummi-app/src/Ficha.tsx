@@ -6,6 +6,7 @@ import { nombreEquipo } from './equipos'
 import Numero from './Numero'
 import { decimales, fecha, traerTodo } from './util'
 import Avatar from './Avatar'
+import { RachasFicha } from './EnRacha'
 import { Cargando } from './movil'
 import { nombrePos } from './equipos'
 
@@ -222,6 +223,8 @@ export default function Ficha({ id, yo, onBack }: { id: string; yo: any; onBack:
           <div className="mut">{textoRacha}</div>
         </div>
       )}
+
+      <RachasFicha id={id} />
 
       {(mejorComp || peorRival) && (
         <div className="card">

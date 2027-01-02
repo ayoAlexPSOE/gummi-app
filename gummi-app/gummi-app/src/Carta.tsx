@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { abrevPos } from './equipos'
 import { recortar } from './recorte'
+import { Distintivo } from './EnRacha'
+import type { Racha } from './rachas'
 import { carta as defCarta, basePorMedia } from './cartas'
 
 // Todas las cartas del catálogo tienen fondo de imagen (public/cartas/<id>.webp).
@@ -20,7 +22,7 @@ const tamNombre = (n: string) => {
   return { fontSize: '8.2cqw', letterSpacing: '0', whiteSpace: 'normal' as const, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const }
 }
 
-export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any; nota: number | null | undefined; onClick?: () => void; mini?: boolean; ancho?: number; skin?: string | null }) {
+export default function Carta({ p, nota, onClick, mini, ancho, skin, racha }: { p: any; nota: number | null | undefined; onClick?: () => void; mini?: boolean; ancho?: number; skin?: string | null; racha?: Racha | null }) {
   const n = nota == null ? null : Math.round(Number(nota))
   // skin = carta elegida (bronce, oro, navidad…); si no hay, la que toca por media
   const def = defCarta(skin)
@@ -61,6 +63,7 @@ export default function Carta({ p, nota, onClick, mini, ancho, skin }: { p: any;
           <svg className="carta-silueta" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="34" r="19" /><path d="M14 100c0-24 16-38 36-38s36 14 36 38z" /></svg>
         )}
       </span>
+      <Distintivo r={racha} />
       <span className="carta-nombre"><span style={tamNombre(nombre)}>{nombre}</span></span>
       <span className="carta-pie">{(() => { const d = defCarta(tipo); return d ? (d.emoji ? d.emoji + ' ' : '') + d.nombre.toUpperCase() : 'SIN MEDIA' })()}</span>
     </button>

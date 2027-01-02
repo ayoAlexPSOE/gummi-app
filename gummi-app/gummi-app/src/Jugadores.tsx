@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 import Media from './Media'
 import Carta from './Carta'
+import { useRachas } from './EnRacha'
+import { rachaCarta } from './rachas'
 import EfectoCarta, { useEfectosPuestos, type Efecto } from './EfectoCarta'
 import { cartaElegida } from './cartas'
 import { aviso, confirmar } from './dialogos'
@@ -17,6 +19,7 @@ export default function Jugadores({ yo }: { yo: any }) {
   const admin = yo.rol === 'admin'
   const [lista, setLista] = useState<any[]>([])
   const [notas, setNotas] = useState<Record<string, any>>({})
+  const rachas = useRachas()
   const [manuales, setManuales] = useState<Record<string, any>>({})
   const [ficha, setFicha] = useState<string | null>(null)
   const [editId, setEditId] = useState<string | null>(null)
@@ -135,7 +138,7 @@ export default function Jugadores({ yo }: { yo: any }) {
           {lista.filter((j) => !j.es_entrenador && !j.es_externo)
             .sort((a, b) => (Number(notas[b.id]?.nota) || -1) - (Number(notas[a.id]?.nota) || -1))
             .map((j) => {
-              const c = <Carta key={j.id} p={j} nota={notas[j.id]?.nota} skin={j.carta || cartaElegida(j.id)} onClick={() => setFicha(j.id)} />
+              const c = <Carta key={j.id} p={j} nota={notas[j.id]?.nota} skin={j.carta || cartaElegida(j.id)} racha={rachaCarta(rachas?.[j.id])} onClick={() => setFicha(j.id)} />
               return efectos ? <EfectoCarta key={j.id} efecto={(efectos[j.id]?.efecto as Efecto) || null} color={efectos[j.id]?.color}>{c}</EfectoCarta> : c
             })}
         </div>
