@@ -11,6 +11,16 @@ const ataque = (r: any) =>
   (({ delantero: 3, banda: 2.5, medio: 2, defensa: 0, portero: 0 } as any)[r.posicion] || 0) +
   (r.posicion ? 0 : 1) + Number(r.nota) / 10
 
+// Reparto 1-3-2 (delantero, medios, defensas) según ataque
+export function enLineas(filas: any[]): any[][] {
+  const orden = filas.slice().sort((a, b) => ataque(b) - ataque(a))
+  const n = orden.length
+  const delante = n >= 1 ? 1 : 0
+  const atras = n >= 5 ? 2 : n >= 3 ? 1 : 0
+  const medio = n - delante - atras
+  return [orden.slice(0, delante), orden.slice(delante, delante + medio), orden.slice(delante + medio)].filter((f) => f.length)
+}
+
 export default function OnceIdeal({ perfiles, onFicha }: { perfiles: any[]; onFicha?: (id: string) => void }) {
   const [partidos, setPartidos] = useState<any[] | null>(null)
   const [idx, setIdx] = useState(0)
@@ -46,13 +56,7 @@ export default function OnceIdeal({ perfiles, onFicha }: { perfiles: any[]; onFi
   const hay = filas && filas.length > 0
   const cab = filas && filas[0]
 
-  // Reparto 1-3-2 (delantero, medios, defensas) según ataque
-  const orden = (filas || []).slice().sort((a, b) => ataque(b) - ataque(a))
-  const n = orden.length
-  const delante = n >= 1 ? 1 : 0
-  const atras = n >= 5 ? 2 : n >= 3 ? 1 : 0
-  const medio = n - delante - atras
-  const filasCampo = [orden.slice(0, delante), orden.slice(delante, delante + medio), orden.slice(delante + medio)].filter((f) => f.length)
+  const filasCampo = enLineas(filas || [])
 
   const Ficha = ({ r }: { r: any }) => {
     const p = perfiles.find((x) => x.id === r.jugador_id)

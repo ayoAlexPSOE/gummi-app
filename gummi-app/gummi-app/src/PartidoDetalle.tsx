@@ -11,6 +11,7 @@ import FotoPartido from './FotoPartido'
 import { Cargando, anadirCalendario, compartir, useAMedias, vibra } from './movil'
 import { COLORES, cambiarEnEquipos, color, elegirColores, nombreEquipo, seParecen } from './equipos'
 import { compartirImagen } from './imagen'
+import ResumenPartido from './ResumenPartido'
 import { puedeSerCapitan, EquiposAMano, EquiposCapitanes, DraftEnVivo } from './EquiposModos'
 
 type Eq = 'A' | 'B'
@@ -108,6 +109,7 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
   const [mvp, setMvp] = useState<any[]>([])
   const [plazas, setPlazas] = useState(PLAZAS_DEFECTO)
   const [haciendoImg, setHaciendoImg] = useState(false)
+  const [verResumen, setVerResumen] = useState(false)
   const [nuevoExt, setNuevoExt] = useState('')
   const convRef = useRef<any[]>([]) // la convocatoria tal como está guardada
   const cola = useRef<Promise<any>>(Promise.resolve())
@@ -738,6 +740,9 @@ export default function PartidoDetalle({ id, yo, onBack, onVotar }: { id: number
           <div className="marcador-eq" style={color(p.color_b) ? { ['--eq' as any]: color(p.color_b)!.ui } : undefined}>{color(p.color_b) ? <><span className="camiseta grande" style={{ ['--m' as any]: color(p.color_b)!.hex }} /><b className="pequeno">{color(p.color_b)!.plural}</b></> : <><span className="mut">Equipo</span><b>B</b></>}</div>
         </div>
       )}
+
+      {jugado && p.goles_a != null && <button className="sec w100 my10" onClick={() => setVerResumen(true)}>📲 Resumen para el grupo</button>}
+      {verResumen && <ResumenPartido id={id} onCerrar={() => setVerResumen(false)} />}
 
       {jugado && mvp.length > 0 && (
         <div className="card mvp">

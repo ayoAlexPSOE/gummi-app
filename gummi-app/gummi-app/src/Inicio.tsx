@@ -10,6 +10,8 @@ import Numero from './Numero'
 import Avatar from './Avatar'
 import { Cargando, anadirCalendario, vibra } from './movil'
 import OnceIdeal from './OnceIdeal'
+import EnRacha from './EnRacha'
+import ResumenPartido from './ResumenPartido'
 
 const esPC = () => typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1000px)').matches
 
@@ -23,6 +25,7 @@ function cuenta(hasta: number) {
 export default function Inicio({ yo, onPartido, onVotar, sobres = 0, onAbrirSobre }: { yo: any; onPartido: (id: number) => void; onVotar: () => void; sobres?: number; onAbrirSobre?: () => void }) {
   const [d, setD] = useState<any>(null)
   const [, setTick] = useState(0)
+  const [resumen, setResumen] = useState<number | null>(null)
   const [bannerAvisos, setBannerAvisos] = useState(() => { try { return localStorage.getItem('gummi-banner-avisos') !== 'no' } catch { return true } })
   const cerrarBanner = () => { setBannerAvisos(false); try { localStorage.setItem('gummi-banner-avisos', 'no') } catch { /* */ } }
 
@@ -267,12 +270,15 @@ export default function Inicio({ yo, onPartido, onVotar, sobres = 0, onAbrirSobr
               <div className="marcador-eq">{color(ultimo.color_b) ? <><span className="camiseta grande" style={{ ['--m' as any]: color(ultimo.color_b)!.hex }} /><b className="pequeno">{color(ultimo.color_b)!.plural}</b></> : <><span className="mut">Equipo</span><b>B</b></>}</div>
             </div>
             <div className="mut centro">{mi ? (color(mi.equipo === 'A' ? ultimo.color_a : ultimo.color_b) ? `Jugaste con los ${nombreEquipo(mi.equipo, mi.equipo === 'A' ? ultimo.color_a : ultimo.color_b).toLowerCase()} · ` : `Jugaste en el equipo ${mi.equipo} · `) : ''}Ver detalle ›</div>
+            <button className="sec w100 mt8" onClick={(e) => { e.stopPropagation(); setResumen(ultimo.id) }}>📲 Resumen para el grupo</button>
           </div>
         )
       })()}
 
+      {resumen != null && <ResumenPartido id={resumen} onCerrar={() => setResumen(null)} />}
     </div>
     <div className="inicio-der">
+      <EnRacha perfiles={d.perfiles} yo={yo} />
       {d.yoStats && d.yoStats.partidos > 0 && (
         <>
           <h2>Tus números</h2>

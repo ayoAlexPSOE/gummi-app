@@ -28,7 +28,7 @@ function cargarImagen(src: string): Promise<HTMLImageElement | null> {
 }
 
 // Camiseta (misma silueta que en la app), centrada en (x, y) con ancho w
-function camiseta(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, hex: string) {
+export function camiseta(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, hex: string) {
   const s = w / 24
   ctx.save()
   ctx.translate(x - 12 * s, y - 11 * s)
@@ -140,8 +140,10 @@ export async function dibujarImagen(d: DatosImg): Promise<Blob> {
 
 // Comparte la imagen (menú del móvil: WhatsApp, Instagram…) o la descarga si no se puede.
 export async function compartirImagen(d: DatosImg, nombreArchivo = 'gummi-partido.png') {
-  const blob = await dibujarImagen(d)
-  const file = new File([blob], nombreArchivo, { type: 'image/png' })
+  await mandarImagen(await dibujarImagen(d), nombreArchivo)
+}
+export async function mandarImagen(blob: Blob, nombreArchivo: string) {
+  const file = new File([blob], nombreArchivo, { type: blob.type })
   const nav: any = navigator
   if (nav.canShare?.({ files: [file] })) {
     try { await nav.share({ files: [file] }); return } catch (e: any) { if (e?.name === 'AbortError') return }

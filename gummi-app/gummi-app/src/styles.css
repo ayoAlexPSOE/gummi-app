@@ -2043,3 +2043,29 @@ button.pn-vista { width:100%; background:none; box-shadow:none; border-radius:0;
   .rl-ficha.en { width:32px; height:32px; margin:-16px 0 0 -16px; } .rl-ficha.en b { font-size:12px; }
 }
 body:has(.beta-banda) :is(.rl-sala, .rl-giro, .pn-pantalla) { top:calc(20px + max(4px, env(safe-area-inset-top))); padding-top:10px; }
+
+/* ---------- Rachas ---------- */
+.carta-racha { position:absolute; right:3%; top:2%; z-index:4; display:flex; align-items:center; gap:2cqw; padding:2cqw 4cqw; border-radius:99px; font-size:10cqw; line-height:1; background:#0a0f2e; color:#fff; border:max(1.5px,.9cqw) solid var(--rc); }
+.carta-racha b { font-weight:800; }
+.r-gana { --rc:#ff6a2b; } .r-marca { --rc:#3ddcff; } .r-invicto { --rc:#ffc83d; } .r-viene { --rc:#5fe08f; }
+.en-racha { display:flex; flex-direction:column; gap:10px; }
+.racha-fila { display:flex; align-items:center; gap:10px; }
+.racha-fila b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.racha-fila.yo .min0 b { color:var(--acc); }
+.racha-fila small { display:block; color:var(--mut); font-size:12.5px; line-height:1.35; }
+.racha-fila small span { margin-right:9px; white-space:nowrap; }
+.racha-num { flex:none; display:flex; align-items:center; gap:5px; min-width:56px; justify-content:center; padding:5px 10px; border-radius:99px; border:1.5px solid var(--rc); font-size:15px; }
+.racha-num b { font-size:18px; font-weight:800; }
+.rachas-ficha { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.rachas-ficha > div { border:1.5px solid var(--line); border-radius:12px; padding:9px 12px; }
+.rachas-ficha > div.on { border-color:var(--rc); }
+.rachas-ficha span, .rachas-ficha small { display:block; font-size:12.5px; color:var(--mut); }
+.rachas-ficha b { display:block; font-size:24px; font-weight:800; line-height:1.15; }
+
+/* ---------- Resumen del partido ---------- */
+.modal.resumen { display:flex; flex-direction:column; gap:12px; max-height:92dvh; }
+.resumen p { margin:0; }
+.resumen-ver { min-height:200px; overflow-y:auto; display:grid; place-items:center; border-radius:14px; background:#00000040; }
+.resumen-ver img { width:100%; display:block; border-radius:14px; }
+.resumen-foto { display:flex; align-items:center; gap:10px; min-height:40px; }
+.resumen-foto input { width:20px; height:20px; flex:none; margin:0; }
